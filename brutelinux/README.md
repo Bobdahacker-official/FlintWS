@@ -31,3 +31,7 @@ C sources with warnings treated as errors. Debian supplies the kernel
 and the base binaries. The source tarballs are upstream originals
 distributed by Debian.
 
+
+## Gallery
+
+[View 52 QEMU screenshots](SCREENSHOTS.md).

@@ -1,0 +1,13 @@
+#!/bin/bash
+set -eu
+base=$(cd -- "$(dirname -- "$0")" && pwd)
+area=$base/apt
+mkdir -p "$area"/{lists/partial,cache,empty}
+touch "$area/status"
+printf 'Dir::Etc::parts "%s";\nDir::Etc::main "/dev/null";\n' "$area/empty" > "$area/config"
+export APT_CONFIG="$area/config"
+printf 'deb https://deb.debian.org/debian trixie main\ndeb-src https://deb.debian.org/debian trixie main\n' > "$area/sources"
+archives=$1
+shift
+mkdir -p "$archives/partial"
+exec /usr/bin/apt-get -o Dir::Etc::sourcelist="$area/sources" -o Dir::Etc::sourceparts="$area/empty" -o Dir::State::lists="$area/lists" -o Dir::State::status="$area/status" -o Dir::Cache="$area/cache" -o Dir::Cache::archives="$archives" -o APT::Install-Recommends=false -o Acquire::Languages=none "$@"

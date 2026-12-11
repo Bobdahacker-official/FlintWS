@@ -1,0 +1,84 @@
+#!/bin/sh
+set -eu
+umask 022
+stage=/root/.puzzle
+private=/run/.puzzle
+mkdir -m 0700 "$private"
+seed=$(od -An -N4 -tu4 /dev/urandom)
+awk -v seed="$seed" '
+function name() {
+    return word[1+int(rand()*length(word))] sprintf("%05d", int(rand()*100000))
+}
+function verb(  n,s) {
+    for (n=0; n<5; n++) s=s substr("abcdefghijklmnopqrstuvwxyz",1+int(rand()*26),1)
+    return s
+}
+BEGIN {
+    srand(seed)
+    split("Asda Walmart Target 711 Lidl Greggs Poundland Aldi Tesco Argos CrispBox OddTill Stockroom Aisle Biscuit",word)
+    split("/ddev /dddoope /opt /usr/local /srv /var/spool",root)
+    for (i=1; i<=6; i++) {
+        for (j=0; j<22; j++) {
+            path=root[i] "/" sprintf("%02d",j) "-" name()
+            for (k=0; k<10; k++) path=path "/" name()
+            slot[++count]=path
+            print "branch", path
+        }
+    }
+    for (i=count; i>1; i--) {
+        j=1+int(rand()*i)
+        tmp=slot[i]; slot[i]=slot[j]; slot[j]=tmp
+    }
+    type[1]="image"; type[2]="loader"; type[3]="script"; type[4]="key"
+    for (i=1; i<=4; i++) print type[i],slot[i] "/" name() (i==1?".img":i==4?".root":".sh")
+    for (i=5; i<=12; i++) print "image_decoy",slot[i] "/" name() ".img"
+    for (i=13; i<=48; i++) print "script_decoy",slot[i] "/" name() ".sh"
+    for (i=49; i<=84; i++) print "key_decoy",slot[i] "/" name() ".root"
+    for (i=85; i<=90; i++) print "loader_decoy",slot[i] "/" name() ".sh"
+    print "dwm",slot[91]; print "wpa",slot[92]; print "mpg123",slot[93]
+    print "mountpoint","/mnt/" name()
+    a=verb(); do { b=verb() } while (a==b)
+    print "verbs",a,b
+}' > "$private/plan"
+comments() {
+    n=0
+    while [ "$n" -lt 17 ]; do
+        printf '#\n'
+        n=$((n + 1))
+    done
+}
+while read -r kind path arg; do
+    case "$kind" in
+        branch|mountpoint) mkdir -p "$path" ;;
+        image) mv "$stage/image" "$path" ;;
+        image_decoy) cp --sparse=always "$stage/blank" "$path" ;;
+        loader) mv "$stage/loader" "$path" ;;
+        script|script_decoy|loader_decoy)
+            {
+                printf '#!/bin/sh\n'
+                comments
+                case "$kind" in
+                    script) printf '%s\n' 'exec /usr/libexec/brute-control activate "$1"' ;;
+                    loader_decoy) printf '%s\n' 'test -f "$1"' ;;
+                    *) printf '%s\n' 'exit 0' ;;
+                esac
+            } > "$path"
+            chmod 0755 "$path" ;;
+        key|key_decoy)
+            token=$(head -c 24 /dev/urandom | od -An -v -tx1 | tr -d ' \n')
+            { comments; printf '%s\n' "$token"; } > "$path"
+            if [ "$kind" = key ]; then
+                printf '%s\n' "$token" > "$private/proof"
+            fi
+            chmod 0444 "$path" ;;
+        dwm) mv "$stage/dwm_6.5.orig.tar.gz" "$path/" ;;
+        wpa) mv "$stage/wpa_2.10.orig.tar.xz" "$path/" ;;
+        mpg123) mv "$stage/mpg123_1.32.10.orig.tar.xz" "$path/" ;;
+        verbs) printf '%s\n%s\n' "$path" "$arg" > "$private/verbs" ;;
+    esac
+    case "$kind" in
+        image|key|mountpoint) printf '%s\n' "$path" > "$private/$kind" ;;
+    esac
+done < "$private/plan"
+rm -- "$private/plan" "$stage/blank"
+rmdir -- "$stage"

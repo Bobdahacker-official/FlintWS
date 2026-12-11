@@ -1,0 +1,16 @@
+#!/bin/sh
+export PATH=/usr/sbin:/usr/bin:/sbin:/bin
+exec >/dev/null 2>&1
+set -e
+mount -t devtmpfs -o nosuid devtmpfs /dev
+mkdir -p /dev/pts
+mount -t proc -o nosuid,nodev,noexec proc /proc
+mount -t sysfs -o nosuid,nodev,noexec sysfs /sys
+mount -t devpts -o nosuid,noexec,mode=0620 devpts /dev/pts
+mount -t tmpfs -o nosuid,nodev,mode=0755 tmpfs /run
+mount -t tmpfs -o nosuid,nodev,mode=1777 tmpfs /tmp
+modprobe loop
+modprobe crc32c_generic
+modprobe ext4
+/usr/libexec/brute-layout
+exec /usr/libexec/brute-session

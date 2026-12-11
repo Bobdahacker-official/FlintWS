@@ -43,6 +43,6 @@ package `pexpect` and compile all three bundled archives inside QEMU.
 ## Downloads and screenshots
 
 [Download the ISO and launcher from the BruteLinux release](https://github.com/Bobdahacker-official/FlintWS/releases/tag/brutelinux-v1.0.0).
-[View all 16 QEMU screenshots](SCREENSHOTS.md).
+[View all 52 randomized-edition QEMU screenshots](SCREENSHOTS.md).
 
-![BruteLinux root shell in QEMU](screenshots/12-root-shell.png)
+![BruteLinux root shell in QEMU](screenshots/48-administrator-identity.png)

@@ -2,7 +2,7 @@
 
 ![Rev F at one scale, assembled on the left, empty case in the centre, and populated board on the right](lineup.png)
 
-**[Download the interactive viewer](https://github.com/Bobdahacker-official/FlintWS/raw/refs/heads/quantz-m1-rev-f/Studio/Quantz-M1-Studio.zip)** · [PCB project](../Quantz_M1/)
+**[Download the interactive viewer](https://github.com/Bobdahacker-official/FlintWS/raw/refs/heads/quantz-m1-rev-f/Studio/Quantz-M1-Studio.zip)** · [Full](#full) · [Case](#case) · [Bare](#bare) · [PCB project](../Quantz_M1/)
 
 Unzip the download and open **Quantz-M1-Studio.html** in a current browser with WebGL 2. The viewer contains its own model, lighting, artwork and controls. You can use it offline.
 
@@ -10,6 +10,7 @@ Choose **Full**, **Case** or **Bare**. Drag to orbit, scroll or pinch to zoom an
 
 - **Dimensions** shows the assembled size in millimetres. Switch to a straight-on view to see the two axes aligned to that face.
 - **Exploded view** separates the lid and tray. In Full mode the board lifts out with them. Layer spacing in this view is illustrative.
+- The six views below use the same order in each sheet. The top and underside are in row one, the field connectors and USB/Ethernet edge in row two, and the radio side and opposite side in row three.
 
 | Rev F geometry | Width × depth × height |
 |---|---|
@@ -18,6 +19,24 @@ Choose **Full**, **Case** or **Bare**. Drag to orbit, scroll or pinch to zoom an
 | PCB laminate | 99 × 96 × 1.6 mm |
 
 The enclosure dimensions come from the shell solids. The populated dimensions include modeled pins below the board and connectors beyond the outline. Several component packages use simplified geometry. The renders show a graphite finish with jade paint fill and printed legends. External cells, antenna, loose wiring and cables are omitted.
+
+## Full
+
+[Assembly CAD and exploded render](../Quantz_M1/Full/)
+
+![Assembled Rev F from six directions](full-six.png)
+
+## Case
+
+[Lid, tray and logo print files](../Quantz_M1/Case/)
+
+![Empty housing from six directions](case-six.png)
+
+## Bare
+
+[Board gallery and connector details](../Quantz_M1/gallery/)
+
+![Uncased populated Rev F from six directions](bare-six.png)
 
 ## Rebuild the viewer
 

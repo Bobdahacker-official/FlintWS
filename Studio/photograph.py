@@ -109,10 +109,10 @@ def sheets(which):
    for o in list(obj.children_recursive)+[obj]:o.hide_render=True
  # Very broad light sources keep each projection readable at small sizes.
  scene.world.node_tree.nodes['Background'].inputs[1].default_value=.58
- scene.view_settings.exposure=-.97
+ scene.view_settings.exposure=-1.16 if which=='bare' else -.97
  bpy.ops.mesh.primitive_plane_add(size=3)
  bpy.context.object.data.materials.append(make('Sweep',(.53,.57,.61),.84))
- for x,y,z,power,w,c in [(-115,-64,620,14,315,(1,.97,.91)),(230,125,410,5,260,(.82,.93,1))]:
+ for x,y,z,power,w,c in [((-345 if which=='bare' else -115),-64,620,14,315,(1,.97,.91)),(230,125,410,5,260,(.82,.93,1))]:
   bpy.ops.object.light_add(type='AREA',location=mm(x,y,z))
   o=bpy.context.object
   o.data.energy=power;o.data.shape='DISK';o.data.size=w*.001;o.data.color=c

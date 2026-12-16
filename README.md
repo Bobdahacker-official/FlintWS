@@ -1,8 +1,12 @@
 # Quantz C1 · Rev A
 
+**[Hardware gallery](Quantz_C1/Hardware/gallery/)** · [Detailed GLB](Quantz_C1/Studio/C1-detail.glb)
+
 **[C1 development files](Quantz_C1/)** · [Carrier schematic](Quantz_C1/Hardware/C1.pdf) · [Bare](Quantz_C1/Hardware/Bare.step) · [Case](Quantz_C1/Case/) · [Full](Quantz_C1/Full/) · [OS and recovery](Quantz_C1/Factory/)
 
-![Quantz C1 mechanical plan](Quantz_C1/Hardware/Plan.svg)
+[![Quantz C1 bare carrier](Quantz_C1/Hardware/gallery/bare-photo.webp)](Quantz_C1/Hardware/gallery/)
+
+[Mechanical plan](Quantz_C1/Hardware/Plan.svg)
 
 This branch contains the C1 interface design, mechanical layout, thermal controller and Linux integration. PCB routing and board bring-up are still in progress.
 

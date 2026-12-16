@@ -1,5 +1,7 @@
 # C1 carrier engineering notes
 
+**[Hardware gallery](../Hardware/gallery/)** · [Detailed GLB](../Studio/C1-detail.glb)
+
 [System schematic](C1.pdf) · [KiCad source](C1.kicad_sch) · [Floorplan](C1-floorplan.kicad_pcb) · [Component selection](parts.csv) · [Socket map](contacts.csv) · [Expansion header](gpio.csv)
 
 ![C1 carrier and underside](Plan.svg)

@@ -1,8 +1,12 @@
 # Quantz C1 · Rev A
 
+**[Hardware gallery](Hardware/gallery/)** · [Detailed GLB](Studio/C1-detail.glb)
+
 An eight-core RK3588 carrier for sustained Linux workloads. The default configuration pairs an 8 GB CM3588 with 64 GB eMMC, a four-lane NVMe socket, 2.5 Gb Ethernet and AX210 wireless. The 4 GB module uses the same carrier.
 
-![C1 engineering plan](Hardware/Plan.svg)
+[![Quantz C1 bare carrier](Hardware/gallery/bare-photo.webp)](Hardware/gallery/)
+
+[Mechanical plan](Hardware/Plan.svg)
 
 **[System schematic](Hardware/C1.pdf)** · [Electrical design](Hardware/) · [Bare assembly](Hardware/Bare.step) · [Case](Case/) · [Full assembly](Full/) · [OS](OS/) · [Supervisor](Firmware/) · [Bring-up and recovery](Factory/)
 

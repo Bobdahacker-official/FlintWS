@@ -1,0 +1,19 @@
+#!/bin/bash
+set -eu
+for attempt in {1..12}; do
+ if mountpoint -q /persist && systemctl -q is-active c1-board && systemctl -q is-active NetworkManager &&
+ python3 - <<'PY'
+import json, os, time
+p='/run/c1/status.json'
+s=json.load(open(p))
+assert time.time()-os.stat(p).st_mtime<8
+assert s['cpu'] is not None and s['cpu']<85 and s['cores']=='0-7'
+assert s['controller']['armed'] and not s['controller']['stall']
+assert len(s['clusters'])==3 and all('cap' in c for c in s['clusters'])
+PY
+ then
+   rauc status mark-good && exit 0
+ fi
+ sleep 5
+done
+systemctl reboot --no-block

@@ -1,0 +1,21 @@
+[Unit]
+Description=Quantz C1 performance and thermal controller
+RequiresMountsFor=/persist
+After=NetworkManager.service c1-setup.service
+Requires=c1-setup.service
+StartLimitIntervalSec=0
+
+[Service]
+ExecStart=/usr/bin/python3 /usr/lib/quantz/c1.py
+Restart=always
+RestartSec=3
+RuntimeDirectory=c1
+UMask=0077
+PrivateTmp=yes
+ProtectHome=yes
+NoNewPrivileges=yes
+TasksMax=48
+TimeoutStopSec=8
+
+[Install]
+WantedBy=multi-user.target

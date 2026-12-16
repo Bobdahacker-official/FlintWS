@@ -1,0 +1,45 @@
+#!/bin/bash
+# Offline service operations from a trusted Linux console.
+set -euo pipefail
+[[ $EUID == 0 ]]
+case ${1:-} in
+ card)
+  cd /persist/c1
+  echo "Device Quantz-$(cat serial)"
+  qrencode -t ANSIUTF8 "WIFI:T:WPA;S:Quantz-$(cat serial);P:$(cat ap-key);;"
+  echo "Setup https://10.42.0.1:8443"
+  openssl x509 -in cert.pem -noout -fingerprint -sha256
+  echo "Access key $(cat token)";;
+ update)
+  [[ -f $2 && $2 == *.raucb ]]
+  rauc info "$2"
+  rauc install "$2"
+  echo 'Reboot to try the new release.';;
+ reset-settings)
+  [[ $2 == "$(cat /persist/c1/serial)" && $3 == RESET ]]
+  systemctl stop c1-board
+  nmcli radio wifi off
+  find /persist/network -maxdepth 1 -name 'c1-*.nmconnection' -type f -delete
+  rm -f /persist/c1/settings.json
+  nmcli connection reload
+  nmcli radio wifi on
+  systemctl start c1-board;;
+ migrate)
+  # Run on a separate rescue OS. Preserve partition UUIDs for A/B boot.
+  src=$(readlink -e "$2")
+  [[ $(cat "/sys/class/block/${src##*/}/removable") == 1 ]]
+  dst=$(readlink -e "$3")
+  [[ -b $src && $src =~ ^/dev/mmcblk[0-9]+$ && $dst =~ ^/dev/nvme[0-9]+n[0-9]+$ && -b $dst ]]
+  [[ $(lsblk -dnro TYPE "$dst") == disk && $(lsblk -dnro TYPE "$src") == disk ]]
+  [[ $(lsblk -nro PARTLABEL "$src"|grep -c '^C1-') == 4 ]]
+  ! lsblk -nrpo MOUNTPOINT "$src" "$dst" | grep -q '[^[:space:]]' || exit 1
+  [[ $(lsblk -ln "$dst"|wc -l) -eq 1 && -z $(wipefs -n --noheadings "$dst") ]]
+  sn=$(lsblk -dno SERIAL "$dst"|xargs)
+  [[ -n "$sn" && "$4" == "$sn" && $(blockdev --getsize64 "$dst") -ge $(blockdev --getsize64 "$src") ]]
+  [[ $(blockdev --getss "$src") == 512 && $(blockdev --getss "$dst") == 512 ]]
+  dd if="$src" of="$dst" bs=4M conv=fsync status=progress
+  cmp -n "$(blockdev --getsize64 "$src")" "$src" "$dst"
+  sgdisk -e "$dst"
+  echo 'Power off. Remove the source before starting from NVMe.';;
+ *) echo 'card | update PATH.raucb | reset-settings UNIT_ID RESET | migrate SOURCE EMPTY_NVME NVME_SERIAL';exit 2;;
+esac

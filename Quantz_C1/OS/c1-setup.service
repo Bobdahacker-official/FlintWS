@@ -1,0 +1,11 @@
+[Unit]
+Description=Provision Quantz identity and wireless setup
+RequiresMountsFor=/persist
+After=NetworkManager.service
+Wants=NetworkManager.service
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/lib/quantz/setup
+[Install]
+WantedBy=multi-user.target

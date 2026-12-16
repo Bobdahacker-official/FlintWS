@@ -1,0 +1,8 @@
+[Unit]
+Description=Accept healthy C1 boot or return to previous slot
+After=multi-user.target
+ConditionKernelCommandLine=rauc.slot
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/quantz/confirm
+TimeoutStartSec=180

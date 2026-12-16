@@ -1,0 +1,4 @@
+__pycache__/
+.build/
+*.kicad_prl
+*-backups/

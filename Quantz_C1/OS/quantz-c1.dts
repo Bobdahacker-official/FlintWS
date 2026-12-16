@@ -1,0 +1,65 @@
+// SPDX-License-Identifier: GPL-2.0-or-later OR MIT
+// Linux v7.1. Retain FriendlyElec's module PMIC, OPP tables and PHY wiring.
+#include "rk3588-friendlyelec-cm3588-nas.dts"
+
+/ {
+    model = "Quantz C1 Rev A";
+    compatible = "quantz,c1-a", "friendlyarm,cm3588", "rockchip,rk3588";
+    /delete-node/ pcie-ep@fe150000;
+    /delete-node/ analog-sound;
+    /delete-node/ ir-receiver;
+    /delete-node/ pwm-fan;
+    /delete-node/ pwm-beeper;
+    /delete-node/ regulator-vcc-3v3-m2-c;
+    /delete-node/ regulator-vcc-3v3-m2-d;
+};
+// All four lanes train as one Gen3 link. No NAS-style bifurcation.
+&pcie30phy { data-lanes = <1 1 1 1>; };
+&pcie3x4 { num-lanes = <4>; max-link-speed = <3>; };
+&pcie3x2 {
+    /delete-property/ vpcie3v3-supply;
+    status = "disabled";
+};
+&pcie2x1l1 {
+    /delete-property/ vpcie3v3-supply;
+    status = "disabled";
+};
+// AX210 WLAN on dedicated Gen2. Bluetooth is a downstream USB hub function.
+&pcie2x1l0 {
+    phys = <&combphy1_ps PHY_TYPE_PCIE>;
+    max-link-speed = <2>;
+    status = "okay";
+};
+&vcc_3v3_m2_b { regulator-name = "vcc3v3_wlan"; };
+&hdmi_receiver { status = "disabled"; };
+&hdmi_receiver_cma { status = "disabled"; };
+&pwm1 { status = "disabled"; };
+&pwm3 { status = "disabled"; };
+&pwm8 { status = "disabled"; };
+&gpio4 {
+    gpio-line-names =
+        "", "", "", "", "Ethernet reset", "", "", "",
+        "USB3 A enable", "HDMI0", "HDMI1", "", "AX210 reset", "NVMe CLKREQ", "NVMe reset", "";
+};
+
+// Dedicated 1.8 V NOR. Keep both boot-attempt records outside the loader.
+&sfc {
+    pinctrl-names = "default";
+    pinctrl-0 = <&fspim1_pins>;
+    status = "okay";
+    flash@0 {
+        compatible = "jedec,spi-nor";
+        reg = <0>;
+        spi-max-frequency = <24000000>;
+        spi-rx-bus-width = <4>;
+        spi-tx-bus-width = <1>;
+        partitions {
+            compatible = "fixed-partitions";
+            #address-cells = <1>;
+            #size-cells = <1>;
+            partition@0 { label = "loader"; reg = <0x0 0xf00000>; read-only; };
+            partition@f00000 { label = "env0"; reg = <0xf00000 0x10000>; };
+            partition@f10000 { label = "env1"; reg = <0xf10000 0x10000>; };
+        };
+    };
+};

@@ -1,0 +1,10 @@
+[Unit]
+Description=Install and start Docker from the configured Debian archive
+After=network-online.target
+[Service]
+Type=oneshot
+Environment=DEBIAN_FRONTEND=noninteractive
+ExecStart=/usr/bin/apt-get update
+ExecStart=/usr/bin/apt-get -y install docker.io
+ExecStart=/usr/bin/systemctl enable --now docker.service
+TimeoutStartSec=20min

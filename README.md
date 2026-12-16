@@ -1,3 +1,13 @@
+# Quantz C1 · Rev A
+
+**[C1 development files](Quantz_C1/)** · [Carrier schematic](Quantz_C1/Hardware/C1.pdf) · [Bare](Quantz_C1/Hardware/Bare.step) · [Case](Quantz_C1/Case/) · [Full](Quantz_C1/Full/) · [OS and recovery](Quantz_C1/Factory/)
+
+![Quantz C1 mechanical plan](Quantz_C1/Hardware/Plan.svg)
+
+This branch contains the C1 interface design, mechanical layout, thermal controller and Linux integration. PCB routing and board bring-up are still in progress.
+
+---
+
 # FlintWS
 
 FlintWS serves static websites and proxies application traffic with configurable load balancing, virtual hosts, authentication, redirects, and request limits.

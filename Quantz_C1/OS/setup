@@ -1,0 +1,38 @@
+#!/bin/bash
+set -euo pipefail
+umask 077
+mountpoint -q /persist
+mkdir -p /persist/c1
+cd /persist/c1
+if [[ ! -s token ]]; then openssl rand -hex 20 >token; fi
+if [[ ! -s ap-key ]]; then openssl rand -hex 10 >ap-key; fi
+if [[ ! -s serial ]]; then openssl rand -hex 6 >serial; fi
+if [[ ! -s cert.pem || ! -s key.pem ]]; then
+  openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes -days 3650 \
+    -keyout key.pem -out cert.pem -subj '/CN=quantz-c1.local' \
+    -addext 'subjectAltName=DNS:quantz-c1.local,IP:10.42.0.1'
+fi
+dir=/etc/NetworkManager/system-connections
+if [[ ! -e "$dir/C1-Setup.nmconnection" ]]; then
+ cat > "$dir/C1-Setup.nmconnection" <<CFG
+[connection]
+id=C1-Setup
+uuid=$(cat /proc/sys/kernel/random/uuid)
+type=wifi
+autoconnect=true
+autoconnect-priority=-999
+[wifi]
+mode=ap
+band=bg
+ssid=Quantz-$(cat serial)
+[wifi-security]
+key-mgmt=wpa-psk
+psk=$(cat ap-key)
+[ipv4]
+address1=10.42.0.1/24
+method=shared
+[ipv6]
+method=disabled
+CFG
+ nmcli connection reload
+fi

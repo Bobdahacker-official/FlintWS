@@ -1,0 +1,7 @@
+[Unit]
+Description=Test C1 slot after startup
+[Timer]
+OnBootSec=75s
+AccuracySec=1s
+[Install]
+WantedBy=timers.target

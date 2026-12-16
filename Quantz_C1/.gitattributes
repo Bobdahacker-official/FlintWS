@@ -1,0 +1,4 @@
+*.step -diff
+*.glb binary
+*.scr binary
+*.dtb binary

@@ -1,0 +1,29 @@
+Group,Qty,Selection,Design requirement
+M1,1,FriendlyElec CM3588 standard,8 GB LPDDR4X with 64 GB eMMC by default or 4 GB variant
+CN1-CN4,4,Hirose DF40HC(3.0)-100DS-0.4V(51),Verify stack and orientation against chosen module revision
+J1,1,Dual USB Type A SuperSpeed,Separate current limit switch per port
+J2,1,Dual USB Type A high speed,Hub ports 1 and 2
+J3,1,USB Type C 24 contact,Type C0 DRD plus FUSB302B and reverse blocking source switch
+J4,1,microSD push-push,SDMMC and card detect
+J5,1,USB Type C PD sink,15 V 3 A contract required before enabling load
+J6 J7,2,Full size HDMI Type A,ESD and DDC interface per CM3588 NAS HDMI TX sheets
+J8,1,2.5G integrated magnetics RJ45,RTL8125 already on module
+J9,1,2x20 2.54 mm,3.3 V signal levels with removable extension for tall enclosure
+J10,1,M.2 Key M 2280,Gen3 x4 plus heatsink clearance
+J11,1,M.2 Key E 2230,PCIe x1 and USB 2
+Radio,1,Intel AX210NGW,Two separate internal dual-band antennas with I-PEX MHF4 leads
+BT1,1,Tabbed insulated CR1220,3 V primary cell pack to VBAT_RTC with blocking protection
+U1,1,Seeed XIAO RP2040,Internal USB data harness to hub port 4
+U2,1,Microchip USB2514B,Self powered 4-port USB 2.0 hub with 24 MHz reference
+U3,1,STUSB4500,Nonvolatile sink policy and hardware power-good qualification
+Protection,1,TPS2663 family,Reverse isolation and current limiting per exact suffix
+V12,1,LM61460,15 V to 12 V bus upstream of shunt
+U4 U5,2,LM61460,12 V to separate 5 V and 3.3 V rails
+SPI,1,W25Q128JW,1.8 V 16 MiB quad SPI flash on FSPI M1
+U6,1,INA226,Address 0x40
+Rsh,1,5 milliohm 1 percent 1 W,Four-terminal shunt with Kelvin sense
+CLK,1,9FGV0441,100 MHz LP-HCSL clock generator with common reference outputs
+FAN,1,40x40x10 mm 5 V PWM,Open-collector tach with two pulses per revolution
+NTC,1,10k B3950,Attach to spreader near SoC
+Q1 Q2,2,2N7002,Open drain gates for PWM and reset
+SW1-SW4,4,Side tactile switch,Power reset mask and recovery

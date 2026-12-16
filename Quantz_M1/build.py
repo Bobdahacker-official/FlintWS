@@ -1,5 +1,5 @@
 #!/usr/bin/python3
-"""Generate the Rev D core retained as the first stage of the Rev E replay."""
+"""Generate the Rev D core retained as the first stage of the Rev F replay."""
 import pcbnew as p, json, math, os, collections, pathlib, dsj
 from pcbnew import FromMM as mm
 dsj.generate()

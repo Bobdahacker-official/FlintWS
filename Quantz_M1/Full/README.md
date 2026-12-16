@@ -1,14 +1,14 @@
-# Quantz M1 Rev E · Complete assembly
+# Quantz M1 Rev F · Complete assembly
 
 ![Quantz M1 installed in the graphite housing](assembled.png)
 
-[Interactive 3D model](Quantz-M1-Rev-E.glb) · [Mechanical assembly STEP](Quantz-M1-Rev-E.step) · [Case parts](../Case/README.md) · [Bare board](../README.md) · [Factory firmware](../firmware/README.md)
+[Interactive 3D model](Quantz-M1-Rev-F.glb) · [Mechanical assembly STEP](Quantz-M1-Rev-F.step) · [Case parts](../Case/README.md) · [Bare board](../README.md) · [Factory firmware](../firmware/README.md)
 
 ## Inside the enclosure
 
-![Lid, populated Rev E board and mounting tray](exploded.png)
+![Lid, populated Rev F board and mounting tray](exploded.png)
 
-The 3D model includes the radio, connector openings, port legends and screw heads. The STEP assembly contains the PCB, lid and tray at their installed locations. Selected board components use simplified package geometry. The external antenna, cables and battery are fitted during assembly.
+The 3D model includes the radio, connector openings, port legends and screw heads. The STEP assembly contains the PCB, lid and tray at their installed locations. Selected board components use simplified package geometry. The external antenna, cables and both cells are fitted during assembly.
 
 ## Recreate the assembly
 

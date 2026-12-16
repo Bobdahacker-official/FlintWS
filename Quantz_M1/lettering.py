@@ -5,7 +5,7 @@ brand(b)
 V=lambda x,y:p.VECTOR2I(p.FromMM(x+34),p.FromMM(y))
 def txt(s,x,y,h,l=F):
  t=p.PCB_TEXT(b);t.SetText(s);t.SetLayer(l);t.SetPosition(V(x,y));t.SetMirrored(l==B);t.SetTextSize(p.VECTOR2I(p.FromMM(h),p.FromMM(h)));t.SetTextThickness(p.FromMM(max(.11,h*.16)));b.Add(t)
-for s,x,y,h in [('+',10.75,14.1,.78),('-',10.75,16.3,.78),('CHG',10.1,27.85,.66),('ETH',58.95,14,.9),('JP3',36.35,10.15,.66),('JP1',20.3,16.6,.64),('JP2',29.4,16.6,.64),('C1',31.5,83,.62),('C2',42.5,83,.62),('485',53.7,83,.62),('RGB',45,51.6,.7),('microSD',15.4,70,.85)]:
+for s,x,y,h in [('+',10.75,14.1,.78),('-',10.75,16.3,.78),('CHG',10.1,27.85,.66),('ETH',58.95,14,.9),('JP3',22.3,12.35,.66),('JP1',25.8,16.6,.64),('JP2',34.9,16.6,.64),('C1',31.5,83,.62),('C2',42.5,83,.62),('485',53.7,83,.62),('RGB',45,51.6,.7),('microSD',15.4,70,.85)]:
  txt(s,x,y,h)
 txt('JP1 + JP2    1-2 DEV    2-3 HOST',29,15.75,.69,B)
 txt('JP3    HOST VBUS',29,18,.69,B)

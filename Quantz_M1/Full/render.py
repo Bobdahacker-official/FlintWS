@@ -86,8 +86,8 @@ def label(text, x, y, width, color=pale):
 
 
 for text,x,y,width in [
-    ('BAT',17,6,8), ('USB 1',48,3,9), ('USB 2',59,3,9), ('ETH',82,4,8),
-    ('RF PWR',26,25.5,11), ('SERVICE',13,49.5,17), ('RADIO UART',17.5,75,21),
+    ('BAT',28,8,8), ('USB 1',48,3,9), ('USB 2',64.5,3,9), ('ETH',82,4,8),
+    ('POWER',7,8,10), ('SERVICE',19,49.5,17), ('RADIO UART',17.5,75,21),
     ('GPIO 1',36,86,12), ('GPIO 2',96,16,10), ('RGB',79,44.8,7),
     ('BOOT',77,60,6.4), ('RST',84,60,6.4), ('USR',91,60,6.4),
     ('TEST',84.5,71,9), ('SWD',93,79,7), ('SD',50,91.8,6),
@@ -95,7 +95,7 @@ for text,x,y,width in [
 ]:
     label(text,x,y,width)
 label('WI-FI   /   BLE',13,70.8,20,green)
-label('REV  E',17,91,14,green)
+label('REV  F',17,91,14,green)
 for ref, part in json.loads((here.parent/'parts.json').read_text()).items():
     if not ref.startswith("MH"):
         continue
@@ -115,7 +115,7 @@ pcb.location.z = -.0016
 bpy.ops.object.select_all(action='DESELECT')
 for obj in scene.objects:
     obj.select_set(True)
-bpy.ops.export_scene.gltf(filepath=str(here/'Quantz-M1-Rev-E.glb'), export_format='GLB',
+bpy.ops.export_scene.gltf(filepath=str(here/'Quantz-M1-Rev-F.glb'), export_format='GLB',
                           use_selection=True, export_apply=True)
 bpy.ops.object.select_all(action='DESELECT')
 for obj in [lid,tray] + list(lid.children) + list(tray.children):

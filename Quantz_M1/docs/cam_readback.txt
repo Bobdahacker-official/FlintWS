@@ -1,15 +1,15 @@
-bottom copper   837 objects
+bottom copper   928 objects
 bottom mask   116 objects
 bottom paste   0 objects
-bottom silk   2774 objects
-inner_1 copper   410 objects
-inner_2 copper   410 objects
-mechanical outline   12 objects
-top copper   2057 objects
-top mask   650 objects
-top paste   500 objects
-top silk   3008 objects
-quantz_m1-PTH.drl   409 objects
+bottom silk   2780 objects
+inner_1 copper   476 objects
+inner_2 copper   476 objects
+mechanical outline   8 objects
+top copper   2402 objects
+top mask   745 objects
+top paste   594 objects
+top silk   3080 objects
+quantz_m1-PTH.drl   475 objects
 quantz_m1-NPTH.drl   15 objects
 gerbers/quantz_m1-NPTH.drl:16 "G90": G90 header statement found after end of header
-gerbers/quantz_m1-PTH.drl:26 "G90": G90 header statement found after end of header
+gerbers/quantz_m1-PTH.drl:28 "G90": G90 header statement found after end of header

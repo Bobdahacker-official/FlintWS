@@ -2,10 +2,10 @@
   "name": "QUANTZ",
   "model": "M1",
   "tagline": "WI-FI  /  BLE  /  TRIPLE USB",
-  "rev": "REV E",
+  "rev": "REV F",
   "year": "2026",
   "url": "st.com/stm32h7",
-  "qr_text": "QUANTZ M1 REV E",
+  "qr_text": "QUANTZ M1 REV F",
   "logo_png": null,
   "show_qr": true
 }

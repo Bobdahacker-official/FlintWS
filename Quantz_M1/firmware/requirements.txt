@@ -1,3 +1,5 @@
 littlefs-python==0.19.2
 esptool==5.7.0
 pyserial==3.5
+mpremote==1.27.0
+qrcode==8.3

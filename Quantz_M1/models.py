@@ -85,3 +85,4 @@ if 'models/XIAO_C3.wrl' not in s:
  i = s.index('\n\t)',s.index('(footprint "Quantz:XIAO_C3_THT"'))
  s = s[:i]+'\n\t\t(model "${KIPRJMOD}/models/XIAO_C3.wrl" (offset (xyz 0 0 0))(scale (xyz 1 1 1))(rotate (xyz 0 0 0)))'+s[i:]
  f.write_text(s)
+model('MK_STP',box(0,0,.05,8,6.6,.85,black)+box(-3.3,2.6,.90,.38,.38,.02,silver))

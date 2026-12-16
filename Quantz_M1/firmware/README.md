@@ -1,21 +1,20 @@
-# Quantz M1 Rev E firmware
+# Quantz M1 Rev F firmware
 
-The factory load pairs FreeRTOS V11.2.0 and TinyUSB 0.18.0 on U1 with a Wi-Fi and BLE service on A1. The two images boot independently. U1 runs the scheduler, heartbeat, USB1 CDC console and buffered USART1 link. A1 runs MicroPython 1.27.0 with the radio service in LittleFS. The STM32 image dedicates J1 to CDC and leaves J2 host power disabled. Ethernet, CAN, RS-485, microSD, QSPI and USB2 are available for application firmware.
+[Factory programming and labels](../Manufacturing/) · [Release images](images/) · [SHA-256 manifest](images/SHA256SUMS)
 
-## Factory load
+The STM32H743 runs FreeRTOS V11.2.0. Two independently linked TinyUSB 0.18.0 device stacks handle the J1 serial console and J2 mass-storage drive at the same time. The ESP32-C3 runs MicroPython 1.27.0 from its own flash. USB3 gives direct access to that module.
 
-Use the [release images](images/) for new assemblies. U1 takes [quantz-e.bin](images/quantz-e.bin) at 0x08000000, or [quantz-e.hex](images/quantz-e.hex) with addresses embedded. A1 takes [xiao-c3-factory.bin](images/xiao-c3-factory.bin) at 0x0. This 4 MiB factory image replaces the entire module flash, including saved settings. Use ESP32-C3 revision 3 or later. Image hashes are in [SHA256SUMS](images/SHA256SUMS).
+## First connection
 
-1. Remove the J10 shunt, disconnect the battery and fit the antenna. Power U1 through J1 and connect USB3 to the XIAO. Attach an ST-Link to J9 in SWCLK, GND, SWDIO order. Use TP1 for target voltage reference. Use a single attached ST-Link.
-2. Install STM32CubeProgrammer with its CLI on PATH. From this directory, install the pinned Python dependencies with `python -m pip install -r requirements.txt`. Replace device paths below with the USB3 and USB1 serial ports on the fixture.
-3. Run the factory command. It checks the release, contacts both chips, programs the ESP32-C3, reads back flash, then programs, verifies and resets the STM32. If A1 needs manual entry, hold its BOOT button while tapping RESET. Release BOOT before flashing.
-4. Open the J1 console after enumeration. The probe checks the OS version, the radio identity, BLE advertising control and a Wi-Fi scan. For a link test, join the fixture network, resolve a hostname and exchange a BLE message with a second device. Disconnect both cables before fitting J10 for single-input operation.
+Press SW4, then open J1. Send `setup`. Join the returned WPA2 network using the temporary key and open the returned URL, typically http://192.168.4.1. The dashboard supports network selection, Wi-Fi status, Bluetooth LE controls and saved-network removal. It accepts one client and closes after ten minutes or on `setup off`. Each setup session gets a fresh password.
 
-```sh
-python program.py
-python program.py --factory /dev/ttyACM1
-python program.py --probe /dev/ttyACM0
-```
+[Mobile dashboard preview with simulated data](dashboard.png)
+
+A successful join saves the network and password in plaintext in `station.json` on A1. Use `forget` before transferring the unit. A reset attempts to reconnect to the saved network. USB3 provides physical access to the MicroPython console.
+
+## Storage and power
+
+Format the empty J2 drive once during assembly. The firmware presents both onboard SD NAND devices as a single disk. The base OS leaves the separate microSD, QSPI, Ethernet, CAN and RS-485 interfaces to application firmware. Eject the disk at the host before shutdown. Hold SW4 for 1.5 seconds and release, or type `poweroff`. If the board reports a mounted drive, eject and retry. Unplug USB3 to remove independent radio power.
 
 ## Daily use
 
@@ -23,30 +22,58 @@ Open the J1 serial port at 115200 with DTR asserted and a newline terminator. Th
 
 | Command | Action |
 |---|---|
+| `id`, `slot` | QMF- followed by the USB serial (24 hex digits), and active application address, generation and confirmation state |
+| `storage` | Number of 512-byte sectors on the combined disk |
+| `clock`, `clock 20260801143000` | Read UTC or set year, month, day, hour, minute and second (2000–2099) |
+| `setup`, `setup off` | Start or close the browser dashboard |
+| `forget`, `leave` | Erase saved credentials and disconnect, or disconnect until restart |
+| `poweroff` | Request shutdown after host ejection |
 | `help`, `version` | Local commands, usable without A1 |
 | `link off`, `link on` | Disconnect or enable U11 and the STM32 UART. Keep PC7 low to isolate the link. |
 | `status` | Radio name, station status, address, pending join, BLE state and client count |
 | `scan` | Up to 16 nearby networks by signal strength. Each entry gives SSID bytes in hex, channel, dBm and authentication mode. |
 | `join ["Lab WiFi","passphrase"]` | Start a 2.4 GHz station connection. Use JSON escaping. Query status until an address appears or the 30 second join window ends. |
-| `dns example.org`, `leave` | Resolve an IPv4 address or shut down Wi-Fi |
+| `dns example.org` | Resolve an IPv4 address |
 | `ble on`, `ble off` | Start or stop advertising as Quantz followed by a unique device suffix |
 | `ble send hello` | Update the readable TX value and notify subscribed peers, 1–20 UTF-8 bytes |
 | `ble read` | Get the latest RX payload as hex |
 
-The BLE peripheral uses the Nordic UART Service UUID 6E400001-B5A3-F393-E0A9-E50E24DCCA9E. Write to 6E400002 and subscribe to 6E400003 with the same suffix. The mailbox is open to nearby clients while enabled. BLE writes stay in the mailbox. Only local serial commands control the radio. For maintenance, remove J10 before connecting USB3. Ctrl-C in the USB3 MicroPython console interrupts the service and Ctrl-D restarts it.
+The BLE peripheral uses the Nordic UART Service UUID 6E400001-B5A3-F393-E0A9-E50E24DCCA9E. Write to 6E400002 and subscribe to 6E400003 with the same suffix. The mailbox is open to nearby clients while enabled. BLE writes stay in the mailbox. The dashboard and J1 control the radio. Ctrl-C in the USB3 MicroPython console interrupts the service and Ctrl-D restarts it.
+
+## Routine updates
+
+Use a trusted release. Install dependencies with `python -m pip install -r requirements.txt` in this directory. Close serial monitors and keep J1 powered. Eject and unplug J2. Substitute the actual J1 and USB3 device paths below. Update one processor at a time.
+
+**STM32 on J1.** With the OS running, hold USER and run the following command. Release USER when the tool prompts. Wait for the same unit to reappear and confirm its new slot.
+
+```sh
+python update.py main /dev/ttyACM0
+```
+
+The bootloader stays in sector 0. Each application has one 128 KiB sector, A at 0x08020000 and B at 0x08120000. The updater writes the inactive image, checks CRC32 and publishes its header last. The loader records one attempt before the trial. After three seconds the application checks startup flags and storage presence before confirming. A reset before confirmation or a watchdog timeout selects the previous valid confirmed image. Check `slot` after reconnecting. An abandoned serial transfer times out after 15 seconds.
+
+**ESP32-C3 on USB3.** Leave BOOT released and run the following command against the radio port.
+
+```sh
+python update.py radio /dev/ttyACM1
+```
+
+The tool sends the bundled radio service and dashboard to the inactive file via mpremote, compares SHA-256 and stages a trial. The loader consumes the pending flag before launch. Six seconds of operation with a heartbeat promotes the new file. An exception or watchdog reset before promotion returns to the previous service. Check `status` on J1 after ten seconds. Allow up to 30 seconds for a stalled trial to reset.
+
+Recovery applies to startup failures before confirmation. These update paths use integrity checks without publisher signatures. Replacing the STM32 loader or the MicroPython runtime requires the [factory procedure](../Manufacturing/), which erases existing settings.
 
 ## Rebuild
 
 Run `python test_radio.py` on a host with Python 3.10 or newer to exercise the serial parser, Wi-Fi scan and timeout handling, DNS and the BLE mailbox with simulated drivers.
 
-Use GNU Make, Git, Arm GNU Toolchain with Newlib, and Python 3. The pinned upstream revisions and commits are in [deps.sh](deps.sh). The STM32 target uses the 25 MHz crystal for PLL1Q at 48 MHz, HSI64 for the CPU, DTCM for the scheduler, and no USB DMA. The console uses TinyUSB's example development VID/PID and the chip UID as serial number.
+Use GNU Make, Git, Arm GNU Toolchain with Newlib, and Python 3. The pinned upstream revisions and commits are in [deps.sh](deps.sh). The STM32 target uses the 25 MHz crystal for PLL1Q at 48 MHz, HSI64 for the CPU, DTCM for the scheduler, and no USB DMA. Both interfaces use development USB IDs (CAFE:4001 and CAFE:4002). Assign authorized production IDs in stm32/descriptors.c and rebuild before commercial distribution.
 
 ```sh
 bash deps.sh
 make
 python -m pip install -r requirements.txt
 python pack_radio.py
-(cd images && sha256sum quantz-e.bin quantz-e.hex xiao-c3-factory.bin > SHA256SUMS)
+python release.py
 python program.py
 ```
 

@@ -24,16 +24,19 @@ start = address + length
 assert len(firmware) <= start
 config = dict(block_size=4096, block_count=512, disk_version=0x00020000)
 fs = LittleFS(**config)
-app = (base / "radio/main.py").read_bytes()
-with fs.open("main.py", "wb") as dest:
-    dest.write(app)
+from bundle import bundle
+files = {"main.py": (base / "radio/loader.py").read_bytes(), "radio_a.py": bundle(), "active": b"a"}
+for name, data in files.items():
+    with fs.open(name, "wb") as dest:
+        dest.write(data)
 fs.unmount()
 image = firmware.ljust(start, b"\xff") + bytes(fs.context.buffer)
 assert len(image) == 4 * 1024 * 1024
 test = LittleFS(context=UserContext(buffer=bytearray(image[start:])), mount=False, **config)
 test.mount()
-with test.open("main.py", "rb") as src:
-    assert src.read() == app
+for name, data in files.items():
+    with test.open(name, "rb") as src:
+        assert src.read() == data
 test.unmount()
 output = base / "images/xiao-c3-factory.bin"
 output.parent.mkdir(exist_ok=True)

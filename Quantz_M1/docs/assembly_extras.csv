@@ -1,6 +1,8 @@
 Item,Quantity,Specification,Installation
 Radio pin strip,2,Samtec TSW-107-07-G-S,Fit one 1x7 strip under each A1 row
-Radio power shunt,1,2.54 mm two-position jumper,Fit J10 for single-input power and remove before using USB3
+Radio supply wire,1,26 AWG stranded insulated,Connect TP12 to underside BAT+ after removing the charger on A1 per Manufacturing/README.md
+Main battery,1,Protected 1S LiPo 4.2 V full with internal thermal and electrical protection,J8 JST PH pin 1 positive
+RTC battery,1,Insulated 3 V CR2032 with JST PH pigtail,J11 pin 1 positive
 Antenna,1,2.4 GHz antenna supplied with XIAO ESP32C3,Connect to A1 and route outside through the left opening
 Lid,1,Case/lid.stl,Align over the six mounting locations
 Tray,1,Case/tray.stl,Fit nut traps down

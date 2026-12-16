@@ -14,7 +14,7 @@ def layer(n):
   a=Image.open(io.BytesIO(cairosvg.svg2png(bytestring=g.encode(),output_width=w,output_height=h))).convert('RGBA')
   return a.getchannel('A'),a.getchannel('R')
 mask=Image.new('L',(w,h),0)
-ImageDraw.Draw(mask).polygon([(s*x,s*y) for x,y in json.loads((dest.parent/"rev_e.json").read_text())["outline"]],fill=255)
+ImageDraw.Draw(mask).polygon([(s*x,s*y) for x,y in json.loads((dest.parent/"rev_f.json").read_text())["outline"]],fill=255)
 imgs=[]
 for i,name in [('F','top'),('B','bottom')]:
  a=Image.new('RGB',(w,h),'#21252c')

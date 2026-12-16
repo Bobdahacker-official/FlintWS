@@ -16,7 +16,7 @@ for x in sub(one(tree,'nets'),'net'):
 for f in b.GetFootprints():
  r=f.GetReference()
  path=p.KIID_PATH()
- for tag in ['E',r]:path.push_back(p.KIID(str(uuid.uuid5(uuid.NAMESPACE_URL,'quantzm1:'+tag))))
+ for tag in ['F',r]:path.push_back(p.KIID(str(uuid.uuid5(uuid.NAMESPACE_URL,'quantzm1:'+tag))))
  f.SetPath(path)
 p.ZONE_FILLER(b).Fill(b.Zones());b.BuildConnectivity()
 print('Final unconnected',b.GetConnectivity().GetUnconnectedCount(False))

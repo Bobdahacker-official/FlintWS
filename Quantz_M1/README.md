@@ -1,22 +1,26 @@
-# Quantz M1 · Rev E
+# Quantz M1 · Rev F
 
 ![Populated board with XIAO ESP32-C3 at the left](docs/assembled.png)
 
-[Case only](Case/) · [Complete assembly](Full/) · [Firmware](firmware/) · [Download ZIP](Quantz_M1.zip) · [Gallery](gallery/) · [Design checks](docs/VERIFICATION.md)
+[Case only](Case/) · [Complete assembly](Full/) · [Firmware](firmware/) · [Factory programming](Manufacturing/) · [Download ZIP](Quantz_M1.zip) · [Gallery](gallery/) · [Design checks](docs/VERIFICATION.md)
 
-Rev E combines the STM32H743VIT6 with a Seeed XIAO ESP32C3 on a 99 × 96 mm four-layer board. It carries 2.4 GHz Wi-Fi, Bluetooth LE, three USB-C sockets, 10/100 Ethernet, two classic CAN channels, RS-485, microSD and 128 MiB QSPI NOR. Of the 37 port pins on JH1 and JH2, three are shared with the radio.
+The 99 × 96 mm four-layer board pairs an STM32H743VIT6 running FreeRTOS with a Seeed XIAO ESP32C3 for 2.4 GHz Wi-Fi and Bluetooth LE. Two onboard SD NAND devices form a single USB drive with a combined manufacturer rating of 14,764 MB before formatting. A separate microSD socket and 128 MiB QSPI NOR remain available for application firmware. The board also carries 10/100 Ethernet, two classic CAN channels and RS-485.
 
 ## Ports and startup
 
 | Connector | Function |
 |---|---|
-| J1 on the upper edge | Main 5 V input and FreeRTOS USB serial console. Type `help` for the command list. |
-| J2 beside J1 | Second independent STM32 full-speed PHY with manual device or host selection. The supplied firmware leaves the port idle. |
-| USB3 on A1, left edge | ESP32-C3 USB serial/JTAG, recovery and radio programming. Remove the J10 shunt before connecting this cable. |
+| J1, upper edge | 5 V input, FreeRTOS serial console and STM32 application updates |
+| J2, 16.5 mm from J1 | USB mass storage for onboard NAND. Eject at the host before shutdown. |
+| USB3 on A1, left edge | ESP32-C3 serial/JTAG, radio updates and recovery |
+| J8 | Protected 1S LiPo for the board and radio |
+| J11 | Insulated 3 V backup cell for the DS3231M real-time clock |
 
-Mount A1 on two seven-position 2.54 mm pin strips with USB-C facing left. Attach its external antenna. Fit the J10 shunt for operation from J1 alone. Open J10 for separate USB power. A battery alone powers the STM32 side. TP8 through TP11 expose the radio supply, TX, RX and ground. The radio board has its own regulator.
+**Build the radio according to the [factory guide](Manufacturing/).** The modified module accepts power through a wire from TP12 and switches to USB3 automatically. Keep A1 pad 14 isolated. The two battery connectors serve different cells.
 
-Program both images during assembly using the [factory instructions](firmware/README.md). On J1, try `version`, `status`, `scan` and `ble on`. Hold USER at reset to keep the UART isolated. The driver uses PA9, PA10 and PC7 on JH1. [Electrical decisions](docs/DECISIONS.md) · [Pin assignments](docs/PIN_SOURCES.md)
+Press SW4 to start. Open J1 at 115200 baud and send `setup` to get the temporary hotspot password and dashboard URL. Use `storage`, `clock`, `id` and `slot` to inspect the unit. After ejecting J2, hold SW4 for 1.5 seconds and release to shut down. The [firmware guide](firmware/) covers both USB update paths and automatic trial recovery.
+
+[Electrical decisions](docs/DECISIONS.md) · [Pin assignments](docs/PIN_SOURCES.md)
 
 ![Front and rear PCB artwork](docs/Quantz_M1.png)
 
@@ -33,7 +37,7 @@ Open **quantz_m1.kicad_pro** in KiCad 9. The routed layout is **quantz_m1.kicad_
 
 ## Default setup
 
-Bridge JP1 and JP2 from pad 1 to pad 2 for USB-C 2 device mode. Leave JP3 open. JP4, JP5 and JP6 select 120 Ω termination at CAN1, CAN2 and RS-485 respectively. Leave them open except at physical bus ends. Supply the board through J1 using a suitable 5 V source. J2 in device mode does not power the board. J8 takes a protected single-cell LiPo with positive on pin 1. See [power and role selection](docs/DECISIONS.md) before switching modes or connecting a cell. Host mode requires a regulated external 5 V at VSYS.
+Bridge JP1 and JP2 from pad 1 to pad 2 for USB-C 2 device mode. Leave JP3 open. JP4, JP5 and JP6 select 120 Ω termination at CAN1, CAN2 and RS-485 respectively. Leave them open except at physical bus ends. Supply the board through J1 using a suitable 5 V source. J2 in device mode does not power the board. J8 takes a protected single-cell LiPo with positive on pin 1. See [power and role selection](docs/DECISIONS.md) before connecting a cell. Use J2 as a device. Do not feed 5 V into VSYS.
 
 Use J9 with 3.3 V SWD logic, pin 1 SWCLK, 2 GND, 3 SWDIO. TP5 is NRST. Header labels are on the reverse. The assembly drawing shows all reference designators. KiCad coordinates in placement.csv use mm, X right and Y up, so Y is negative below the top edge. The source database parts.json uses Y down.
 
@@ -58,11 +62,11 @@ cd ../Quantz_M1
 /usr/bin/python3 brand_check.py ../variant
 ```
 
-The final comparison assumes the copy is named variant and that both the front name and rear QR payload changed. The original and variant should have identical copper and different silk plots. The [recorded test](docs/rebrand_test.txt) used FIRE M1 REV E.
+The final comparison assumes the copy is named variant and that both the front name and rear QR payload changed. The original and variant should have identical copper and different silk plots.
 
 ## Regeneration
 
-The [core generator](build.py) reads [core geometry](cfg.json), assigns parts by pad, lays out the USB pairs and power stage, and writes library tables. After importing and completing the core route, [wireless.py](wireless.py) translates the core 34 mm right, extends the inner planes, places the radio circuit and routes its connections using the [Rev E outline](rev_e.json). Run generation in a scratch copy. It replaces the layout. The Rev D core routing input is archived as pre.kicad_pcb and quantz.ses. Replay it from the project root with the following command, choosing a new output directory.
+The [core generator](build.py) reads [core geometry](cfg.json), assigns parts by pad, lays out the USB pairs and power stage, and writes library tables. After importing and completing the core route, [wireless.py](wireless.py) translates the core 34 mm right, extends the inner planes, places the radio circuit and routes its connections using the [Rev F outline](rev_f.json) and [Rev F placement and routing](rev_f.py). Run generation in a scratch copy. It replaces the layout. The Rev D core routing input is archived as pre.kicad_pcb and quantz.ses. Replay it from the project root with the following command, choosing a new output directory.
 
 ```sh
 bash rebuild.sh ../replayed-m1

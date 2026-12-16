@@ -31,8 +31,10 @@ for net in group(group(a,'nets')[0],'net'):
   if r.startswith('JH') and n.startswith('P'):headers.add(n)
   rows.append([r,parts[r]['val'],pin,fn,n,sel])
 assert seen==set(mux) and len(headers)==37 and len(headers|set())+len(seen)==len(gpios)
-assert len(rows) == 568 + 14 + 8 + 6*2 + 2 + 4
+assert len(rows) == 703
+extra=dict(zip(['PE'+str(i) for i in range(15,6,-1)],['HOLD','POWER_N','FLASH_CS0','FLASH_CS1','FLASH_SCK','FLASH_MOSI','FLASH_MISO','RTC_SDA','RTC_SCL']))
 for row in rows:
+ if row[0]=='U1' and row[4] in extra:row[5]=extra[row[4]]
  if row[0]=='U1' and row[4] in ('PC7','PA9','PA10'):
   row[5]={'PC7':'output / radio enable','PA9':'AF7 USART1_TX','PA10':'AF7 USART1_RX'}[row[4]]
 with open('docs/pinout.csv','w') as f:

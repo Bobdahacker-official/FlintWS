@@ -945,7 +945,7 @@
    "A7": "USB2_DM",
    "B7": "USB2_DM"
   },
-  "x": 59,
+  "x": 64.5,
   "y": 4.14,
   "angle": 180
  },
@@ -963,7 +963,7 @@
    "5": "VBUS2",
    "6": "USB2_DM"
   },
-  "x": 59,
+  "x": 64.5,
   "y": 12,
   "angle": -90
  },
@@ -1006,7 +1006,7 @@
    "2": "USB2_CC2",
    "3": "RP1"
   },
-  "x": 54.7,
+  "x": 60.2,
   "y": 10.95,
   "angle": 0
  },
@@ -1020,7 +1020,7 @@
    "1": "RD1",
    "2": "GND"
   },
-  "x": 53.7,
+  "x": 59.2,
   "y": 14,
   "angle": 90
  },
@@ -1034,7 +1034,7 @@
    "1": "RP1",
    "2": "VBUS2"
   },
-  "x": 55.7,
+  "x": 61.2,
   "y": 14,
   "angle": 90
  },
@@ -1049,7 +1049,7 @@
    "2": "USB2_CC1",
    "3": "RP2"
   },
-  "x": 64,
+  "x": 69.5,
   "y": 10.95,
   "angle": 0
  },
@@ -1063,7 +1063,7 @@
    "1": "RD2",
    "2": "GND"
   },
-  "x": 63,
+  "x": 68.5,
   "y": 14,
   "angle": 90
  },
@@ -1077,7 +1077,7 @@
    "1": "RP2",
    "2": "VBUS2"
   },
-  "x": 65,
+  "x": 70.5,
   "y": 14,
   "angle": 90
  },
@@ -1092,7 +1092,7 @@
    "2": "VSYS",
    "3": "SW_VBUS"
   },
-  "x": 66.8,
+  "x": 56.3,
   "y": 4,
   "angle": 0
  },
@@ -1121,7 +1121,7 @@
    "1": "P_GATE",
    "2": "VSYS"
   },
-  "x": 66.7,
+  "x": 56.2,
   "y": 7,
   "angle": 0
  },
@@ -1149,8 +1149,8 @@
    "1": "SW_VBUS",
    "2": "FUSED"
   },
-  "x": 70.4,
-  "y": 4,
+  "x": 54.5,
+  "y": 11,
   "angle": 90
  },
  "JP3": {
@@ -1163,8 +1163,8 @@
    "1": "FUSED",
    "2": "VBUS2"
   },
-  "x": 70.2,
-  "y": 8.2,
+  "x": 56.7,
+  "y": 14.6,
   "angle": 0
  },
  "J8": {
@@ -1181,23 +1181,6 @@
   "x": 39.2,
   "y": 15.1,
   "angle": -90
- },
- "U5": {
-  "val": "MCP73831",
-  "fp": "Package_TO_SOT_SMD:SOT-23-5",
-  "mpn": "MCP73831T-2ACI/OT",
-  "mfr": "Microchip",
-  "group": "Power",
-  "pads": {
-   "1": "STAT",
-   "2": "GND",
-   "3": "VBAT",
-   "4": "VBUS1",
-   "5": "PROG"
-  },
-  "x": 42,
-  "y": 23.2,
-  "angle": 180
  },
  "C30": {
   "val": "4u7F",
@@ -1226,20 +1209,6 @@
   "x": 45,
   "y": 22.7,
   "angle": 90
- },
- "R22": {
-  "val": "2k",
-  "fp": "Resistor_SMD:R_0603_1608Metric",
-  "mpn": "RC0603FR-072KL",
-  "mfr": "Yageo",
-  "group": "Power",
-  "pads": {
-   "1": "PROG",
-   "2": "GND"
-  },
-  "x": 41,
-  "y": 27.8,
-  "angle": 0
  },
  "R23": {
   "val": "1k",
@@ -1337,34 +1306,6 @@
   },
   "x": 52.3,
   "y": 18.5,
-  "angle": 90
- },
- "D2": {
-  "val": "SS34",
-  "fp": "Diode_SMD:D_SMA",
-  "mpn": "SS34-E3/57T",
-  "mfr": "Vishay",
-  "group": "Power",
-  "pads": {
-   "1": "VSYS",
-   "2": "VBUS1"
-  },
-  "x": 40.8,
-  "y": 32.1,
-  "angle": 90
- },
- "D3": {
-  "val": "SS34",
-  "fp": "Diode_SMD:D_SMA",
-  "mpn": "SS34-E3/57T",
-  "mfr": "Vishay",
-  "group": "Power",
-  "pads": {
-   "1": "VSYS",
-   "2": "VBAT"
-  },
-  "x": 44.65,
-  "y": 32.1,
   "angle": 90
  },
  "U6": {
@@ -2367,7 +2308,7 @@
    "11": "-",
    "12": "RF_3V3",
    "13": "GND",
-   "14": "RF_5V"
+   "14": "-"
   },
   "x": 10.5,
   "y": 60,
@@ -2433,48 +2374,6 @@
   },
   "x": 25,
   "y": 60,
-  "angle": 0
- },
- "J10": {
-  "val": "RADIO POWER",
-  "fp": "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical",
-  "mpn": "PH1-02-UA",
-  "mfr": "Adam Tech",
-  "group": "Wireless",
-  "pads": {
-   "1": "VBUS1",
-   "2": "RF_IN"
-  },
-  "x": 26,
-  "y": 32,
-  "angle": 0
- },
- "D8": {
-  "val": "SS34",
-  "fp": "Diode_SMD:D_SMA",
-  "mpn": "SS34-E3/57T",
-  "mfr": "Vishay",
-  "group": "Wireless",
-  "pads": {
-   "1": "RF_5V",
-   "2": "RF_IN"
-  },
-  "x": 16,
-  "y": 36,
-  "angle": 0
- },
- "C48": {
-  "val": "10uF",
-  "fp": "Capacitor_SMD:C_0805_2012Metric",
-  "mpn": "CL21A106KOQNNNE",
-  "mfr": "Samsung",
-  "group": "Wireless",
-  "pads": {
-   "1": "RF_5V",
-   "2": "GND"
-  },
-  "x": 8,
-  "y": 45,
   "angle": 0
  },
  "MH5": {
@@ -2553,6 +2452,574 @@
   },
   "x": 25,
   "y": 80,
+  "angle": 0
+ },
+ "U12": {
+  "val": "BQ24074",
+  "fp": "Package_DFN_QFN:QFN-16-1EP_3x3mm_P0.5mm_EP1.675x1.675mm",
+  "mpn": "BQ24074RGTR",
+  "mfr": "Texas Instruments",
+  "group": "Wireless",
+  "pads": {
+   "1": "TS",
+   "2": "VBAT",
+   "3": "VBAT",
+   "4": "GND",
+   "5": "GND",
+   "6": "PATH",
+   "7": "-",
+   "8": "GND",
+   "9": "STAT",
+   "10": "PATH",
+   "11": "PATH",
+   "12": "ILIM",
+   "13": "VBUS1",
+   "14": "-",
+   "15": "-",
+   "16": "ISET",
+   "17": "GND"
+  },
+  "x": 24,
+  "y": 7,
+  "angle": 0
+ },
+ "R49": {
+  "val": "10k",
+  "fp": "Resistor_SMD:R_0603_1608Metric",
+  "mpn": "RC0603FR-0710KL",
+  "mfr": "Yageo",
+  "group": "Wireless",
+  "pads": {
+   "1": "TS",
+   "2": "GND"
+  },
+  "x": 19.5,
+  "y": 5.2,
+  "angle": 180
+ },
+ "R50": {
+  "val": "3k6",
+  "fp": "Resistor_SMD:R_0603_1608Metric",
+  "mpn": "RC0603FR-073K6L",
+  "mfr": "Yageo",
+  "group": "Wireless",
+  "pads": {
+   "1": "ISET",
+   "2": "GND"
+  },
+  "x": 22,
+  "y": 2.0,
+  "angle": 180
+ },
+ "R51": {
+  "val": "1k5",
+  "fp": "Resistor_SMD:R_0603_1608Metric",
+  "mpn": "RC0603FR-071K5L",
+  "mfr": "Yageo",
+  "group": "Wireless",
+  "pads": {
+   "1": "ILIM",
+   "2": "GND"
+  },
+  "x": 29,
+  "y": 5.4,
+  "angle": 0
+ },
+ "C48": {
+  "val": "10uF",
+  "fp": "Capacitor_SMD:C_0603_1608Metric",
+  "mpn": "GRM188R60J106ME84D",
+  "mfr": "Murata",
+  "group": "Wireless",
+  "pads": {
+   "1": "VBUS1",
+   "2": "GND"
+  },
+  "x": 26.3,
+  "y": 2.2,
+  "angle": 180
+ },
+ "C49": {
+  "val": "10uF",
+  "fp": "Capacitor_SMD:C_0603_1608Metric",
+  "mpn": "GRM188R60J106ME84D",
+  "mfr": "Murata",
+  "group": "Wireless",
+  "pads": {
+   "1": "VBAT",
+   "2": "GND"
+  },
+  "x": 19,
+  "y": 8.1,
+  "angle": 180
+ },
+ "C50": {
+  "val": "10uF",
+  "fp": "Capacitor_SMD:C_0603_1608Metric",
+  "mpn": "GRM188R60J106ME84D",
+  "mfr": "Murata",
+  "group": "Wireless",
+  "pads": {
+   "1": "PATH",
+   "2": "GND"
+  },
+  "x": 29,
+  "y": 8.2,
+  "angle": 0
+ },
+ "U13": {
+  "val": "TLV803EA30DBZR",
+  "fp": "Package_TO_SOT_SMD:SOT-23",
+  "mpn": "TLV803EA30DBZR",
+  "mfr": "Texas Instruments",
+  "group": "Wireless",
+  "pads": {
+   "1": "GND",
+   "2": "DRIVE",
+   "3": "PATH"
+  },
+  "x": 6.5,
+  "y": 5,
+  "angle": 0
+ },
+ "C51": {
+  "val": "100nF",
+  "fp": "Capacitor_SMD:C_0402_1005Metric",
+  "mpn": "CL05B104KO5NNNC",
+  "mfr": "Samsung",
+  "group": "Wireless",
+  "pads": {
+   "1": "PATH",
+   "2": "GND"
+  },
+  "x": 7,
+  "y": 2,
+  "angle": 0
+ },
+ "C58": {
+  "val": "1uF",
+  "fp": "Capacitor_SMD:C_0603_1608Metric",
+  "mpn": "GRM188R71A105KA61D",
+  "mfr": "Murata",
+  "group": "Wireless",
+  "pads": {
+   "1": "DRIVE",
+   "2": "GND"
+  },
+  "x": 16,
+  "y": 15,
+  "angle": 0
+ },
+ "Q3": {
+  "val": "AO3401A",
+  "fp": "Package_TO_SOT_SMD:SOT-23",
+  "mpn": "AO3401A",
+  "mfr": "Alpha & Omega",
+  "group": "Wireless",
+  "pads": {
+   "1": "GATE",
+   "2": "PATH",
+   "3": "VSYS"
+  },
+  "x": 29,
+  "y": 13,
+  "angle": 180
+ },
+ "Q4": {
+  "val": "AO3400A",
+  "fp": "Package_TO_SOT_SMD:SOT-23",
+  "mpn": "AO3400A",
+  "mfr": "Alpha & Omega",
+  "group": "Wireless",
+  "pads": {
+   "1": "DRIVE",
+   "2": "GND",
+   "3": "GATE"
+  },
+  "x": 22,
+  "y": 13,
+  "angle": 0
+ },
+ "R52": {
+  "val": "100k",
+  "fp": "Resistor_SMD:R_0603_1608Metric",
+  "mpn": "RC0603FR-07100KL",
+  "mfr": "Yageo",
+  "group": "Wireless",
+  "pads": {
+   "1": "GATE",
+   "2": "PATH"
+  },
+  "x": 26,
+  "y": 10.7,
+  "angle": 0
+ },
+ "R53": {
+  "val": "100k",
+  "fp": "Resistor_SMD:R_0603_1608Metric",
+  "mpn": "RC0603FR-07100KL",
+  "mfr": "Yageo",
+  "group": "Wireless",
+  "pads": {
+   "1": "DRIVE",
+   "2": "GND"
+  },
+  "x": 16,
+  "y": 12,
+  "angle": 0
+ },
+ "R54": {
+  "val": "10k",
+  "fp": "Resistor_SMD:R_0603_1608Metric",
+  "mpn": "RC0603FR-0710KL",
+  "mfr": "Yageo",
+  "group": "Wireless",
+  "pads": {
+   "1": "START",
+   "2": "DRIVE"
+  },
+  "x": 12,
+  "y": 8.5,
+  "angle": 0
+ },
+ "R55": {
+  "val": "10k",
+  "fp": "Resistor_SMD:R_0603_1608Metric",
+  "mpn": "RC0603FR-0710KL",
+  "mfr": "Yageo",
+  "group": "Wireless",
+  "pads": {
+   "1": "HOLD",
+   "2": "DRIVE"
+  },
+  "x": 15.5,
+  "y": 8.5,
+  "angle": 180
+ },
+ "D9": {
+  "val": "BAT54H",
+  "fp": "Diode_SMD:D_SOD-323",
+  "mpn": "BAT54H,115",
+  "mfr": "Nexperia",
+  "group": "Wireless",
+  "pads": {
+   "1": "START",
+   "2": "KEY"
+  },
+  "x": 12,
+  "y": 5,
+  "angle": 90
+ },
+ "D10": {
+  "val": "BAT54H",
+  "fp": "Diode_SMD:D_SOD-323",
+  "mpn": "BAT54H,115",
+  "mfr": "Nexperia",
+  "group": "Wireless",
+  "pads": {
+   "1": "HOLD",
+   "2": "PE15"
+  },
+  "x": 16,
+  "y": 5,
+  "angle": 90
+ },
+ "SW4": {
+  "val": "POWER",
+  "fp": "Button_Switch_SMD:SW_SPST_B3U-1000P",
+  "mpn": "B3U-1000P",
+  "mfr": "Omron",
+  "group": "Wireless",
+  "pads": {
+   "1": "PATH",
+   "2": "KEY"
+  },
+  "x": 5,
+  "y": 13,
+  "angle": 0
+ },
+ "R56": {
+  "val": "100k",
+  "fp": "Resistor_SMD:R_0603_1608Metric",
+  "mpn": "RC0603FR-07100KL",
+  "mfr": "Yageo",
+  "group": "Wireless",
+  "pads": {
+   "1": "KEY",
+   "2": "GND"
+  },
+  "x": 5,
+  "y": 17,
+  "angle": 0
+ },
+ "Q5": {
+  "val": "AO3400A",
+  "fp": "Package_TO_SOT_SMD:SOT-23",
+  "mpn": "AO3400A",
+  "mfr": "Alpha & Omega",
+  "group": "Wireless",
+  "pads": {
+   "1": "KEY",
+   "2": "GND",
+   "3": "PE14"
+  },
+  "x": 11,
+  "y": 14,
+  "angle": 0
+ },
+ "R57": {
+  "val": "10k",
+  "fp": "Resistor_SMD:R_0603_1608Metric",
+  "mpn": "RC0603FR-0710KL",
+  "mfr": "Yageo",
+  "group": "Wireless",
+  "pads": {
+   "1": "PE14",
+   "2": "3V3"
+  },
+  "x": 11,
+  "y": 18,
+  "angle": 0
+ },
+ "U14": {
+  "val": "MKDV64GCL-STP",
+  "fp": "Quantz:MK_STP",
+  "mpn": "MKDV64GCL-STP",
+  "mfr": "MK",
+  "group": "Wireless",
+  "pads": {
+   "1": "-",
+   "2": "PE13",
+   "3": "PE11",
+   "4": "GND",
+   "5": "PE10",
+   "6": "PE9",
+   "7": "-",
+   "8": "3V3"
+  },
+  "x": 23,
+  "y": 29,
+  "angle": 0
+ },
+ "C52": {
+  "val": "100nF",
+  "fp": "Capacitor_SMD:C_0402_1005Metric",
+  "mpn": "CL05B104KO5NNNC",
+  "mfr": "Samsung",
+  "group": "Wireless",
+  "pads": {
+   "1": "3V3",
+   "2": "GND"
+  },
+  "x": 28.7,
+  "y": 27.1,
+  "angle": 0
+ },
+ "C53": {
+  "val": "10uF",
+  "fp": "Capacitor_SMD:C_0603_1608Metric",
+  "mpn": "GRM188R60J106ME84D",
+  "mfr": "Murata",
+  "group": "Wireless",
+  "pads": {
+   "1": "3V3",
+   "2": "GND"
+  },
+  "x": 29,
+  "y": 30,
+  "angle": 0
+ },
+ "R58": {
+  "val": "10k",
+  "fp": "Resistor_SMD:R_0603_1608Metric",
+  "mpn": "RC0603FR-0710KL",
+  "mfr": "Yageo",
+  "group": "Wireless",
+  "pads": {
+   "1": "PE13",
+   "2": "3V3"
+  },
+  "x": 16,
+  "y": 28.35,
+  "angle": 180
+ },
+ "U15": {
+  "val": "MKDV64GCL-STP",
+  "fp": "Quantz:MK_STP",
+  "mpn": "MKDV64GCL-STP",
+  "mfr": "MK",
+  "group": "Wireless",
+  "pads": {
+   "1": "-",
+   "2": "PE12",
+   "3": "PE11",
+   "4": "GND",
+   "5": "PE10",
+   "6": "PE9",
+   "7": "-",
+   "8": "3V3"
+  },
+  "x": 23,
+  "y": 40,
+  "angle": 0
+ },
+ "C54": {
+  "val": "100nF",
+  "fp": "Capacitor_SMD:C_0402_1005Metric",
+  "mpn": "CL05B104KO5NNNC",
+  "mfr": "Samsung",
+  "group": "Wireless",
+  "pads": {
+   "1": "3V3",
+   "2": "GND"
+  },
+  "x": 28.7,
+  "y": 38.1,
+  "angle": 0
+ },
+ "C55": {
+  "val": "10uF",
+  "fp": "Capacitor_SMD:C_0603_1608Metric",
+  "mpn": "GRM188R60J106ME84D",
+  "mfr": "Murata",
+  "group": "Wireless",
+  "pads": {
+   "1": "3V3",
+   "2": "GND"
+  },
+  "x": 29,
+  "y": 41,
+  "angle": 0
+ },
+ "R59": {
+  "val": "10k",
+  "fp": "Resistor_SMD:R_0603_1608Metric",
+  "mpn": "RC0603FR-0710KL",
+  "mfr": "Yageo",
+  "group": "Wireless",
+  "pads": {
+   "1": "PE12",
+   "2": "3V3"
+  },
+  "x": 16,
+  "y": 39.35,
+  "angle": 180
+ },
+ "R60": {
+  "val": "10k",
+  "fp": "Resistor_SMD:R_0603_1608Metric",
+  "mpn": "RC0603FR-0710KL",
+  "mfr": "Yageo",
+  "group": "Wireless",
+  "pads": {
+   "1": "PE9",
+   "2": "3V3"
+  },
+  "x": 29,
+  "y": 34.5,
+  "angle": 0
+ },
+ "U16": {
+  "val": "DS3231MZ",
+  "fp": "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
+  "mpn": "DS3231MZ+",
+  "mfr": "Analog Devices",
+  "group": "Wireless",
+  "pads": {
+   "1": "-",
+   "2": "3V3",
+   "3": "-",
+   "4": "-",
+   "5": "GND",
+   "6": "COIN",
+   "7": "PE8",
+   "8": "PE7"
+  },
+  "x": 8,
+  "y": 39,
+  "angle": 0
+ },
+ "C56": {
+  "val": "100nF",
+  "fp": "Capacitor_SMD:C_0402_1005Metric",
+  "mpn": "CL05B104KO5NNNC",
+  "mfr": "Samsung",
+  "group": "Wireless",
+  "pads": {
+   "1": "3V3",
+   "2": "GND"
+  },
+  "x": 2,
+  "y": 38,
+  "angle": 90
+ },
+ "R61": {
+  "val": "4k7",
+  "fp": "Resistor_SMD:R_0603_1608Metric",
+  "mpn": "RC0603FR-074K7L",
+  "mfr": "Yageo",
+  "group": "Wireless",
+  "pads": {
+   "1": "PE8",
+   "2": "3V3"
+  },
+  "x": 11,
+  "y": 32,
+  "angle": 0
+ },
+ "R62": {
+  "val": "4k7",
+  "fp": "Resistor_SMD:R_0603_1608Metric",
+  "mpn": "RC0603FR-074K7L",
+  "mfr": "Yageo",
+  "group": "Wireless",
+  "pads": {
+   "1": "PE7",
+   "2": "3V3"
+  },
+  "x": 11,
+  "y": 34,
+  "angle": 0
+ },
+ "J11": {
+  "val": "RTC CELL",
+  "fp": "Connector_JST:JST_PH_B2B-PH-K_1x02_P2.00mm_Vertical",
+  "mpn": "B2B-PH-K-S(LF)(SN)",
+  "mfr": "JST",
+  "group": "Wireless",
+  "pads": {
+   "1": "COIN",
+   "2": "GND"
+  },
+  "x": 8,
+  "y": 46,
+  "angle": 0
+ },
+ "TP12": {
+  "val": "A1 BAT+",
+  "fp": "TestPoint:TestPoint_Pad_D2.0mm",
+  "mpn": "",
+  "mfr": "",
+  "group": "Wireless",
+  "pads": {
+   "1": "VSYS"
+  },
+  "x": 30,
+  "y": 49,
+  "angle": 0
+ },
+ "C57": {
+  "val": "10uF",
+  "fp": "Capacitor_SMD:C_0603_1608Metric",
+  "mpn": "GRM188R60J106ME84D",
+  "mfr": "Murata",
+  "group": "Wireless",
+  "pads": {
+   "1": "VSYS",
+   "2": "GND"
+  },
+  "x": 26,
+  "y": 49,
   "angle": 0
  }
 }

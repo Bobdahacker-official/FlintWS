@@ -5,7 +5,7 @@ import cadquery as cq
 here = Path(__file__).resolve().parent
 case = here.parent / "Case"
 board = cq.importers.importStep(str(here / "board.step")).val().translate((0, 0, -1.6))
-assembly = cq.Assembly(name="Quantz_M1_Rev_E")
+assembly = cq.Assembly(name="Quantz_M1_Rev_F")
 assembly.add(board, name="PCB", color=cq.Color(.12,.15,.17))
 bounds = board.BoundingBox()
 print("Component extents (mm)", *(round(v,3) for v in (bounds.xmin,bounds.ymin,bounds.zmin,bounds.xmax,bounds.ymax,bounds.zmax)), flush=True)
@@ -30,4 +30,4 @@ for name, rgb in (("tray", (.035,.055,.08)), ("lid", (.13,.18,.23))):
     print(name, len(candidates), "solids checked,", len(collisions), "intersections", collisions[:10], flush=True)
     if collisions:
         raise RuntimeError("Enclosure interference")
-assembly.save(str(here / "Quantz-M1-Rev-E.step"))
+assembly.save(str(here / "Quantz-M1-Rev-F.step"))

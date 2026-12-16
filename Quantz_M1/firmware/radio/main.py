@@ -15,6 +15,107 @@ TX = bluetooth.UUID("6E400003-B5A3-F393-E0A9-E50E24DCCA9E")
 CONNECT, DISCONNECT, WRITE = 1, 2, 3
 
 
+import os
+import select
+
+
+class Portal:
+    def __init__(self):
+        self.ap = network.WLAN(network.WLAN.IF_AP)
+        self.listener = None
+        self.key = hexlify(os.urandom(10)).decode()
+        self.token = hexlify(os.urandom(16)).decode()
+        self.started = time.ticks_ms()
+        try:
+            self.ap.active(True)
+            self.ap.config(ssid=NAME, security=network.WLAN.SEC_WPA2, key=self.key, max_clients=1)
+            self.ip = self.ap.ifconfig()[0]
+            self.listener = socket.socket()
+            self.listener.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+            self.listener.bind((self.ip, 80))
+            self.listener.listen(1)
+            self.poller = select.poll()
+            self.poller.register(self.listener, select.POLLIN)
+        except Exception:
+            self.close()
+            raise
+
+    def close(self):
+        if self.listener:
+            self.listener.close()
+        self.ap.active(False)
+
+    def handle(self, radio, message):
+        meta, body = message.split(b"\r\n\r\n", 1)
+        lines = meta.decode().split("\r\n")
+        headers = {}
+        for line in lines[1:]:
+            name, value = line.split(":", 1)
+            headers[name.lower()] = value.strip()
+        if headers.get("host") not in (self.ip, self.ip + ":80"):
+            raise ValueError()
+        if lines[0] == "GET / HTTP/1.1":
+            return "text/html", PAGE.replace("@TOKEN@", self.token)
+        if (lines[0] != "POST /api HTTP/1.1" or headers.get("x-quantz") != self.token
+                or headers.get("content-type") != "application/json" or "transfer-encoding" in headers
+                or int(headers["content-length"]) != len(body) or len(body) > 512):
+            raise ValueError()
+        action, args = json.loads(body.decode())
+        if action == "join":
+            action = "join " + json.dumps(args)
+        elif action not in ("scan", "status", "forget", "ble on", "ble off"):
+            raise ValueError()
+        return "application/json", json.dumps(radio.command(action))
+
+    def tick(self, radio):
+        if time.ticks_diff(time.ticks_ms(), self.started) >= 600000:
+            self.close()
+            radio.portal = None
+            return
+        if not self.poller.poll(0):
+            return
+        client, address = self.listener.accept()
+        try:
+            client.settimeout(1)
+            if not address[0].startswith(self.ip.rsplit(".", 1)[0] + "."):
+                return
+            data = b""
+            start = time.ticks_ms()
+            while len(data) < 3072 and time.ticks_diff(time.ticks_ms(), start) < 1800:
+                chunk = client.recv(512)
+                if not chunk:
+                    return
+                data += chunk
+                if b"\r\n\r\n" in data:
+                    head, body = data.split(b"\r\n\r\n", 1)
+                    length = 0
+                    for line in head.lower().split(b"\r\n"):
+                        if line.startswith(b"content-length:"):
+                            length = int(line.split(b":", 1)[1])
+                    if length > 512:
+                        return
+                    if len(body) >= length:
+                        mime, result = self.handle(radio, data)
+                        client.write(("HTTP/1.1 200 OK\r\nContent-Type: " + mime +
+                                      "; charset=utf-8\r\nCache-Control: no-store\r\nX-Frame-Options: DENY\r\n"
+                                      "Connection: close\r\n\r\n").encode())
+                        client.write(result.encode())
+                        return
+        except (ValueError, TypeError, IndexError, KeyError, RuntimeError, OSError):
+            try:
+                client.write(b"HTTP/1.1 400 Bad Request\r\nConnection: close\r\n\r\n")
+            except OSError:
+                pass
+        finally:
+            client.close()
+
+
+def save_network(args):
+    with open("network.tmp", "w") as out:
+        out.write(json.dumps(args))
+    os.rename("network.tmp", "station.json")
+
+
 class Radio:
     def __init__(self):
         self.wifi = network.WLAN(network.WLAN.IF_STA)
@@ -22,6 +123,8 @@ class Radio:
         self.clients = set()
         self.advertise = False
         self.latest = b""
+        self.portal = None
+        self.candidate = None
         self.join_started = None
         self.wifi.active(False)
 
@@ -59,15 +162,20 @@ class Radio:
             self.advertise = False
         if self.join_started is not None:
             if self.wifi.isconnected():
+                if self.candidate:
+                    save_network(self.candidate)
+                self.candidate = None
                 self.join_started = None
             elif time.ticks_diff(time.ticks_ms(), self.join_started) >= 30000:
                 self.wifi.disconnect()
+                self.candidate = None
                 self.join_started = None
 
     def status(self):
         connected = self.wifi.isconnected()
         return {
             "radio": NAME,
+            "slot": getattr(self, "slot", "dev"),
             "ip": self.wifi.ifconfig()[0] if connected else None,
             "wifi": self.wifi.status() if self.wifi.active() else "off",
             "joining": self.join_started is not None,
@@ -76,6 +184,21 @@ class Radio:
         }
 
     def command(self, line):
+        if line == "setup":
+            if self.portal:
+                self.portal.close()
+                self.portal = None
+            self.portal = Portal()
+            return {"ssid": NAME, "key": self.portal.key, "url": "http://" + self.portal.ip, "seconds": 600}
+        if line == "setup off":
+            if self.portal:
+                self.portal.close()
+                self.portal = None
+            return {"setup": False}
+        if line == "forget":
+            if "station.json" in os.listdir():
+                os.remove("station.json")
+            return self.command("leave")
         if line == "status":
             return self.status()
         if line == "scan":
@@ -96,9 +219,11 @@ class Radio:
             self.wifi.disconnect()
             self.wifi.config(reconnects=3)
             self.wifi.connect(ssid, key)
+            self.candidate = args
             self.join_started = time.ticks_ms()
             return {"joining": True}
         if line == "leave":
+            self.candidate = None
             self.join_started = None
             if self.wifi.active():
                 self.wifi.disconnect()
@@ -129,16 +254,27 @@ class Radio:
         return {"error": "unknown command"}
 
 
-def run():
+def run(heartbeat=None, slot="dev"):
     # Use UART1 on non-strapping pins. Leave ROM UART0 and native USB available.
     port = machine.UART(1, UART_RATE, tx=4, rx=5, rxbuf=2048, timeout=0)
     radio = Radio()
+    radio.slot = slot
+    try:
+        with open("station.json") as src:
+            radio.command("join " + src.read())
+        radio.candidate = None
+    except (ValueError, OSError, TypeError, RuntimeError):
+        pass
     buf = bytearray()
     invalid = False
     last = time.ticks_ms()
     while True:
         try:
             radio.tick()
+            if radio.portal:
+                radio.portal.tick(radio)
+            if heartbeat:
+                heartbeat()
             if time.ticks_diff(time.ticks_ms(), last) > 1000:
                 buf = bytearray()
                 invalid = False

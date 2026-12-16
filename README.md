@@ -1,10 +1,10 @@
-# Quantz M1 · Rev E
+# Quantz M1 · Rev F
 
-![Quantz M1 Rev E, populated board without enclosure](Quantz_M1/docs/assembled.png)
+![Quantz M1 Rev F, populated board without enclosure](Quantz_M1/docs/assembled.png)
 
-[Board and fabrication](Quantz_M1/) · [Case only](Quantz_M1/Case/) · [Complete assembly](Quantz_M1/Full/) · [Firmware and factory load](Quantz_M1/firmware/) · [Download the project](Quantz_M1/Quantz_M1.zip)
+[Board](Quantz_M1/) · [Case only](Quantz_M1/Case/) · [Complete assembly](Quantz_M1/Full/) · [Firmware](Quantz_M1/firmware/) · [Factory guide](Quantz_M1/Manufacturing/) · [Download ZIP](Quantz_M1/Quantz_M1.zip)
 
-The STM32H743 runs FreeRTOS. The left-hand radio module adds 2.4 GHz Wi-Fi, Bluetooth LE and a third USB-C connector. The top pair belongs to the STM32. USB3 provides direct ESP32-C3 programming and diagnostics.
+Rev F adds onboard storage, a battery-backed clock, a power button and wireless setup from a browser. The three USB-C ports handle the FreeRTOS console, storage and ESP32-C3 service. Start with the [pilot build instructions](Quantz_M1/Manufacturing/) for the radio modification and both factory images.
 
 ---
 

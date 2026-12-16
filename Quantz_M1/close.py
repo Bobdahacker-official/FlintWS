@@ -10,9 +10,10 @@ n=W*H
 def xy(v):return v.x/1e6,v.y/1e6
 def V(x,y):return p.VECTOR2I(mm(x),mm(y))
 layers=[p.F_Cu,p.B_Cu,p.In2_Cu]
-def obstacles(b):
+def obstacles(b, wing=False):
  obs=[]
  for f in b.GetFootprints():
+  if wing and f.GetPosition().x>mm(80 if wing=='usb' else 50):continue
   for pad in f.Pads():
    a=pad.GetEffectivePolygon(p.F_Cu)
    if not a.OutlineCount():continue
@@ -20,6 +21,7 @@ def obstacles(b):
    if g.is_empty:continue
    obs.append((g,pad.GetNetname(),[0,1,2] if pad.GetDrillSize().x else [0],'pad'))
  for t in b.GetTracks():
+  if wing and min(t.GetStart().x,t.GetEnd().x)>mm(80 if wing=='usb' else 46):continue
   if t.GetClass()=='PCB_VIA':obs.append((Point(xy(t.GetPosition())).buffer(.25),t.GetNetname(),[0,1,2],'via'))
   else:obs.append((LineString([xy(t.GetStart()),xy(t.GetEnd())]).buffer(t.GetWidth()/2e6),t.GetNetname(),[layers.index(t.GetLayer())],'trace'))
  return obs
@@ -30,8 +32,11 @@ def block(mask,g,ls):
  for i in ls:mask[i,c:e,a:d]|=cells
 def route(b,net,src,dst,L,width,wing=False):
  mask=np.zeros((4,H,W),np.uint8)
- for g,k,ls,kind in obstacles(b):
-  if wing and g.bounds[0] > 38:continue
+ for g,k,ls,kind in obstacles(b,wing):
+  if wing:
+   lo,top,hi,bot=g.bounds
+   if wing=='usb' and (lo>76 or hi<46 or top>24):continue
+   if wing!='usb' and lo>45:continue
   if k!=net:
    block(mask,g.buffer(width/2+.156),ls)
    block(mask,g.buffer(.408),[3])
@@ -40,12 +45,11 @@ def route(b,net,src,dst,L,width,wing=False):
   pad=13 if i==3 else 11
   mask[i,:pad,:]=mask[i,-pad:,:]=mask[i,:,:pad]=mask[i,:,-pad:]=1
   if wing:
-   mask[i,:,:18]=1
-   mask[i,:,734:]=1
-   mask[i,:460,:655]=1
-   block(mask,box(0,0,34.6,20.7),[i])
-   block(mask,box(0,0,33.6,22.1),[i])
-   block(mask,Point(0,96).buffer(3,quad_segs=1),[i])
+   if wing=='usb':
+    mask[i,:, :950]=mask[i,:,1500:]=mask[i,450:,:]=1
+   else:
+    mask[i,:,876:]=1
+    for y in (0,96):block(mask,Point(0,y).buffer(3,quad_segs=1),[i])
    continue
   mask[i,:,1301-pad:]=1
   for x in [0,65]:

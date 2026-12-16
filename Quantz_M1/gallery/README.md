@@ -2,7 +2,7 @@
 
 [Project](../README.md) · [Pin assignments](../docs/pinout.csv) · [Assembly guide](../docs/assembly.pdf)
 
-Twenty-one views generated from the Rev E KiCad board. Open any image for the full resolution. The 3D views use standard KiCad geometry and simplified local models for selected parts. Use the land patterns and connector drawings for mechanical dimensions.
+Twenty-one views generated from the Rev F KiCad board. Open any image for the full resolution. The 3D views use standard KiCad geometry and simplified local models for selected parts. Use the land patterns and connector drawings for mechanical dimensions.
 
 ## Assembled
 

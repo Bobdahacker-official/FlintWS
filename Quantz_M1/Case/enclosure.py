@@ -1,4 +1,4 @@
-"""Quantz M1 Rev E tooling. Millimetres, PCB top at Z=0, drawing Y grows down."""
+"""Quantz M1 Rev F tooling. Millimetres, PCB top at Z=0, drawing Y grows down."""
 from pathlib import Path
 import json
 import math
@@ -46,8 +46,8 @@ for x, y in mounts:
 
 # Edge openings reach the seam so the lid lifts vertically past overhanging connectors.
 for x, y, width, depth, ceiling in (
-    (53.5, -2, 24, 8, 6.5), (82, -2, 19.5, 8, 15),
-    (-2, 60, 8, 14.5, 11.5), (-2, 16, 9, 12, 8),
+    (56.25, -2, 32, 8, 7), (82, -2, 19.5, 8, 15),
+    (-2, 60, 8, 14.5, 11.5),
     (-2, 40, 8, 8, 9), (49.6, 98, 19, 9, 5.4),
     (75, 98, 33, 9, 11.5),
 ):
@@ -55,7 +55,7 @@ for x, y, width, depth, ceiling in (
 
 # Top service windows, probe lanes, status lights, and screwdriver access.
 windows = [
-    (17,16,25,11), (26,33.27,7,9), (13,60,25,15),
+    (28,14.8,11,8), (9,46,8,6.5), (13,60,25,15),
     (36.02,51.21,5.1,64), (96.98,51.21,5.1,64),
     (62.2,10.4,22.5,7), (77,85.2,28,4.5),
     (84.55,66,21,4), (17.5,80,20,4), (94,85.85,6,8.6),
@@ -65,7 +65,7 @@ for ref in ("J5", "J6", "J7"):
     windows.append((parts[ref]["x"] + 2.54, 91.65, 9.4, 6))
 for x, y, w, d in windows:
     lid = lid.cut(box(x, y, 16, w, d, 4, min(1.1, min(w,d)/3)))
-for ref in ("SW1", "SW2", "SW3", "D7"):
+for ref in ("SW1", "SW2", "SW3", "SW4", "D7"):
     point = parts[ref]
     lid = lid.cut(cylinder(point["x"], point["y"], 16, 2.05, 4))
 # Split ventilation banks keep the logo and legends clear.

@@ -6,6 +6,7 @@
 #include "task.h"
 #include "queue.h"
 #include "tusb.h"
+#include "service.h"
 
 #define BIT(n) (1UL << (n))
 #define LINK_ENABLE BIT(7)
@@ -42,7 +43,19 @@ static void alternate(unsigned pin, unsigned af) {
 
 static void hardware_init(void) {
     RCC->AHB4ENR |= RCC_AHB4ENR_GPIOAEN | RCC_AHB4ENR_GPIOCEN | RCC_AHB4ENR_GPIODEN;
+    RCC->AHB4ENR |= RCC_AHB4ENR_GPIOBEN | RCC_AHB4ENR_GPIOEEN;
     (void)RCC->AHB4ENR;
+    GPIOE->BSRR = (1u<<15)|(1u<<8)|(1u<<7);
+    GPIOE->OTYPER |= BIT(7)|BIT(8);
+    mode(GPIOE,15,1);
+    mode(GPIOE,14,0);
+    mode(GPIOE,7,1);
+    mode(GPIOE,8,1);
+    // PB14/15 route to the second connector on the HS controller's internal FS PHY.
+    MODIFY_REG(GPIOB->AFR[1],0xff000000u,0xcc000000u);
+    GPIOB->OSPEEDR |= 15u<<28;
+    mode(GPIOB,14,2);
+    mode(GPIOB,15,2);
     GPIOD->BSRR = (LED_A | LED_B | BIT(10)) << 16;
     GPIOC->BSRR = (LINK_ENABLE | BIT(6)) << 16;
     mode(GPIOD, 4, 1);
@@ -65,13 +78,15 @@ static void hardware_init(void) {
         if (!timeout) fatal();
     MODIFY_REG(RCC->D2CCIP2R, RCC_D2CCIP2R_USBSEL, RCC_D2CCIP2R_USBSEL_0);
     PWR->CR3 |= PWR_CR3_USB33DEN;
-    RCC->AHB1ENR |= RCC_AHB1ENR_USB2OTGFSEN;
+    RCC->AHB1ENR |= RCC_AHB1ENR_USB2OTGFSEN | RCC_AHB1ENR_USB1OTGHSEN;
     RCC->APB2ENR |= RCC_APB2ENR_USART1EN;
     (void)RCC->APB2ENR;
     alternate(11, 10);
     alternate(12, 10);
     USB_OTG_FS->GCCFG &= ~USB_OTG_GCCFG_VBDEN;
     USB_OTG_FS->GOTGCTL |= USB_OTG_GOTGCTL_BVALOEN | USB_OTG_GOTGCTL_BVALOVAL;
+    USB_OTG_HS->GCCFG &= ~USB_OTG_GCCFG_VBDEN;
+    NVIC_SetPriority(OTG_HS_IRQn, 6);
     NVIC_SetPriority(OTG_FS_IRQn, 6);
     NVIC_SetPriority(USART1_IRQn, 7);
 }
@@ -118,6 +133,7 @@ static void usb_task(void *arg) {
     (void)arg;
     tusb_rhport_init_t init = {.role = TUSB_ROLE_DEVICE, .speed = TUSB_SPEED_FULL};
     configASSERT(tusb_init(0, &init));
+    usb_alive=true;
     for (;;) tud_task();
 }
 
@@ -132,14 +148,15 @@ static void write_console(const char *data, size_t size) {
         if (!sent) vTaskDelay(1);
     }
 }
-static void say(const char *message) { write_console(message, strlen(message)); }
+void say(const char *message) { write_console(message, strlen(message)); }
 
 static void command(char *line) {
+    if (shutting_down || local_command(line)) return;
     if (!strcmp(line, "help")) {
         say("help | version | link on/off | scan | join [\"SSID\",\"password\"] | status | leave\r\n"
-            "dns hostname | ble on/off | ble send text | ble read\r\n");
+            "id | clock [YYYYMMDDhhmmss] | storage | setup | slot | poweroff | dns hostname | ble on/off | ble send text | ble read\r\n");
     } else if (!strcmp(line, "version")) {
-        say("Quantz M1 Rev E / FreeRTOS " tskKERNEL_VERSION_NUMBER " / USB1 console\r\n");
+        say("Quantz M1 Rev F / FreeRTOS " tskKERNEL_VERSION_NUMBER " / USB1 console\r\n");
     } else if (!strcmp(line, "link on") || !strcmp(line, "link off")) {
         radio_power_link(!strcmp(line, "link on"));
         say(radio_enabled ? "UART enabled\r\n" : "UART isolated\r\n");
@@ -169,6 +186,7 @@ static void console_task(void *arg) {
     bool overflow = false, opened = false;
     radio_power_link((GPIOA->IDR & BIT(0)) != 0);
     for (;;) {
+        console_alive=true;
         bool connected = tud_cdc_connected();
         if (connected != opened) {
             opened = connected;
@@ -176,7 +194,7 @@ static void console_task(void *arg) {
             overflow = false;
             memset(input, 0, sizeof input);
             if (opened) {
-                say("Quantz M1 Rev E / FreeRTOS / type help\r\n");
+                say("Quantz M1 Rev F / FreeRTOS / type help\r\n");
                 say(radio_enabled ? "UART enabled\r\n" : "USER recovery / UART isolated\r\n");
             }
         }
@@ -227,6 +245,8 @@ int main(void) {
     configASSERT(xTaskCreate(usb_task, "usb", 1024, NULL, 5, NULL) == pdPASS);
     configASSERT(xTaskCreate(console_task, "console", 1024, NULL, 3, NULL) == pdPASS);
     configASSERT(xTaskCreate(heartbeat, "heartbeat", 256, NULL, 1, NULL) == pdPASS);
+    configASSERT(xTaskCreate(drive_task,"storage",1024,NULL,4,NULL)==pdPASS);
+    configASSERT(xTaskCreate(system_task,"system",1024,NULL,2,NULL)==pdPASS);
     vTaskStartScheduler();
     fatal();
 }

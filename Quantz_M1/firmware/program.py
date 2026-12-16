@@ -1,10 +1,11 @@
-"""Program one Rev E assembly with a connected ST-Link and XIAO USB service port."""
+"""Program one Rev F assembly with a connected ST-Link and XIAO USB service port."""
 import argparse
 import hashlib
 import json
 from pathlib import Path
 import shutil
-import struct
+from factory_image import B, compose, vectors
+from bundle import bundle
 import subprocess
 import sys
 import time
@@ -13,7 +14,7 @@ IMAGES = Path(__file__).resolve().parent / "images"
 
 
 def check():
-    expected = {"quantz-e.bin", "quantz-e.hex", "xiao-c3-factory.bin"}
+    expected = {"radio.py", "boot.bin", "slot-a.bin", "slot-b.bin", "quantz-f.bin", "quantz-f.hex", "xiao-c3-factory.bin"}
     for line in (IMAGES / "SHA256SUMS").read_text().splitlines():
         digest, name = line.split()
         expected.remove(name)
@@ -21,15 +22,10 @@ def check():
             raise ValueError("Checksum mismatch for " + name)
     if expected:
         raise ValueError("Incomplete image manifest")
-    app = (IMAGES / "quantz-e.bin").read_bytes()
-    vectors = struct.unpack_from("<118I", app)
-    if vectors[0] != 0x20020000:
-        raise ValueError("Unexpected STM32 initial stack")
-    handlers = [vectors[i] for i in (1, 11, 14, 15, 53, 117)]
-    if len(set(handlers)) != len(handlers) or any(
-        not entry & 1 or not 0x08000000 <= entry < 0x08000000 + len(app) for entry in handlers
-    ):
-        raise ValueError("Invalid STM32 interrupt vectors")
+    app = (IMAGES / "quantz-f.bin").read_bytes()
+    if app != compose() or (IMAGES / "radio.py").read_bytes() != bundle():
+        raise ValueError("Factory composition mismatch")
+    vectors((IMAGES / "slot-b.bin").read_bytes(), B)
     esp = (IMAGES / "xiao-c3-factory.bin").read_bytes()
     if len(esp) != 0x400000 or esp[0] != 0xE9 or esp[0x10000] != 0xE9 or esp[12] != 5:
         raise ValueError("Expected the 4 MiB ESP32-C3 factory image")
@@ -47,8 +43,8 @@ def program(port):
     subprocess.run(esp + ["flash-id"], check=True)
     subprocess.run(esp + ["write-flash", "0x0", image], check=True)
     subprocess.run(esp + ["verify-flash", "0x0", image], check=True)
-    subprocess.run([cube, "-c", "port=SWD", "freq=1000", "-w",
-                    str(IMAGES / "quantz-e.bin"), "0x08000000", "-v", "-rst"], check=True)
+    subprocess.run([cube, "-c", "port=SWD", "freq=1000", "-e", "all", "-w",
+                    str(IMAGES / "quantz-f.bin"), "0x08000000", "-v", "-rst"], check=True)
     print("Both writes and readbacks completed")
 
 
@@ -60,7 +56,7 @@ def probe(port):
             console.write((command + "\n").encode())
             while time.monotonic() < deadline:
                 line = console.readline().decode("utf8", "replace").strip()
-                if command == "version" and line.startswith("Quantz M1 Rev E / FreeRTOS V"):
+                if command == "version" and line.startswith("Quantz M1 Rev F / FreeRTOS V"):
                     print(line)
                     break
                 if not line.startswith("{"):

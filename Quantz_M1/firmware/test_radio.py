@@ -50,7 +50,9 @@ class ServiceTest(unittest.TestCase):
         self.assertIn("error", self.command("scan"))
         self.radio.wifi.isconnected.return_value = True
         self.radio.wifi.ifconfig.return_value = ("192.0.2.10",)
-        self.radio.tick()
+        with patch.object(self.app, "save_network") as save:
+            self.radio.tick()
+            save.assert_called_once_with(["test net", "example key"])
         self.assertEqual(self.command("status")["ip"], "192.0.2.10")
         with patch.object(self.app.socket, "getaddrinfo", return_value=[(("192.0.2.1", 80),)]):
             self.assertEqual(self.command("dns example.org"), {"address": "192.0.2.1"})

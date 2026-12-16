@@ -1,0 +1,68 @@
+"""Exercise the packaged HTML in Chromium without external resources."""
+from os import getenv
+from pathlib import Path
+from zipfile import ZipFile
+from playwright.sync_api import sync_playwright
+
+
+def inspect(page):
+    page.wait_for_selector('#load', state='hidden')
+    assert page.locator('#name').inner_text() == 'Full assembly'
+    page.click('#measure')
+    page.wait_for_selector('#dims text')
+    assert set(page.locator('#dims text').all_text_contents()) == {'106 mm','103 mm','27.5 mm'}
+    with page.expect_download() as capture:
+        page.click('#snap')
+    assert capture.value.path().read_bytes()[:8] == b'\x89PNG\r\n\x1a\n'
+    page.click('#models button:nth-child(3)')
+    page.wait_for_function("document.querySelector('#dims').textContent.includes('99.97')")
+    assert set(page.locator('#dims text').all_text_contents()) == {'99.97 mm','97.75 mm','17.02 mm'}
+    assert not page.locator('#slider').is_visible()
+    page.set_viewport_size({'width':390,'height':844})
+    for index in [2,3,4,5,6,7,1]:
+        which = '#views button:nth-child('+str(index)+')'
+        page.click(which)
+        page.wait_for_selector(which+'[aria-pressed=true]')
+    page.click('#models button:nth-child(2)')
+    page.locator('#spread').fill('75')
+    assert page.locator('#percent').inner_text() == '75%'
+    assert not page.locator('#dims text').count()
+    page.click('#models button:first-child')
+    page.locator('#spread').fill('100')
+    assert page.locator('#percent').inner_text() == '100%'
+    page.click('#reset')
+    assert page.locator('#spread').input_value() == '0'
+    page.click('#theme')
+    assert page.locator('body').get_attribute('class') == 'dark'
+    page.click('#spin')
+    page.wait_for_function("!document.querySelector('#views [aria-pressed=true]')")
+    page.click('#spin')
+    page.click('#plus')
+    page.click('#minus')
+    page.click('#reset')
+    page.mouse.move(152,360)
+    page.mouse.down()
+    page.mouse.move(201,408)
+    page.mouse.up()
+    page.wait_for_function("!document.querySelector('#views [aria-pressed=true]')")
+    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+
+
+if __name__ == '__main__':
+    with ZipFile('Quantz-M1-Studio.zip') as archive:
+        html = archive.read('Quantz-M1-Studio.html')
+    with sync_playwright() as p:
+        browser = p.chromium.launch(executable_path=getenv('CHROMIUM'),headless=True,
+            args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
+        page = browser.new_page(viewport={'width':1080,'height':740},device_scale_factor=.65)
+        page.set_default_timeout(120000)
+        errors, requests = [], []
+        page.on('pageerror',lambda e:errors.append(str(e)))
+        page.on('request',lambda r:requests.append(r.url))
+        page.route('http://studio.test/',lambda route:route.fulfill(body=html,content_type='text/html'))
+        page.goto('http://studio.test/')
+        inspect(page)
+        assert not errors, errors
+        assert requests == ['http://studio.test/'], requests
+        browser.close()
+        print('Offline archive, all modes, dimensions, PNG, seven angles and controls passed.')

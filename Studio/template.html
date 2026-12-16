@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Quantz M1 · Rev F · 3D Studio</title>
+<style>
+*{box-sizing:border-box}
+:root{--fg:#152225;--secondary:#536165;--accent:#007463;--glass:rgba(255,255,255,.88);--edge:#112e3418;--inset:clamp(18px,3vw,55px)}
+body{margin:0;color:var(--fg);background:radial-gradient(ellipse at 44% 18%,#fff 0,#f1f4f4 46%,#d8e1e3 100%);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-size:14px;overflow:hidden;user-select:none;height:100dvh}
+body.dark{--fg:#f1f7f6;--secondary:#b8c5c5;--glass:#233038ed;--edge:#ffffff20;--accent:#49dab4;background:radial-gradient(ellipse at 44% 15%,#4d5b65,#242e36 60%,#121b23)}
+header,footer,.row,nav,button,.cluster{display:flex;align-items:center}
+header,footer{position:fixed;left:var(--inset);right:var(--inset);justify-content:space-between;gap:14px;pointer-events:none}
+button,input,nav,.cluster,.box{pointer-events:auto}
+header{top:24px}
+footer{bottom:25px}
+h1{font-size:20px;letter-spacing:.075em;display:flex;align-items:center;gap:9px;margin:0;font-weight:780}
+h1 span{font-weight:450;letter-spacing:-.7px}
+.badge{color:var(--secondary);font:600 10px monospace;letter-spacing:.05em;border:1px solid var(--edge);padding:5px 6px;border-radius:5px}
+.gem{width:34px;height:30px;fill:var(--accent)}
+nav,.cluster{background:var(--glass);border:1px solid var(--edge);padding:4px;box-shadow:0 3px 10px #152b300b;border-radius:13px;gap:2px}
+nav{position:absolute;left:50%;transform:translateX(-50%)}
+button{border:none;padding:0 14px;white-space:nowrap;height:37px;gap:7px;justify-content:center;cursor:pointer;background:transparent;border-radius:9px;font:600 13px Arial,sans-serif;color:var(--secondary)}
+button svg{width:19px;height:19px;stroke:currentColor;stroke-width:1.65;fill:none;stroke-linejoin:round;stroke-linecap:round}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent)}
+button:hover{color:var(--fg);background:var(--edge)}
+button[aria-pressed=true]{background:#172c30;color:#fff}
+.dark button[aria-pressed=true]{background:#a2f4df;color:#142826}
+#models button{min-width:95px}#views button{padding:0 12px}
+#actions button,#zoom button{padding:0;width:38px}
+#zoom{position:fixed;right:var(--inset);top:46%;transform:translateY(-50%);flex-direction:column}
+#zoom button:last-child{border-top:1px solid var(--edge);border-radius:0 0 8px 8px}
+#information{position:fixed;left:var(--inset);top:112px;pointer-events:none}
+h2{font-size:clamp(23px,2.1vw,35px);font-weight:550;letter-spacing:-1.15px;margin:0 0 8px}
+#size{font-variant-numeric:tabular-nums;color:var(--secondary);letter-spacing:.02em}
+#sub{font-size:12px;color:var(--secondary);margin-top:6px}
+#measure{margin-top:17px;background:var(--glass);border:1px solid var(--edge)}
+#measure[aria-pressed=true]{background:var(--accent);color:var(--glass)}
+#hint{color:var(--secondary);font-size:12px;line-height:1.65}
+#slider{min-width:164px;padding:6px 0}
+label{font-weight:600;font-size:12px;display:flex;justify-content:space-between;align-items:center}
+output{font-family:monospace;font-weight:400;color:var(--secondary)}
+input{accent-color:var(--accent);width:100%;cursor:pointer;display:block;margin:8px 0 0}
+#stage,#dims{position:absolute;inset:0;width:100%;height:100%}
+#stage{cursor:grab;touch-action:none}#stage:active{cursor:grabbing}#dims{pointer-events:none;overflow:visible}
+#load{position:absolute;inset:0;z-index:10;background:#eef2f2;color:#193539;display:grid;place-items:center;text-align:center;font-size:16px;padding:10vw}
+[hidden]{display:none!important}
+@media(max-width:1060px){#hint{display:none}footer nav{position:static;transform:none;margin:auto}#slider{min-width:140px}#models button{min-width:80px}#views button{padding:0 10px}}
+@media(max-width:800px),(max-height:540px){
+header{top:14px}h1{font-size:16px;gap:6px}.gem{width:26px}.badge{font-size:9px}
+#models{position:fixed;top:70px}#models button{min-width:88px;height:33px}
+#information{top:132px}h2{font-size:21px;margin-bottom:4px}#size,#sub{font-size:11px}
+#zoom{top:auto;bottom:96px;right:var(--inset);transform:none;flex-direction:row}
+#zoom button:last-child{border:none}#zoom button{width:33px;height:31px}
+#measure{position:fixed;right:var(--inset);top:119px;font-size:11px;padding:0 8px;gap:3px;height:32px}
+#slider{position:fixed;bottom:89px;left:var(--inset);width:min(44vw,180px)}
+footer{bottom:max(18px,env(safe-area-inset-bottom));left:8px;right:8px}
+#views{gap:0;justify-content:space-between;max-width:100%;width:500px}
+#views button{font-size:clamp(10px,2.9vw,13px);padding:0 1.55vw;flex:auto}
+#actions button{width:34px;height:31px}
+}
+@media(max-width:360px){#views button{padding:0 1vw}.badge{display:none}#measure{font-size:0;width:34px}}
+@media(max-height:540px) and (orientation:landscape){
+#models{top:13px}#models button{min-width:54px;font-size:12px;padding:0 9px}
+#information{top:73px}#measure{position:static;font-size:11px;margin-top:8px}
+#slider{bottom:65px;width:130px;min-width:0}#zoom{bottom:71px}#views{width:430px}#views button{padding:0 7px}footer{bottom:9px}#actions button{width:26px}.badge{display:none}}
+</style>
+<div id="load" role="status">Loading the Rev F model…</div>
+<canvas id="stage" aria-label="3D model. Drag to orbit, pinch or scroll to zoom. Use the view buttons or arrow keys to turn."></canvas>
+<svg id="dims"></svg>
+<header>
+<h1><svg viewBox="0 0 42 34" class="gem"><path d="M1 11 10 2 16 11ZM12 1H30L21 10ZM32 2 41 11H25ZM1 13H15L20 33ZM17 13H25L21 31ZM27 13H41L22 33Z"/></svg>QUANTZ<span>M1</span><b class="badge">REV F</b></h1>
+<nav id="models" aria-label="Assembly"><button>Full</button><button>Case</button><button>Bare</button></nav>
+<div class="cluster" id="actions">
+<button id="spin" title="Auto-rotate" aria-label="Auto-rotate"><svg viewBox="0 0 24 24"><path d="M5 14c-2-.8-3-2-3-3 0-3 4-5 10-5s10 2 10 5-4 5-10 5H8m3-3-3 3 3 3"/></svg></button>
+<button id="theme" aria-label="Change backdrop" title="Change backdrop"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.8"/><path d="M12 3a9 9 0 0 1 0 18Z" fill="currentColor"/></svg></button>
+<button id="snap" aria-label="Save image" title="Save image"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg></button>
+</div>
+</header>
+<section id="information">
+<h2 id="name"></h2><div id="size"></div><div id="sub"></div>
+<button id="measure"><svg viewBox="0 0 24 24"><path d="M2 15 15 2l7 7L9 22ZM6 11l2 2m1-5 3 3m0-6 2 2"/></svg>Dimensions</button>
+</section>
+<div class="cluster" id="zoom">
+<button id="plus" aria-label="Zoom in" title="Zoom in"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
+<button id="minus" aria-label="Zoom out" title="Zoom out"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+<button id="reset" title="Reset view" aria-label="Reset view"><svg viewBox="0 0 24 24"><path d="M4 9a8 8 0 1 1 1 8M4 4v5h5"/></svg></button>
+</div>
+<footer>
+<div id="hint">Drag to orbit · Scroll to zoom<br>Shift + drag to pan</div>
+<nav id="views" aria-label="Camera"><button>3D</button><button>Top</button><button>Front</button><button>Right</button><button>Back</button><button>Left</button><button>Bottom</button></nav>
+<div id="slider" class="box"><label for="spread">Exploded view <output id="percent">0%</output></label><input type="range" id="spread" min="0" max="100" value="0"></div>
+</footer>
+<script id="data" type="application/json">__ASSETS__</script>
+<script>__BUNDLE__</script>
+</html>

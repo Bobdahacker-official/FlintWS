@@ -10,7 +10,7 @@ mkdir docs
 py=${KICAD_PYTHON:-/usr/bin/python3}
 g++ -O3 -shared -fPIC -std=c++17 path.cpp -o path.so
 export QUANTZ_SOLVER="$PWD/path.so"
-for f in finish close guard schematic; do "$py" "$f.py"; done
+for f in build finish close guard wireless schematic; do "$py" "$f.py"; done
 kicad-cli sch export pdf -o docs/schematic.pdf quantz_m1.kicad_sch
 kicad-cli sch export netlist --format kicadsexpr -o docs/schematic.net quantz_m1.kicad_sch
 kicad-cli sch erc --exit-code-violations -o docs/erc.txt quantz_m1.kicad_sch

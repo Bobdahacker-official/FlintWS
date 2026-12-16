@@ -1,5 +1,5 @@
 #!/usr/bin/python3
-"""Quantz M1 Rev D • invoke from project root with KiCad 9 Python."""
+"""Generate the Rev D core retained as the first stage of the Rev E replay."""
 import pcbnew as p, json, math, os, collections, pathlib, dsj
 from pcbnew import FromMM as mm
 dsj.generate()

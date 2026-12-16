@@ -1,10 +1,18 @@
-# Rev D engineering decisions
+# Rev E engineering decisions
 
 ## Mechanical layout
 
-The 65 × 96 mm outline leaves room for the RJ45 shell, twin USB-C openings, field wiring, battery lead, microSD ejection, two rows of 24 header pins and 4 mm mounting offsets. Each corner has a 2 mm chamfer. All components mount from the top. The battery cable exits left, the three terminal blocks and card face the lower edge, and the debug connector mates vertically near the lower right. The SWD connector has no VTref. A probe that needs VTref can use TP1.
+The 99 × 96 mm outline retains the 65 × 96 mm controller section and leaves room for the RJ45 shell, twin USB-C openings, field wiring, battery lead, microSD ejection, two rows of 24 header pins and 4 mm mounting offsets. Each corner has a 2 mm chamfer. All components mount from the top. The battery cable exits left, the three terminal blocks and card face the lower edge, and the debug connector mates vertically near the lower right. The SWD connector has no VTref. A probe that needs VTref can use TP1.
 
 The target stack uses white silk over black mask and ENIG pads. Outer copper is 35 µm and inner copper 17.5 µm. The FR-4 dielectric sequence is 0.110 / 1.255 / 0.110 mm, with nominal 10 µm mask per face. In1 is solid ground, In2 is 3V3. Local ground pours guard the two crystals. Vias are 0.50 / 0.30 mm. Request filled, planarized, copper-capped vias in U2 pad 25 and U6 pad 15. There are two in each exposed pad. The drawings use footprint geometry for assembly and simplified 3D shapes for selected components.
+
+## Radio and USB3
+
+The STM32 already uses both USB controllers. A1 brings out its own native serial/JTAG connector and a separate USB boot path. It adds Wi-Fi and BLE without sharing either STM32 data pair. Radio and MCU exchange 115200 baud UART traffic. The 10 kΩ pull-down on PC7 keeps the two directions isolated through reset. U11 uses VCCA from the MCU and VCCB from A1, and enters high impedance when a rail is absent. The firmware reserves PC7 for enable, and tri-states PA9 and PA10 when the link is off. The XIAO runs the radio stack so a wired console stays available during wireless configuration.
+
+A1 mounts on two 1 × 7 male strips, 15.24 mm between rows. Fit two Samtec TSW-107-07-G-S strips and use a removable 2.54 mm shunt such as Harwin M7567-05 on J10. These mechanical accessories accompany the A1 and J10 placements. Keep the XIAO battery pads isolated. Route the supplied antenna cable to the outside of the insulating housing and keep the radiating element away from copper and metal.
+
+J10 passes J1 VBUS through D8 to A1. Open J10 before powering A1 via USB3 to disconnect the two 5 V sources. A1 has a separate 3.3 V supply and 10 µF at the power input. Power the radio from USB3 when running U1 from the cell. Budget for the charger, STM32 board, radio transmit peaks and external loads. For a PC console with limited port current, disconnect the cell and use separate USB3 power with J10 open.
 
 ## Power path
 

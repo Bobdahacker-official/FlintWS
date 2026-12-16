@@ -68,3 +68,20 @@ if '(stackup' not in s:
             (copper_finish "ENIG") (dielectric_constraints no))
 ''')
 f.write_text(s)
+# Simplified pin-mounted XIAO carrier with the USB connector facing the left edge.
+radio = box(0, 0, 3.5, 21, 17.8, 1.2, (.04, .19, .17))
+radio += box(-7.9, 0, 4.7, 7, 8.9, 3.2, silver)
+radio += box(-11.41, 0, 5, .04, 7.9, 2.5, dark)
+radio += box(-11.45, 0, 6, .04, 6.5, .5, silver)
+radio += box(3, 0, 4.7, 10.5, 11.5, 1.9, silver)
+radio += box(9, 0, 4.7, 2, 2, 1, gold)
+for side in (-1, 1):
+ radio += box(0, side * 7.62, .5, 17.78, 2.5, 3, black)
+ for i in range(-3, 4):
+  radio += box(i * 2.54, side * 7.62, -1.8, .64, .64, 7.3, gold)
+ radio += box(-5, side * 5.6, 4.7, 3.2, 1.6, 1.1, black)
+model('XIAO_C3', radio)
+if 'models/XIAO_C3.wrl' not in s:
+ i = s.index('\n\t)',s.index('(footprint "Quantz:XIAO_C3_THT"'))
+ s = s[:i]+'\n\t\t(model "${KIPRJMOD}/models/XIAO_C3.wrl" (offset (xyz 0 0 0))(scale (xyz 1 1 1))(rotate (xyz 0 0 0)))'+s[i:]
+ f.write_text(s)

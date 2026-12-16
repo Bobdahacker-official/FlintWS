@@ -1,5 +1,5 @@
 ** Drc report for quantz_m1.kicad_pcb **
-** Created on 2026-12-16T01:23:59+0000 **
+** Created on 2026-12-16T06:13:41+0000 **
 
 ** Found 0 DRC violations **
 
@@ -8,13 +8,13 @@
 ** Found 0 Footprint errors **
 
 ** End of Report **
-ERC report (2026-12-16T01:23:50+0000, Encoding UTF8)
+ERC report (2026-12-16T06:13:21+0000, Encoding UTF8)
 
 ***** Sheet /
 
  ** ERC messages: 0  Errors 0  Warnings 0
-References 149 reference differences set()
-Logical pins 568 nets 134 no-connects 16 differences 0
+References 163 reference differences set()
+Logical pins 608 nets 139 no-connects 25 differences 0
 []
-Tracks 1492 vias 299 footprints 149
+Tracks 1541 vias 308 footprints 163
 Singletons []

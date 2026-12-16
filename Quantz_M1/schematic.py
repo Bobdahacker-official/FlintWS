@@ -3,7 +3,7 @@ from pathlib import Path
 import pcbnew as p, json, re,uuid,collections
 b=p.LoadBoard('quantz_m1.kicad_pcb'); db=json.load(open('parts.json'));pins=json.load(open('pins.json'))
 u=lambda:str(uuid.uuid4())
-root=str(uuid.uuid5(uuid.NAMESPACE_URL,'quantzm1:D'));lib=[];objects=[];done=set()
+root=str(uuid.uuid5(uuid.NAMESPACE_URL,'quantzm1:E'));lib=[];objects=[];done=set()
 def fx(h,extra=''):return f'(effects (font (size {h} {h})) {extra})'
 def title(s,x,y,h=2):
  objects.append(f'(text "{s}" (at {x} {y} 0) {fx(h,"(justify left)")} (uuid {u()}))')
@@ -13,6 +13,10 @@ def line(x,y,a,c):return f'(polyline (pts (xy {x} {y})(xy {a} {c}))(stroke (widt
 names={r:pins[k] for r,k in zip(['U1','U2','U5','U8','U9','D7','J4'],['STM32H743VITx','LAN8720A','MCP73831-2-OT','SN65HVD230','SN65HVD230','WS2812B-2020','Micro_SD_Card_Det2'])}
 def pinlabels(refs,labels):
  for r in refs.split():names[r]=dict(enumerate(labels.split(),1));names[r]={str(k):v for k,v in names[r].items()}
+pinlabels('A1','D0 D1 IO4_TX IO5_RX D4 D5 D6 D7 D8 D9 D10 3V3 GND 5V')
+pinlabels('U11','B2 GND VCCA A2Y A1 OE VCCB B1Y')
+pinlabels('D8','K A')
+pinlabels('J10','J1 RF')
 pinlabels('U6','VINA GND FB VOUT VOUT L2 L2 L1 L1 VIN VIN EN PS/SYNC PG PGND')
 pinlabels('U3 U4','IO1 GND IO2 IO2 VBUS IO1')
 pinlabels('U7','IO3 VCC RESET NC NC NC CS IO1 IO2 GND NC NC NC NC IO0 CLK')
@@ -68,7 +72,7 @@ def at(r,dx,dy):add(r,x+dx,y+dy)
 def cells(refs,X,Y,cols,dx=51,dy=17):
  for i,r in enumerate(refs.split()):at(r,X+(i%cols)*dx,Y+(i//cols)*dy)
 title('QUANTZ   /   M1     •     STM32H743VIT6',15,18,4.5)
-title('REV D     /     PIN CONNECTIONS     /     4 LAYERS',639,18,2.7)
+title('REV E     /     PIN CONNECTIONS     /     4 LAYERS',639,18,2.7)
 panel(0,'PROCESSOR','25 MHz HSE    /    internal LDO    /    3.3 V analog reference')
 at('U1',48,92);at('Y1',154,34);cells('C15 C16',151,56,2,65)
 cells('C1 C2 C3 C4 C5 C6 C7 C8 C9 C10 C11 C12 C13 C14 R1',112,85,3,59,16)
@@ -95,11 +99,17 @@ cells('SW1 SW2 SW3 R44',36,42,4,64);cells('R45 R46 R47',40,77,3,63);cells('D4 D5
 panel(7,'EXPANSION AND TEST','Header order follows the board, starting at the USB end. VBUS1 is the input from J1.')
 at('JH1',63,56);at('JH2',193,56)
 cells('TP1 TP2 TP3 TP4 TP5 TP6 TP7',38,105,4,60,29)
-panel(8,'MOUNTING AND ASSEMBLY','Grounded plated holes    /    2.2 mm finished diameter    /    M2 hardware')
-cells('MH1 MH2 MH3 MH4',39,40,4,61);cells('FID1 FID2 FID3',40,68,3,63)
-for i,s in enumerate(['J1 powers VSYS through D2. J2 has no board supply path in device mode.','Host mode requires regulated VSYS, both CC selectors on 2–3 and JP3 closed.','The three terminal blocks share logic ground. No galvanic isolation is provided.','Every matching label on this sheet is connected. Crosses mark unused pins.','All symbol terminals are passive. See PIN_SOURCES.md for electrical functions.']):title(s,x+10,y+94+i*12,1.9)
+panel(8,'WIRELESS AND MOUNTING','J10 fitted for power from J1. Remove J10 shunt before connecting USB3. PC7 high enables data.')
+at('A1',43,38)
+at('U11',137,38)
+at('J10',222,38)
+cells('C46 C47 R48 D8 C48',28,65,5,52)
+cells('TP8 TP9 TP10 TP11',36,87,4,62)
+cells('MH1 MH2 MH3 MH4 MH5 MH6',21,110,6,44)
+cells('FID1 FID2 FID3',42,132,3,79)
+title('A1 left-facing USB-C   /   USART1 PA9 to IO5, PA10 from IO4   /   external 2.4 GHz antenna',x+9,y+154,1.75)
 assert done==set(db),set(db)-done
 Path('Quantz.kicad_sym').write_text('(kicad_symbol_lib (version 20231120)(generator quantz)\n'+'\n'.join(lib)+')')
-sheet=f'(kicad_sch (version 20231120)(generator quantz)(uuid {root})(paper "A1")(title_block(title "Quantz M1   /   STM32H743")(rev "D")(company "QUANTZ"))(lib_symbols '
+sheet=f'(kicad_sch (version 20231120)(generator quantz)(uuid {root})(paper "A1")(title_block(title "Quantz M1   /   STM32H743")(rev "E")(company "QUANTZ"))(lib_symbols '
 sheet+='\n'.join(v.replace('(symbol "','(symbol "Quantz:',1) for v in lib)+')\n'+'\n'.join(objects)+'\n(sheet_instances(path "/"(page "1"))))'
 Path('quantz_m1.kicad_sch').write_text(sheet)

@@ -7,15 +7,17 @@ V=lambda x,y:p.VECTOR2I(mm(x),mm(y))
 F,B=p.F_SilkS,p.B_SilkS
 base=Path(__file__).resolve().parent
 def brand(b):
+ offset = 34 if b.FindFootprintByReference("A1") else 0
+ def V(x,y):return p.VECTOR2I(mm(x+offset),mm(y))
  cfg=json.loads((base/'brand.json').read_text())
  for d in list(b.GetDrawings()):
   a=d.GetPosition() if d.GetClass()=='PCB_TEXT' else d.GetStart()
-  x,y=a.x/1e6,a.y/1e6
+  x,y=a.x/1e6-offset,a.y/1e6
   if (d.GetLayer()==B and 17<x<43 and (42<y<74 or 83<y<89)) or (d.GetLayer()==F and 21<x<39 and 54<y<72):b.Delete(d)
  def label(s,x,y,h,layer,maxw):
   t=p.PCB_TEXT(b);t.SetText(s);t.SetLayer(layer);t.SetPosition(V(x,y));t.SetMirrored(layer==B)
   while h>=.59:
-   t.SetTextSize(V(h,h));t.SetTextThickness(mm(max(.11,h*.15)))
+   t.SetTextSize(p.VECTOR2I(mm(h), mm(h)));t.SetTextThickness(mm(max(.11,h*.15)))
    if t.GetBoundingBox().GetWidth()/1e6<maxw:break
    h-=.05
   else:raise ValueError('Text too long: '+s)

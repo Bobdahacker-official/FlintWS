@@ -1,3 +1,13 @@
+# Quantz M1 · Rev E
+
+![Quantz M1 Rev E, populated board without enclosure](Quantz_M1/docs/assembled.png)
+
+[Board and fabrication](Quantz_M1/) · [Case only](Quantz_M1/Case/) · [Complete assembly](Quantz_M1/Full/) · [Firmware and factory load](Quantz_M1/firmware/) · [Download the project](Quantz_M1/Quantz_M1.zip)
+
+The STM32H743 runs FreeRTOS. The left-hand radio module adds 2.4 GHz Wi-Fi, Bluetooth LE and a third USB-C connector. The top pair belongs to the STM32. USB3 provides direct ESP32-C3 programming and diagnostics.
+
+---
+
 # FlintWS
 
 FlintWS serves static websites and proxies application traffic with configurable load balancing, virtual hosts, authentication, redirects, and request limits.

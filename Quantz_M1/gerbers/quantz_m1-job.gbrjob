@@ -5,7 +5,7 @@
       "Application": "Pcbnew",
       "Version": "9.0.2+dfsg-1"
     },
-    "CreationDate": "2026-12-16T01:15:50+00:00"
+    "CreationDate": "2026-12-16T06:05:48+00:00"
   },
   "GeneralSpecs": {
     "ProjectId": {
@@ -14,7 +14,7 @@
       "Revision": "rev?"
     },
     "Size": {
-      "X": 65.1,
+      "X": 99.1,
       "Y": 96.1
     },
     "LayerNumber": 4,

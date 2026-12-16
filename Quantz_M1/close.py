@@ -5,7 +5,7 @@ from pcbnew import FromMM as mm
 P=ct.c_void_p
 solve=ct.CDLL(os.environ.get('QUANTZ_SOLVER','../path.so')).solve
 solve.argtypes=[ct.c_int]*3+[P,ct.c_int,ct.c_int,P]
-W,H=1301,1921
+W,H=1981,1921
 n=W*H
 def xy(v):return v.x/1e6,v.y/1e6
 def V(x,y):return p.VECTOR2I(mm(x),mm(y))
@@ -28,9 +28,10 @@ def block(mask,g,ls):
  x,y,u,v=g.bounds;a=max(int(x*20),0);c=max(int(y*20),0);d=min(int(u*20)+2,W);e=min(int(v*20)+2,H)
  cells=S.intersects_xy(g,np.arange(a,d)[None,:]*.05,np.arange(c,e)[:,None]*.05)
  for i in ls:mask[i,c:e,a:d]|=cells
-def route(b,net,src,dst,L,width):
+def route(b,net,src,dst,L,width,wing=False):
  mask=np.zeros((4,H,W),np.uint8)
  for g,k,ls,kind in obstacles(b):
+  if wing and g.bounds[0] > 38:continue
   if k!=net:
    block(mask,g.buffer(width/2+.156),ls)
    block(mask,g.buffer(.408),[3])
@@ -38,6 +39,15 @@ def route(b,net,src,dst,L,width):
  for i in range(4):
   pad=13 if i==3 else 11
   mask[i,:pad,:]=mask[i,-pad:,:]=mask[i,:,:pad]=mask[i,:,-pad:]=1
+  if wing:
+   mask[i,:,:18]=1
+   mask[i,:,734:]=1
+   mask[i,:460,:655]=1
+   block(mask,box(0,0,34.6,20.7),[i])
+   block(mask,box(0,0,33.6,22.1),[i])
+   block(mask,Point(0,96).buffer(3,quad_segs=1),[i])
+   continue
+  mask[i,:,1301-pad:]=1
   for x in [0,65]:
    for y in [0,96]:block(mask,Point(x,y).buffer(2.76,quad_segs=1),[i])
  block(mask,box(21.5,55.5,38.5,72.5),[3])

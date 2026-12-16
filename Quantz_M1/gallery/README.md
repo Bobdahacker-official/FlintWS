@@ -2,7 +2,7 @@
 
 [Project](../README.md) · [Pin assignments](../docs/pinout.csv) · [Assembly guide](../docs/assembly.pdf)
 
-Twenty views generated from the Rev D KiCad board. Open any image for the full resolution. The 3D views use standard KiCad geometry and simplified local models for selected parts. Use the land patterns and connector drawings for mechanical dimensions.
+Twenty-one views generated from the Rev E KiCad board. Open any image for the full resolution. The 3D views use standard KiCad geometry and simplified local models for selected parts. Use the land patterns and connector drawings for mechanical dimensions.
 
 ## Assembled
 
@@ -11,6 +11,12 @@ Twenty views generated from the Rev D KiCad board. Open any image for the full r
 | Component side | Reverse and header labels |
 |---|---|
 | ![Assembled top](01-assembled-top.png) | ![Assembled back](02-reverse.png) |
+
+## Wireless module
+
+![XIAO ESP32-C3, service port and test pads](18-radio.png)
+
+[Case only](../Case/) · [Complete assembly](../Full/)
 
 ## Connector tour
 

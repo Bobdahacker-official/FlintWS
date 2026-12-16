@@ -5,7 +5,7 @@ from reportlab.lib.pagesizes import A3,landscape
 from reportlab.lib.colors import HexColor as C
 db=json.load(open('parts.json'));pads=json.load(open('docs/lands.json'))
 d=canvas.Canvas('docs/assembly.pdf',pagesize=landscape(A3))
-d.setTitle('Quantz M1 | Rev D | Assembly guide')
+d.setTitle('Quantz M1 | Rev E | Assembly guide')
 navy='#14283C';teal='#00695E';slate='#456173';amber='#D07616';ice='#EBF2F5'
 def txt(x,y,s,size=12,color=navy,b=False,anchor='left'):
  d.setFillColor(C(color));d.setFont('Helvetica-Bold' if b else 'Helvetica',size)
@@ -13,23 +13,26 @@ def txt(x,y,s,size=12,color=navy,b=False,anchor='left'):
 def bar(x,y,w,h,c):
  d.setFillColor(C(c));d.rect(x,y,w,h,stroke=0,fill=1)
 def head(w,h,title,num):
- bar(0,h-7,w,7,teal);txt(40,h-38,'QUANTZ   /   M1      +      REV D',11,teal,True)
+ bar(0,h-7,w,7,teal);txt(40,h-38,'QUANTZ   /   M1      +      REV E',11,teal,True)
  txt(w-40,h-38,'STM32H743VIT6      /      ASSEMBLY     %02d   OF   02'%num,10,slate,True,'right')
  txt(40,h-73,title,26,navy,True)
- bar(40,41,w-80,.8,slate);txt(40,23,'65 x 96 mm     /     1.60 mm FR-4     /     ENIG     /     COMPONENT SIDE',9,slate,True)
+ bar(40,41,w-80,.8,slate);txt(40,23,'99 x 96 mm     /     1.60 mm FR-4     /     ENIG     /     COMPONENT SIDE',9,slate,True)
  txt(w-40,23,'DIMENSIONS IN mm     /     DO NOT SCALE',9,slate,True,'right')
 w,h=landscape(A3);head(w,h,'Assembly & interface setup',1)
-d.drawImage('docs/top.png',40,58,65*7.18,96*7.18,mask='auto')
+d.drawImage('docs/top.png',35,157,99*5.05,96*5.05,mask='auto')
+txt(40,126,'USB3   /   XIAO ESP32C3',12,teal,True)
+txt(40,105,'Mount USB-C facing left. Connect the external antenna. Fit J10 for J1 power.',11,slate)
+txt(40,85,'Remove the J10 shunt before connecting USB3. TP9 is radio TX, TP10 is RX.',11,slate)
 x=550
 def section(y,title,lines):
  bar(x,y-6,w-x-40,27,ice);txt(x+10,y+2,title,13,teal,True)
  for j,(key,line) in enumerate(lines):
   yy=y-28-j*22;txt(x+10,yy,key,11,navy,True);txt(x+131,yy,line,11,slate)
 section(725,'01    /    Populate the top side',[
- ('129 placements','123 SMT positions, including two USB-C receptacles with through-hole tabs.'),
- ('Through-hole','Fit J3, J5 - J7 and JH1 - JH2 after reflow. Solder the USB shell tabs.'),
+ ('137 placements','129 SMT positions, including two USB-C receptacles with through-hole tabs.'),
+ ('Through-hole','Fit J3, J5 - J7, JH1 - JH2, J10 and A1 on headers after reflow.'),
  ('Exposed pads','U2 and U6 each have two thermal vias. Specify filled, copper-capped vias.'),
- ('Mounting','Use four M2 fasteners. All plated mounting rings connect to circuit ground.')])
+ ('Mounting','Use six M2 fasteners. All plated mounting rings connect to circuit ground.')])
 section(587,'02    /    Select the role of USB-C 2 with power removed',[
  ('Device default','Bridge pads 1-2 on both JP1 and JP2. Leave JP3 open. J1 or VSYS supplies power.'),
  ('Host option','Remove both 1-2 links. Bridge 2-3 on JP1 and JP2, then close JP3.'),
@@ -52,11 +55,11 @@ section(242,'04    /    First power-up',[
  ('Charging','Budget 500 mA for the cell in addition to the board load. Monitor U5 temperature.')])
 d.showPage();d.setPageSize(A3);w,h=A3;head(w,h,'Placement map',2)
 txt(40,h-96,'Component side up. Gold marks pad 1 or A1. Blue labels identify solder links. Pad shapes show bounding boxes.',11,slate)
-k=10.54;x0=(w-k*65)/2;y0=h-122
+k=7.78;x0=(w-k*99)/2;y0=h-180
 def pt(x,y):return x0+k*x,y0-k*y
 d.setStrokeColor(C(slate));d.setFillColor(C('#F6F9FB'));d.setLineWidth(1)
-p=d.beginPath();p.moveTo(*pt(2,0))
-for a in [(63,0),(65,2),(65,94),(63,96),(2,96),(0,94),(0,2)]:p.lineTo(*pt(*a))
+p=d.beginPath();p.moveTo(*pt(36,0))
+for a in json.load(open('rev_e.json'))['outline'][1:]:p.lineTo(*pt(*a))
 p.close();d.drawPath(p,stroke=1,fill=1)
 for ref,lands in pads.items():
  for num,x,y,ww,hh in lands:

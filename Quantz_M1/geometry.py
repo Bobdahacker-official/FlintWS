@@ -7,10 +7,12 @@ edge=[d for d in b.GetDrawings() if d.GetLayer()==p.Edge_Cuts]
 xs,ys=zip(*[tuple(pt) for d in edge for pt in (d.GetStart(),d.GetEnd())])
 print('Board',(max(xs)-min(xs))/1e6,(max(ys)-min(ys))/1e6,'mm')
 print('Loaded connectivity',b.GetConnectivity().GetUnconnectedCount(False))
-for i in range(1,5):
+from shapely.geometry import Polygon, Point
+boundary = Polygon(json.load(open('rev_e.json'))['outline']).boundary
+for i in range(1,7):
  f=b.FindFootprintByReference('MH'+str(i));a=f.FindPadByNumber('1')
  x,y=(v/1e6 for v in a.GetPosition())
- d=min(x,y,65-x,96-y,(min(x,65-x)+min(y,96-y)-2)/math.sqrt(2))
+ d=boundary.distance(Point(x,y))
  print(f.GetReference(),x,y,'mm, edge distance',d,'mm, drill',a.GetDrillSize().x/1e6,'mm',a.GetNetname())
  assert a.GetAttribute()==p.PAD_ATTRIB_PTH and d>=3.4 and a.GetNetname()=='GND'
 vs=[t for t in b.GetTracks() if t.GetClass()=='PCB_VIA']

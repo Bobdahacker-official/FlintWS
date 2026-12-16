@@ -11,7 +11,7 @@ with open(D/'placement.csv','w') as fo:
  for r,a in db.items():
   if r not in mounted:continue
   q=pos[r];assert abs(a['x']-float(q['PosX']))<.001 and abs(a['y']+float(q['PosY']))<.001 and a['val']==q['Val'] and q['Package']==a['fp'].split(':')[1],r
-  mount='THT' if r in ('J3','J5','J6','J7','JH1','JH2') else 'SMD'
+  mount='THT' if r in ('J3','J5','J6','J7','JH1','JH2','J10','A1') else 'SMD'
   w.writerow([*q.values(),mount,a['mfr'],a['mpn']])
   groups[a['val'],q['Package'],a['mfr'],a['mpn'],mount].append(r)
 with open(D/'bom.csv','w') as fo:

@@ -1,19 +1,21 @@
 KiCad 9.0.2+dfsg-1
-Board 65.0 96.0 mm
+Board 99.0 96.0 mm
 Loaded connectivity 0
-MH1 4.0 4.0 mm, edge distance 4.0 mm, drill 2.2 mm GND
-MH2 61.0 4.0 mm, edge distance 4.0 mm, drill 2.2 mm GND
-MH3 4.0 92.0 mm, edge distance 4.0 mm, drill 2.2 mm GND
-MH4 61.0 92.0 mm, edge distance 4.0 mm, drill 2.2 mm GND
-Via dimensions (pad, drill) {(0.5, 0.3): 299}
+MH1 38.0 4.0 mm, edge distance 4.0 mm, drill 2.2 mm GND
+MH2 95.0 4.0 mm, edge distance 4.0 mm, drill 2.2 mm GND
+MH3 38.0 92.0 mm, edge distance 4.0 mm, drill 2.2 mm GND
+MH4 95.0 92.0 mm, edge distance 4.0 mm, drill 2.2 mm GND
+MH5 4.0 26.0 mm, edge distance 4.0 mm, drill 2.2 mm GND
+MH6 4.0 92.0 mm, edge distance 4.0 mm, drill 2.2 mm GND
+Via dimensions (pad, drill) {(0.5, 0.3): 308}
 VSYS width mm / segment count [(0.2398, 1), (0.4, 36)]
 VBAT width mm / segment count [(0.4, 17)]
 FUSED width mm / segment count [(0.4, 4)]
 SW_VBUS width mm / segment count [(0.4, 6)]
-VBUS1 width mm / segment count [(0.4, 39)]
+VBUS1 width mm / segment count [(0.4, 39), (0.6, 1)]
 VBUS2 width mm / segment count [(0.4, 19)]
-3V3 width mm / segment count [(0.16, 3), (0.2, 71), (0.4, 4)]
-GND width mm / segment count [(0.16, 20), (0.2, 108), (0.25, 12), (0.4, 4)]
+3V3 width mm / segment count [(0.16, 3), (0.2, 75), (0.3, 1), (0.4, 4)]
+GND width mm / segment count [(0.16, 20), (0.2, 109), (0.25, 12), (0.3, 5), (0.4, 4)]
 L1 width mm / segment count [(0.16, 1), (0.26, 2), (0.55, 5)]
 L2 width mm / segment count [(0.16, 1), (0.26, 2), (0.55, 7)]
 USB1_DM width mm / segment count [(0.18, 15)]

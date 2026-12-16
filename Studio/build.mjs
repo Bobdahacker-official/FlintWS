@@ -15,6 +15,12 @@ for (const [key, file] of Object.entries({
     "base64",
   );
 }
+data.detail = gzipSync(fs.readFileSync("details.glb"), { level: 9 }).toString(
+  "base64",
+);
+data.light = fs
+  .readFileSync(process.env.M1_EXR || "studio.exr")
+  .toString("base64");
 const result = await build({
   entryPoints: ["studio.js"],
   bundle: true,
@@ -27,8 +33,11 @@ const js = result.outputFiles[0].text.replace(/<\/script/gi, "<\\/script");
 fs.writeFileSync(
   "Quantz-M1-Studio.html",
   read("template.html")
-    .replace(/__(lineup|full-six|case-six|bare-six)__/g, (_, name) =>
-      "data:image/webp;base64," + fs.readFileSync(name + ".webp").toString("base64")
+    .replace(
+      /__(full-six|case-six|bare-six|full-photo|case-photo|bare-photo|ports-photo)__/g,
+      (_, name) =>
+        "data:image/webp;base64," +
+        fs.readFileSync(name + ".webp").toString("base64"),
     )
     .replace("__ASSETS__", () => JSON.stringify(data))
     .replace("__BUNDLE__", () => js) +

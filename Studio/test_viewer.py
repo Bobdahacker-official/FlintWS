@@ -12,6 +12,10 @@ def inspect(page):
     assert page.locator('#photos').is_visible()
     assert page.evaluate("Array.from(document.querySelectorAll('#photos img')).every(i=>i.naturalWidth>1000)")
     page.click('#back3d')
+    page.click('#studioPhoto')
+    assert page.locator('#full .hero').count() == 2
+    assert page.locator('#photos img').count() == 7
+    page.click('#back3d')
     page.click('#measure')
     page.wait_for_selector('#dims text')
     assert set(page.locator('#dims text').all_text_contents()) == {'106 mm','103 mm','27.5 mm'}
@@ -63,6 +67,7 @@ if __name__ == '__main__':
         page.set_default_timeout(120000)
         errors, requests = [], []
         page.on('pageerror',lambda e:errors.append(str(e)))
+        page.on('console', lambda msg: errors.append(msg.text[:512]) if msg.type=='error' else None)
         page.on('request',lambda r:requests.append(r.url))
         page.route('http://studio.test/',lambda route:route.fulfill(body=html,content_type='text/html'))
         page.goto('http://studio.test/')
@@ -77,7 +82,7 @@ if __name__ == '__main__':
         assert phone.locator('#photos').is_visible()
         assert phone.locator('#viewer').is_hidden()
         phone.locator('a[href="#bare"]').tap()
-        phone.locator('#bare .sheet').tap()
+        phone.locator('#bare .hero').tap()
         assert phone.locator('#bare .expanded').count() == 1
         browser.close()
         print('Offline archive, all modes, dimensions, PNG, seven angles and controls passed.')

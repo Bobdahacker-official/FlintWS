@@ -1,6 +1,6 @@
 import * as T from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { EXRLoader } from "three/addons/loaders/EXRLoader.js";
 const $ = (id) => document.getElementById(id),
   stage = $("stage"),
   v = (...a) => new T.Vector3(...a);
@@ -11,12 +11,15 @@ const clamp = T.MathUtils.clamp,
 const canvas = (w, h) =>
   Object.assign(document.createElement("canvas"), { width: w, height: h });
 const pressed = (el, on) => el.setAttribute("aria-pressed", String(on));
-async function model() {
+function decode(encoded) {
   // Avoid a large temporary array of boxed characters on memory-limited phones.
-  const binary = atob(assets.glb);
+  const binary = atob(encoded);
   const bytes = new Uint8Array(binary.length);
-  for (let i=0; i<binary.length; i++) bytes[i]=binary.charCodeAt(i);
-  const stream = new Blob([bytes])
+  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+  return bytes;
+}
+async function model(encoded) {
+  const stream = new Blob([decode(encoded)])
     .stream()
     .pipeThrough(new DecompressionStream("gzip"));
   return (
@@ -72,11 +75,11 @@ function dress(root, front, back) {
           (pos.getZ(i) + pos.getY(i) * 0.72) * 15,
         );
       g.setAttribute("uv", new T.Float32BufferAttribute(uv, 2));
-      m.roughness = 0.63;
+      m.roughness = 0.42;
       m.metalness = 0.1;
       m.bumpMap = grainMap;
-      m.bumpScale = 0.036;
-      m.color.set(name === "Graphite" ? 0x35485a : 0x1b2732);
+      m.bumpScale = 0.078;
+      m.color.set(name === "Graphite" ? 0x283943 : 0x141c23);
     }
     if (name === "Jade") {
       m.color.set(0x4beabe);
@@ -122,6 +125,16 @@ function dress(root, front, back) {
       size.z * 12000,
     );
   }
+  // Footprints of the four upgraded connectors, module and charger.
+  for (const [x, y, w, d] of [
+    [48, 3.5, 8.8, 6.9],
+    [64.5, 3.5, 8.8, 6.9],
+    [82, 9, 16, 21.5],
+    [10.5, 60, 21, 17.8],
+    [24, 7, 3, 3],
+  ]) {
+    brush.fillRect((x - w / 2) * 12, (y - d / 2) * 12, w * 12, d * 12);
+  }
   for (const [blur, alpha] of [
     [9, 0.53],
     [27, 0.38],
@@ -157,24 +170,29 @@ function dress(root, front, back) {
   pcb.geometry = geom;
   pcb.material = [
     new T.MeshStandardMaterial({ color: 0x30312b }),
-    ...[front, back].map(
-      (map) =>
-        new T.MeshStandardMaterial({ map, roughness: 0.64, metalness: 0.09 }),
-    ),
+    ...[front, back].map((map) => boardSurface(map)),
   ];
   // Fine etched part numbers, anchored to the component faces.
   for (const [x, z, height, width, lines] of [
     [63, 39, 1.51, 10, ["STM32H743", "VIT6"]],
     [23, 29, 0.91, 5, ["MK 64G"]],
     [23, 40, 0.91, 5, ["MK 64G"]],
-    [13.5, 60, 6.61, 8, ["ESP32-C3"]],
+    [13.5, 60, 6.6, 8, ["ESP32-C3", "2.4 GHz"]],
+    [24, 7, 0.965, 2, ["BQ74"]],
+    [8, 39, 1.76, 3, ["DS3231M"]],
+    [47, 55, 2.76, 5.2, ["W25Q01JV"]],
+    [80, 27.5, 0.96, 2.8, ["8720A"]],
+    [42.75, 44.7, 2.013, 2.8, ["1R5"]],
+    [64, 79, 1.755, 3.3, ["230"]],
+    [75, 79, 1.755, 3.3, ["230"]],
+    [86, 79, 1.755, 3.3, ["3485"]],
   ]) {
     const c = canvas(512, 256),
       ctx = c.getContext("2d");
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.font = "bold 71px monospace";
-    ctx.fillStyle = "#a0a3a7";
+    ctx.fillStyle = x === 13.5 ? "#333733" : "#a0a3a7";
     lines.forEach((s, i) =>
       ctx.fillText(s, 256, 128 + 92 * (i - (lines.length - 1) / 2)),
     );
@@ -194,6 +212,28 @@ function dress(root, front, back) {
     text.position.set(x * 0.001, (height + 1.6) * 0.001, z * 0.001);
     board.add(text);
   }
+}
+function boardSurface(map) {
+  const m = new T.MeshStandardMaterial({
+    map,
+    roughness: 0.48,
+    metalness: 0.1,
+    bumpMap: map,
+    bumpScale: 0.043,
+  });
+  // Exposed copper lands reflect the light source, while solder mask stays diffuse.
+  m.onBeforeCompile = (shader) => {
+    shader.fragmentShader = shader.fragmentShader.replace(
+      "#include <metalnessmap_fragment>",
+      [
+        "#include <metalnessmap_fragment>",
+        "float exposed = smoothstep(.09,.42,diffuseColor.r-diffuseColor.b);",
+        "metalnessFactor = mix(metalnessFactor,.86,exposed);",
+        "roughnessFactor = mix(roughnessFactor,.245,exposed);",
+      ].join("\n"),
+    );
+  };
+  return m;
 }
 function contact() {
   const c = canvas(768, 768),
@@ -240,7 +280,8 @@ function fallback() {
 }
 stage.addEventListener("webglcontextlost", fallback);
 async function main() {
-  if (!window.WebGL2RenderingContext || !window.DecompressionStream) return fallback();
+  if (!window.WebGL2RenderingContext || !window.DecompressionStream)
+    return fallback();
   const renderer = new T.WebGLRenderer({
     canvas: stage,
     alpha: true,
@@ -252,12 +293,28 @@ async function main() {
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = T.PCFSoftShadowMap;
   renderer.shadowMap.autoUpdate = false;
-  const scene = new T.Scene(),
-    cam = new T.OrthographicCamera(-100, 100, 100, -100, 0.1, 1400);
-  const env = new RoomEnvironment(),
+  const scene = new T.Scene();
+  const ortho = new T.OrthographicCamera(-100, 100, 100, -100, 0.1, 1400);
+  const lens = new T.PerspectiveCamera(35, 1, 1, 1400);
+  let cam = ortho;
+  // The offline studio uses the same CC0 softbox environment as the Cycles camera.
+  const hdr = new EXRLoader()
+    .setDataType(T.HalfFloatType)
+    .parse(decode(assets.light).buffer);
+  const env = new T.DataTexture(
+      hdr.data,
+      hdr.width,
+      hdr.height,
+      T.RGBAFormat,
+      T.HalfFloatType,
+    ),
     pmrem = new T.PMREMGenerator(renderer);
-  scene.environment = pmrem.fromScene(env, 0.035).texture;
-  scene.environmentIntensity = 0.46;
+  env.mapping = T.EquirectangularReflectionMapping;
+  env.colorSpace = T.LinearSRGBColorSpace;
+  env.minFilter = env.magFilter = T.LinearFilter;
+  env.needsUpdate = true;
+  scene.environment = pmrem.fromEquirectangular(env).texture;
+  scene.environmentIntensity = 0.52;
   env.dispose();
   pmrem.dispose();
   const key = new T.DirectionalLight(0xfff6e8, 2.05);
@@ -271,24 +328,45 @@ async function main() {
     near: 2,
     far: 580,
   });
-  const mapSize = compactGPU ? 1024 : 1536;
+  const mapSize = compactGPU ? 1536 : 2048;
   key.shadow.mapSize.set(mapSize, mapSize);
-  key.shadow.normalBias = 0.073;
+  key.shadow.normalBias = 0.048;
   key.shadow.bias = -0.00008;
   const rim = new T.DirectionalLight(0xd3e6ff, 0.91);
   rim.position.set(1, 1, -2);
   const bounce = new T.DirectionalLight(0xeaf3ff, 0);
-  bounce.position.set(0.16, -1, 0.42);
+  bounce.position.set(-0.4, -1, 0.85);
   scene.add(bounce, key, rim, new T.HemisphereLight(0xffffff, 0xe0edff, 0.38));
   $("load").textContent = "Preparing the board and enclosure…";
-  const [root, front, back] = await Promise.all([
-    model(),
+  const [root, detail, front, back] = await Promise.all([
+    model(assets.glb),
+    model(assets.detail),
     art(assets.front),
     art(assets.back),
   ]);
   for (const k in assets) delete assets[k];
   $("load").textContent = "Lighting the model…";
+  const pcbGroup = root.getObjectByName("Board");
+  const caps = root.getObjectByName("Fasteners");
+  const inserts = new T.Group();
+  root.add(inserts);
+  caps.clear();
+  // Remove the coarse CAD proxy only in the visual scene. Do not alter the PCB.
+  for (const name of ["A1", "J1", "J2", "J3"])
+    root.getObjectByName(name).removeFromParent();
   dress(root, front, back);
+  for (const o of [...detail.children]) {
+    o.traverse((p) => {
+      if (p.isMesh) p.castShadow = p.receiveShadow = true;
+    });
+    if (o.name.startsWith("Caps_")) caps.add(o);
+    else if (o.name.startsWith("Inserts_")) inserts.add(o);
+    else {
+      o.position.y += 0.0016;
+      pcbGroup.add(o);
+    }
+  }
+
   root.scale.setScalar(1000);
   root.position.set(-49.5, 0, -48);
   const cover = root.getObjectByName("Cover"),
@@ -308,7 +386,7 @@ async function main() {
   });
   const modes = ["Full assembly", "Case only", "Bare board"],
     angles = [
-      [-0.55, 0.706],
+      [-0.543, 0.65],
       [0, pi / 2],
       [0, 0],
       [pi / 2, 0],
@@ -340,7 +418,11 @@ async function main() {
     W = innerWidth;
     H = innerHeight;
     renderer.setPixelRatio(
-      Math.min(devicePixelRatio, compactGPU ? 1.6 : 2, (compactGPU ? 1550 : 2400) / Math.max(W, H)),
+      Math.min(
+        Math.max(devicePixelRatio, compactGPU ? 1 : 1.25),
+        compactGPU ? 1.85 : 2.25,
+        (compactGPU ? 1850 : 2900) / Math.max(W, H),
+      ),
     );
     renderer.setSize(W, H, false);
     invalidate();
@@ -353,11 +435,11 @@ async function main() {
     $("slider").hidden = bare;
     cover.visible = tray.visible = !bare;
     board.visible = mode !== 1;
-    bolts.visible = full;
-    const light = full ? 0.27 + 0.73 * Math.min(1, spread * 1.7) : 1;
+    bolts.visible = inserts.visible = full;
+    const light = full ? 0.37 + 0.63 * Math.min(1, spread * 1.7) : 1;
     for (const [material, base] of boardMaterials) {
       material.color.copy(base).multiplyScalar(light);
-      material.envMapIntensity = light * 0.43;
+      material.envMapIntensity = light * 0.64;
     }
     cover.position.y = spread * (full ? 0.102 : 0.058);
     bolts.position.y = cover.position.y;
@@ -419,9 +501,17 @@ async function main() {
       Math.max(100, width) / (spread ? w * 1.07 : Math.max(base, w * 1.06)),
       Math.max(80, height) / (spread ? h * 1.08 : Math.max(tall, h * 1.08)),
     );
-    space = fit * zoom;
+    space = fit * zoom * (!measure && view <= 0 ? 0.935 : 1);
     const offsetX = (panX + (land ? W * 0.06 : 0)) / space,
       offsetY = ((top - btm) / 2 + panY) / space;
+    // A finite product lens for orbit. Dimension lines and fixed elevations stay orthographic.
+    cam = !measure && view <= 0 ? lens : ortho;
+    const distance = 296 + spread * 118;
+    if (cam === lens) {
+      lens.aspect = W / H;
+      lens.fov = (2 * Math.atan(H / (2 * space * distance)) * 180) / pi;
+      lens.setViewOffset(W, H, -offsetX * space, -offsetY * space, W, H);
+    }
     cam.left = -W / 2 / space - offsetX;
     cam.right = W / 2 / space - offsetX;
     cam.top = H / 2 / space + offsetY;
@@ -429,7 +519,7 @@ async function main() {
     const cp = Math.cos(pitch);
     cam.position
       .set(Math.sin(yaw) * cp, Math.sin(pitch), Math.cos(yaw) * cp)
-      .multiplyScalar(550);
+      .multiplyScalar(cam === lens ? distance : 550);
     cam.up.set(
       -Math.sin(yaw) * Math.sin(pitch),
       cp,
@@ -438,7 +528,7 @@ async function main() {
     cam.lookAt(0, 0, 0);
     cam.updateProjectionMatrix();
     shadow.visible = pitch > 0.03;
-    bounce.intensity = 1.55 * Math.max(0, -Math.sin(pitch));
+    bounce.intensity = 0.66 + 1.12 * Math.max(0, -Math.sin(pitch));
     renderer.render(scene, cam);
     views.forEach((e, i) => pressed(e, i === view));
     if (measure) dimensionLines(cam, W, H, modelBox, cy);
@@ -597,18 +687,26 @@ async function main() {
     }
     if (e.key === "Escape") reset();
   };
+  $("studioPhoto").onclick = () => {
+    stop();
+    $("viewer").hidden = true;
+    photos.hidden = false;
+    const anchor = $(["full", "case", "bare"][mode]);
+    anchor.scrollIntoView({ block: "start" });
+    $("back3d").focus({ preventScroll: true });
+  };
   $("gallery").onclick = () => {
     stop();
     $("viewer").hidden = true;
     photos.hidden = false;
     photos.scrollTop = 0;
-    $("back3d").focus({preventScroll:true});
+    $("back3d").focus({ preventScroll: true });
   };
   $("back3d").onclick = () => {
     photos.hidden = true;
     $("viewer").hidden = false;
     resize();
-    $("gallery").focus({preventScroll:true});
+    $("gallery").focus({ preventScroll: true });
   };
   window.onresize = resize;
   resize();

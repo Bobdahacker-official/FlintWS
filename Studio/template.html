@@ -94,19 +94,46 @@ button{touch-action:manipulation}
  #information{top:75px;left:12px;max-width:130px}h2{font-size:18px}
  #zoom{right:11px}#slider{left:11px}
 }
+#studioPhoto{margin-top:8px;background:#163b36;color:white;border:1px solid #c3e0de26}
+#photos .hero{margin-bottom:14px;background:#a9afb0}
+#photos .hero.expanded img{width:1560px}
+#photos article{max-width:1160px}
+#photos section{padding-bottom:24px;border-bottom:1px solid #c1cac9}
+#photos article>img{max-height:68vh;object-fit:contain}
+#photos section h2{font-size:clamp(23px,2.2vw,32px)}
+#photos h3{font-size:15px;margin:22px 0 9px}
+#photos .bar{padding-inline:max(16px,calc((100% - 1130px)/2))}
+@media(max-width:800px),(max-height:540px){
+ #studioPhoto{position:fixed;right:var(--inset);top:169px;margin:0;height:34px;font-size:11px;padding:0 8px}
+}
+@media(max-height:540px) and (orientation:landscape){
+ #studioPhoto{position:static;margin-top:5px;height:34px}
+}
+@media(max-height:355px) and (orientation:landscape){
+ #studioPhoto{position:fixed;right:15px;top:75px}
+}
+@media(max-width:360px) and (orientation:portrait){
+ #studioPhoto{font-size:0;width:34px;gap:0}
+}
 </style>
 <main id="photos" aria-label="Rendered views">
 <div class="bar"><strong>QUANTZ M1 · REV F</strong><button id="back3d" hidden>Return to 3D</button></div>
 <article>
 <h2 class="title" id="load" role="status">Full assembly, case and bare board</h2>
-<img src="__lineup__" alt="Full assembly, empty enclosure and populated board at the same scale">
 <div><a href="#full">Full</a> <a href="#case">Case</a> <a href="#bare">Bare</a></div>
-<p>Each sheet shows top and bottom, front and back, then left and right. Tap a sheet to enlarge it. Tap again to fit.</p>
+<p>Each sheet shows top and bottom, front and back, then left and right. Tap a render or sheet to enlarge it. Tap again to fit.</p>
 <section id="full"><h2>Full assembly</h2><p>106 × 103 × 27.5 mm</p>
+<div class="sheet hero"><img src="__full-photo__" alt="Assembled unit, graphite and jade"></div>
+<h3>USB-C and Ethernet</h3><div class="sheet hero"><img src="__ports-photo__" alt="Close-up of the rear connectors"></div>
+<h3>Six orthographic views</h3>
 <div class="sheet"><img src="__full-six__" alt="Six sides of the assembled Quantz M1"></div></section>
 <section id="case"><h2>Case only</h2><p>106 × 103 × 27.5 mm when closed</p>
+<div class="sheet hero"><img src="__case-photo__" alt="Open enclosure and recessed logo"></div>
+<h3>Six orthographic views</h3>
 <div class="sheet"><img src="__case-six__" alt="Six sides of the empty case"></div></section>
 <section id="bare"><h2>Bare board</h2><p>99.97 × 97.75 × 17.02 mm with components. PCB only 99 × 96 × 1.6 mm.</p>
+<div class="sheet hero"><img src="__bare-photo__" alt="Populated board with radio supply wire"></div>
+<h3>Six orthographic views</h3>
 <div class="sheet"><img src="__bare-six__" alt="Six sides of the populated PCB"></div></section>
 </article>
 </main>
@@ -117,7 +144,7 @@ button{touch-action:manipulation}
 <h1><svg viewBox="0 0 42 34" class="gem"><path d="M1 11 10 2 16 11ZM12 1H30L21 10ZM32 2 41 11H25ZM1 13H15L20 33ZM17 13H25L21 31ZM27 13H41L22 33Z"/></svg>QUANTZ<span>M1</span><b class="badge">REV F</b></h1>
 <nav id="models" aria-label="Assembly"><button>Full</button><button>Case</button><button>Bare</button></nav>
 <div class="cluster" id="actions">
-<button id="gallery" title="View all 18 renders" aria-label="Rendered views"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="9" r="1.6"/><path d="m4 17 4-4 3 3 5-6 5 6"/></svg></button>
+<button id="gallery" title="View all renders" aria-label="Rendered views"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="9" r="1.6"/><path d="m4 17 4-4 3 3 5-6 5 6"/></svg></button>
 <button id="spin" title="Auto-rotate" aria-label="Auto-rotate"><svg viewBox="0 0 24 24"><path d="M5 14c-2-.8-3-2-3-3 0-3 4-5 10-5s10 2 10 5-4 5-10 5H8m3-3-3 3 3 3"/></svg></button>
 <button id="theme" aria-label="Change backdrop" title="Change backdrop"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.8"/><path d="M12 3a9 9 0 0 1 0 18Z" fill="currentColor"/></svg></button>
 <button id="snap" aria-label="Save image" title="Save image"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg></button>
@@ -126,6 +153,7 @@ button{touch-action:manipulation}
 <section id="information">
 <h2 id="name"></h2><div id="size"></div><div id="sub"></div>
 <button id="measure" aria-label="Dimensions"><svg viewBox="0 0 24 24"><path d="M2 15 15 2l7 7L9 22ZM6 11l2 2m1-5 3 3m0-6 2 2"/></svg>Dimensions</button>
+<button id="studioPhoto" title="Open the high-resolution render" aria-label="Studio render"><svg viewBox="0 0 24 24"><path d="M3 7h4l2-3h6l2 3h4v13H3Z"/><circle cx="12" cy="13" r="4"/></svg>Studio render</button>
 </section>
 <div class="cluster" id="zoom">
 <button id="plus" aria-label="Zoom in" title="Zoom in"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>

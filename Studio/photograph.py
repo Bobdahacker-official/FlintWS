@@ -6,6 +6,18 @@ root=Path(__file__).resolve().parent
 src=Path(os.getenv('M1_SOURCE',root.parent/'Quantz_M1')).resolve()
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.gltf(filepath=str(src/'Full/Quantz-M1-Rev-F.glb'))
+# Substitute only display parts. All structural CAD remains in the source file.
+for key in ['J1','J2','J3','A1','Fasteners']:
+ group=bpy.data.objects[key]
+ for child in list(group.children_recursive):
+  bpy.data.objects.remove(child,do_unlink=True)
+ if key!='Fasteners':bpy.data.objects.remove(group,do_unlink=True)
+before=set(bpy.data.objects)
+bpy.ops.import_scene.gltf(filepath=str(root/'details.glb'))
+for item in set(bpy.data.objects)-before:
+ parent='Fasteners' if item.name.startswith(('Caps','Inserts')) else 'Board'
+ item.parent=bpy.data.objects[parent]
+ if parent=='Board':item.location.z+=.0016
 scene=bpy.context.scene
 scene.render.engine='CYCLES'
 scene.cycles.samples=int(os.getenv('SAMPLES',32))
@@ -70,13 +82,53 @@ for face in mesh.polygons:
  for i in face.loop_indices:
   x,y,z=mesh.vertices[mesh.loops[i].vertex_index].co
   uv.data[i].uv=(x/.099 if front else 1-x/.099,1+y/.096)
-ink=make('Laser',(.29,.30,.3))
-for x,y,h,w,t in [(63,39,1.504,10,'STM32H743\nVIT6'),(23,29,.909,5,'MK 64G'),(23,40,.909,5,'MK 64G'),(13.5,60,6.608,8,'ESP32-C3')]:
+def texture(m,amount,scale,dist):
+ nodes=m.node_tree.nodes
+ node=nodes['Principled BSDF']
+ noise=nodes.new('ShaderNodeTexNoise')
+ noise.inputs['Scale'].default_value=scale
+ noise.inputs['Detail'].default_value=2.6
+ bump=nodes.new('ShaderNodeBump')
+ bump.inputs['Distance'].default_value=dist
+ bump.inputs['Strength'].default_value=amount
+ m.node_tree.links.new(noise.outputs['Fac'],bump.inputs['Height'])
+ m.node_tree.links.new(bump.outputs['Normal'],node.inputs['Normal'])
+
+for key in ['Brushed nickel','Passivated steel','Nickel nut','Black oxide','Black resin']:
+ if key in bpy.data.materials:
+  texture(bpy.data.materials[key],.19,480,.000013)
+for key,colour in [('Graphite',(.024,.039,.053)),('Ink',(.009,.013,.019))]:
+ m=bpy.data.materials[key]
+ tune(m,.45,.12,colour)
+ texture(m,.57,570,.000054)
+tune(bpy.data.materials['Jade'],.295,.41,(.027,.66,.46))
+tune(bpy.data.materials['Steel'],.26,.85) if 'Steel' in bpy.data.materials else None
+# Metallic pads and raised tracks are derived from the PCB artwork.
+for name in ('top','bottom'):
+ m=bpy.data.materials[name]
+ node=tune(m,.46,.09)
+ nodes=m.node_tree.nodes
+ links=m.node_tree.links
+ tex=next(n for n in nodes if n.type=='TEX_IMAGE')
+ rgb=nodes.new('ShaderNodeSeparateColor')
+ links.new(tex.outputs['Color'],rgb.inputs[0])
+ sub=nodes.new('ShaderNodeMath');sub.operation='SUBTRACT'
+ links.new(rgb.outputs[0],sub.inputs[0]);links.new(rgb.outputs[2],sub.inputs[1])
+ mult=nodes.new('ShaderNodeMath');mult.operation='MULTIPLY';mult.inputs[1].default_value=2.0;mult.use_clamp=True
+ links.new(sub.outputs[0],mult.inputs[0]);links.new(mult.outputs[0],node.inputs['Metallic'])
+ bump=nodes.new('ShaderNodeBump');bump.inputs['Distance'].default_value=.000055
+ bump.inputs['Strength'].default_value=.32
+ links.new(tex.outputs['Color'],bump.inputs['Height']);links.new(bump.outputs['Normal'],node.inputs['Normal'])
+ink=make('Laser',(.23,.25,.23),.51)
+darkink=make('Shield print',(.042,.045,.041),.52)
+for x,y,h,w,t in [(63,39,1.504,10,'STM32H743\nVIT6'),(23,29,.909,5,'MK 64G'),(23,40,.909,5,'MK 64G'),(13.5,59.1,6.593,7.9,'ESP32-C3'),(13.5,61.1,6.593,5.4,'2.4 GHz'),(24,7,.965,2,'BQ74'),
+ (47,55,2.751,5.2,'W25Q01JV'),(8,39,1.752,3,'DS3231M'),(80,27.5,.951,2.8,'8720A'),(42.75,44.7,2.011,2.8,'1R5'),
+ (64,79,1.753,3.3,'230'),(75,79,1.753,3.3,'230'),(86,79,1.753,3.3,'3485')]:
  bpy.ops.object.text_add(location=mm(x,y,h))
  o=bpy.context.object;o.data.body=t;o.data.align_x='CENTER';o.data.align_y='CENTER';o.data.size=.0014
  bpy.context.view_layer.update()
  o.data.size*=w*.001/o.dimensions.x
- o.data.materials.append(ink)
+ o.data.materials.append(darkink if x==13.5 else ink)
  o.parent=board;o.location.z+=.0016
 def mount(name,at,angle,parts):
  g=bpy.data.objects.new(name,None);scene.collection.objects.link(g)
@@ -124,7 +176,65 @@ def sheets(which):
  scene.render.resolution_y=round(scene.render.resolution_x*224/258)
  scene.render.filepath=str(root/(which+'-six.png'))
  bpy.ops.render.render(write_still=True)
-if os.getenv('SHEET'):
+def portrait(which):
+ # Oblique 50 mm product lens, large softboxes and a textured studio sweep.
+ from mathutils import Vector
+ for group in (lid,base,board,bolts):
+  show=which=='full' or (which=='case' and group in (lid,base)) or (which=='bare' and group==board)
+  for o in group.children_recursive:o.hide_render=not show
+ if which=='case':
+  lid.location.z=.033
+ if which=='bare':
+  target=mm(49.5,48,3.0)
+  eye=mm(-65,144,168)
+ else:
+  target=mm(49.5,48,20 if which=='case' else 5)
+  eye=mm(-102,169,132) if which=='full' else mm(-117,192,154)
+ if which=='ports':
+  for g in (lid,base,board,bolts):
+   for o in g.children_recursive:o.hide_render=False
+  target=mm(67,1,6)
+  eye=mm(43,-128,51)
+ floor=-3.52 if which=='bare' else -8.71
+ bpy.ops.mesh.primitive_plane_add(size=2,location=mm(50,48,floor))
+ ground=make('Stone',(.064,.076,.086),.72)
+ texture(ground,.54,3720,.000062)
+ bpy.context.object.data.materials.append(ground)
+ scene.view_settings.exposure=-.08
+ scene.view_settings.look='AgX - Medium High Contrast'
+ scene.cycles.max_bounces=4
+ scene.cycles.sample_clamp_indirect=1.8
+ scene.cycles.adaptive_threshold=.022
+ bg.inputs[1].default_value=.24
+ env=scene.world.node_tree.nodes.new('ShaderNodeTexEnvironment')
+ env.image=bpy.data.images.load(str(Path(os.getenv('M1_EXR', root/'studio.exr'))))
+ scene.world.node_tree.links.new(env.outputs['Color'],bg.inputs[0])
+ for x,y,z,power,w,h,c in [
+   (-155,34,205,1.08,185,88,(1,.946,.88)), (246,-67,79,.96,180,52,(.78,.91,1)),
+   (194,196,150,.44,102,182,(.96,.98,1)), (-36,239,35,.325,125,32,(1,.865,.72))]:
+  bpy.ops.object.light_add(type='AREA',location=mm(x,y,z))
+  light=bpy.context.object
+  light.data.energy=power
+  light.data.shape='RECTANGLE'
+  light.data.size=w*.001;light.data.size_y=h*.001;light.data.color=c
+  light.rotation_euler=(target-light.location).to_track_quat('-Z','Y').to_euler()
+ bpy.ops.object.camera_add(location=target+eye)
+ cam=bpy.context.object;scene.camera=cam
+ cam.data.type='PERSP';cam.data.lens=50 if which!='ports' else 61
+ cam.data.clip_start=.001
+ cam.rotation_euler=(target-cam.location).to_track_quat('-Z','Y').to_euler()
+ cam.data.dof.use_dof=True
+ cam.data.dof.focus_distance=eye.length-.005
+ cam.data.dof.aperture_fstop=18 if which!='ports' else 12
+ cam.data.dof.aperture_blades=9
+ scene.render.resolution_x=int(os.getenv('PX',1600))
+ scene.render.resolution_y=round(scene.render.resolution_x*.84)
+ scene.render.filepath=str(root/(which+'-photo.png'))
+ bpy.ops.render.render(write_still=True)
+
+if os.getenv('PORTRAIT'):
+ portrait(os.environ['PORTRAIT'])
+elif os.getenv('SHEET'):
  sheets(os.environ['SHEET'])
 else:
  # Keep the three outlines on the same plane and at the same scale.

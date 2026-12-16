@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
 <title>Quantz M1 · Rev F · 3D Studio</title>
 <style>
 *{box-sizing:border-box}
@@ -42,7 +43,7 @@ output{font-family:monospace;font-weight:400;color:var(--secondary)}
 input{accent-color:var(--accent);width:100%;cursor:pointer;display:block;margin:8px 0 0}
 #stage,#dims{position:absolute;inset:0;width:100%;height:100%}
 #stage{cursor:grab;touch-action:none}#stage:active{cursor:grabbing}#dims{pointer-events:none;overflow:visible}
-#load{position:absolute;inset:0;z-index:10;background:#eef2f2;color:#193539;display:grid;place-items:center;text-align:center;font-size:16px;padding:10vw}
+
 [hidden]{display:none!important}
 @media(max-width:1060px){#hint{display:none}footer nav{position:static;transform:none;margin:auto}#slider{min-width:140px}#models button{min-width:80px}#views button{padding:0 10px}}
 @media(max-width:800px),(max-height:540px){
@@ -63,14 +64,60 @@ footer{bottom:max(18px,env(safe-area-inset-bottom));left:8px;right:8px}
 #models{top:13px}#models button{min-width:54px;font-size:12px;padding:0 9px}
 #information{top:73px}#measure{position:static;font-size:11px;margin-top:8px}
 #slider{bottom:65px;width:130px;min-width:0}#zoom{bottom:71px}#views{width:430px}#views button{padding:0 7px}footer{bottom:9px}#actions button{width:26px}.badge{display:none}}
+button{touch-action:manipulation}
+#photos{position:fixed;inset:0;z-index:20;overflow:auto;overscroll-behavior:contain;background:#edf2f3;color:#172c30;display:block;user-select:text}
+#photos .bar{display:flex;align-items:center;justify-content:space-between;gap:8px;position:sticky;top:0;z-index:1;padding:11px max(14px,calc((100% - 1010px)/2));background:#f9fbfbf5;border-bottom:1px solid #142f341c}
+#photos strong{font-weight:750;letter-spacing:1px}
+#photos button{background:#15473f;color:white;height:42px}
+#photos article{margin:0 auto;max-width:1040px;padding:15px}
+#photos a{color:#006f59;font-weight:600;text-decoration:underline;text-underline-offset:3px;display:inline-block;padding:10px 12px 10px 0}
+#photos p{line-height:1.55;font-size:14px;margin:5px 0 10px;color:#415457}
+#photos img{width:100%;height:auto;display:block;border-radius:14px;background:#dde4e6}
+#photos section{scroll-margin-top:78px;margin:23px 0 38px}
+#photos .title{margin:0 0 10px;font-size:16px;letter-spacing:-.15px}
+#photos .sheet{width:100%;overflow:auto;cursor:zoom-in;touch-action:pan-x pan-y pinch-zoom}
+#photos .sheet.expanded{cursor:zoom-out}
+#photos .sheet.expanded img{width:1548px}
+@media(max-width:800px),(pointer:coarse){
+ #actions button,#zoom button{height:40px;width:39px}
+ #models button,#views button{min-height:40px}
+ #measure{height:39px}
+ #spread{min-height:28px;margin:0}
+}
+@media(max-width:430px){.badge{display:none}#actions button{width:36px}#zoom button{width:35px}}
+@media(max-width:345px){#actions button{width:32px}h1{font-size:14px}.gem{width:20px}#views button{padding:0 3px}}
+@media(max-height:540px) and (orientation:landscape){
+ #models{top:14px}#actions button{width:33px}#information{top:75px}#zoom{bottom:66px}#slider{bottom:60px}
+}
+@media(max-width:665px) and (orientation:landscape){
+ header{left:9px;right:9px}#models{left:48%}#models button{min-width:48px;padding:0 5px}h1{font-size:13px}.gem{display:none}
+ #information{top:75px;left:12px;max-width:130px}h2{font-size:18px}
+ #zoom{right:11px}#slider{left:11px}
+}
 </style>
-<div id="load" role="status">Loading the Rev F model…</div>
+<main id="photos" aria-label="Rendered views">
+<div class="bar"><strong>QUANTZ M1 · REV F</strong><button id="back3d" hidden>Return to 3D</button></div>
+<article>
+<h2 class="title" id="load" role="status">Full assembly, case and bare board</h2>
+<img src="__lineup__" alt="Full assembly, empty enclosure and populated board at the same scale">
+<div><a href="#full">Full</a> <a href="#case">Case</a> <a href="#bare">Bare</a></div>
+<p>Each sheet shows top and bottom, front and back, then left and right. Tap a sheet to enlarge it. Tap again to fit.</p>
+<section id="full"><h2>Full assembly</h2><p>106 × 103 × 27.5 mm</p>
+<div class="sheet"><img src="__full-six__" alt="Six sides of the assembled Quantz M1"></div></section>
+<section id="case"><h2>Case only</h2><p>106 × 103 × 27.5 mm when closed</p>
+<div class="sheet"><img src="__case-six__" alt="Six sides of the empty case"></div></section>
+<section id="bare"><h2>Bare board</h2><p>99.97 × 97.75 × 17.02 mm with components. PCB only 99 × 96 × 1.6 mm.</p>
+<div class="sheet"><img src="__bare-six__" alt="Six sides of the populated PCB"></div></section>
+</article>
+</main>
+<div id="viewer" hidden>
 <canvas id="stage" aria-label="3D model. Drag to orbit, pinch or scroll to zoom. Use the view buttons or arrow keys to turn."></canvas>
 <svg id="dims"></svg>
 <header>
 <h1><svg viewBox="0 0 42 34" class="gem"><path d="M1 11 10 2 16 11ZM12 1H30L21 10ZM32 2 41 11H25ZM1 13H15L20 33ZM17 13H25L21 31ZM27 13H41L22 33Z"/></svg>QUANTZ<span>M1</span><b class="badge">REV F</b></h1>
 <nav id="models" aria-label="Assembly"><button>Full</button><button>Case</button><button>Bare</button></nav>
 <div class="cluster" id="actions">
+<button id="gallery" title="View all 18 renders" aria-label="Rendered views"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="9" r="1.6"/><path d="m4 17 4-4 3 3 5-6 5 6"/></svg></button>
 <button id="spin" title="Auto-rotate" aria-label="Auto-rotate"><svg viewBox="0 0 24 24"><path d="M5 14c-2-.8-3-2-3-3 0-3 4-5 10-5s10 2 10 5-4 5-10 5H8m3-3-3 3 3 3"/></svg></button>
 <button id="theme" aria-label="Change backdrop" title="Change backdrop"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.8"/><path d="M12 3a9 9 0 0 1 0 18Z" fill="currentColor"/></svg></button>
 <button id="snap" aria-label="Save image" title="Save image"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg></button>
@@ -78,7 +125,7 @@ footer{bottom:max(18px,env(safe-area-inset-bottom));left:8px;right:8px}
 </header>
 <section id="information">
 <h2 id="name"></h2><div id="size"></div><div id="sub"></div>
-<button id="measure"><svg viewBox="0 0 24 24"><path d="M2 15 15 2l7 7L9 22ZM6 11l2 2m1-5 3 3m0-6 2 2"/></svg>Dimensions</button>
+<button id="measure" aria-label="Dimensions"><svg viewBox="0 0 24 24"><path d="M2 15 15 2l7 7L9 22ZM6 11l2 2m1-5 3 3m0-6 2 2"/></svg>Dimensions</button>
 </section>
 <div class="cluster" id="zoom">
 <button id="plus" aria-label="Zoom in" title="Zoom in"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
@@ -90,6 +137,7 @@ footer{bottom:max(18px,env(safe-area-inset-bottom));left:8px;right:8px}
 <nav id="views" aria-label="Camera"><button>3D</button><button>Top</button><button>Front</button><button>Right</button><button>Back</button><button>Left</button><button>Bottom</button></nav>
 <div id="slider" class="box"><label for="spread">Exploded view <output id="percent">0%</output></label><input type="range" id="spread" min="0" max="100" value="0"></div>
 </footer>
+</div>
 <script id="data" type="application/json">__ASSETS__</script>
 <script>__BUNDLE__</script>
 </html>

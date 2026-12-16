@@ -12,7 +12,10 @@ const canvas = (w, h) =>
   Object.assign(document.createElement("canvas"), { width: w, height: h });
 const pressed = (el, on) => el.setAttribute("aria-pressed", String(on));
 async function model() {
-  const bytes = Uint8Array.from(atob(assets.glb), (c) => c.charCodeAt(0));
+  // Avoid a large temporary array of boxed characters on memory-limited phones.
+  const binary = atob(assets.glb);
+  const bytes = new Uint8Array(binary.length);
+  for (let i=0; i<binary.length; i++) bytes[i]=binary.charCodeAt(i);
   const stream = new Blob([bytes])
     .stream()
     .pipeThrough(new DecompressionStream("gzip"));
@@ -220,7 +223,24 @@ function contact() {
   plane.rotation.x = -pi / 2;
   return plane;
 }
+const compactGPU = matchMedia("(pointer: coarse)").matches || innerWidth <= 600;
+const photos = $("photos");
+for (const sheet of photos.querySelectorAll(".sheet")) {
+  sheet.onclick = () => {
+    sheet.classList.toggle("expanded");
+    sheet.scrollLeft = 0;
+  };
+}
+function fallback() {
+  $("viewer").hidden = true;
+  photos.hidden = false;
+  $("back3d").hidden = true;
+  $("load").hidden = false;
+  $("load").textContent = "18 rendered views · 3D requires WebGL 2";
+}
+stage.addEventListener("webglcontextlost", fallback);
 async function main() {
+  if (!window.WebGL2RenderingContext || !window.DecompressionStream) return fallback();
   const renderer = new T.WebGLRenderer({
     canvas: stage,
     alpha: true,
@@ -251,7 +271,8 @@ async function main() {
     near: 2,
     far: 580,
   });
-  key.shadow.mapSize.set(1536, 1536);
+  const mapSize = compactGPU ? 1024 : 1536;
+  key.shadow.mapSize.set(mapSize, mapSize);
   key.shadow.normalBias = 0.073;
   key.shadow.bias = -0.00008;
   const rim = new T.DirectionalLight(0xd3e6ff, 0.91);
@@ -319,7 +340,7 @@ async function main() {
     W = innerWidth;
     H = innerHeight;
     renderer.setPixelRatio(
-      Math.min(devicePixelRatio, 2, 2400 / Math.max(W, H)),
+      Math.min(devicePixelRatio, compactGPU ? 1.6 : 2, (compactGPU ? 1550 : 2400) / Math.max(W, H)),
     );
     renderer.setSize(W, H, false);
     invalidate();
@@ -428,7 +449,7 @@ async function main() {
   }
   function tick(t) {
     frame = 0;
-    if (spin) {
+    if (spin && !stage.getContext("webgl2").isContextLost()) {
       yaw += Math.min(80, t - last) * 0.00038;
       view = -1;
       invalidate();
@@ -562,6 +583,10 @@ async function main() {
   );
   stage.ondblclick = reset;
   window.onkeydown = (e) => {
+    if (!photos.hidden) {
+      if (e.key === "Escape" && !$("back3d").hidden) $("back3d").click();
+      return;
+    }
     if (e.target.tagName === "INPUT") return;
     const i = ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].indexOf(
       e.key,
@@ -572,11 +597,28 @@ async function main() {
     }
     if (e.key === "Escape") reset();
   };
+  $("gallery").onclick = () => {
+    stop();
+    $("viewer").hidden = true;
+    photos.hidden = false;
+    photos.scrollTop = 0;
+    $("back3d").focus({preventScroll:true});
+  };
+  $("back3d").onclick = () => {
+    photos.hidden = true;
+    $("viewer").hidden = false;
+    resize();
+    $("gallery").focus({preventScroll:true});
+  };
   window.onresize = resize;
   resize();
   layout();
   draw();
+  if (renderer.getContext().isContextLost()) return fallback();
   $("load").hidden = true;
+  $("back3d").hidden = false;
+  photos.hidden = true;
+  $("viewer").hidden = false;
 }
 // Pick the outside projected edge for each measured axis. The populated
 // board extends beyond the laminate at the radio and Ethernet connectors.
@@ -663,8 +705,6 @@ function dimensionLines(cam, W, H, size, cy) {
   $("dims").innerHTML = parts.join("");
 }
 main().catch((error) => {
-  console.error(error);
-  $("load").textContent =
-    "Could not start 3D. Open the extracted HTML in an up-to-date browser with WebGL 2 enabled. " +
-    error.message;
+  console.warn(error);
+  fallback();
 });

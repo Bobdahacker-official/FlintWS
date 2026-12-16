@@ -27,6 +27,9 @@ const js = result.outputFiles[0].text.replace(/<\/script/gi, "<\\/script");
 fs.writeFileSync(
   "Quantz-M1-Studio.html",
   read("template.html")
+    .replace(/__(lineup|full-six|case-six|bare-six)__/g, (_, name) =>
+      "data:image/webp;base64," + fs.readFileSync(name + ".webp").toString("base64")
+    )
     .replace("__ASSETS__", () => JSON.stringify(data))
     .replace("__BUNDLE__", () => js) +
     "\n<!--\n" +

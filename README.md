@@ -2,7 +2,7 @@
 
 ![Quantz M1 Rev F, populated board without enclosure](Quantz_M1/docs/assembled.png)
 
-**[3D Studio · all sides](Studio/)** · **[Download the offline viewer](https://github.com/Bobdahacker-official/FlintWS/raw/refs/heads/quantz-m1-rev-f/Studio/Quantz-M1-Studio.zip)**
+**[3D Studio · all sides](Studio/)** · **[Download the single HTML file](https://github.com/Bobdahacker-official/FlintWS/raw/refs/heads/quantz-m1-rev-f/Studio/Quantz-M1-Studio.html?download=1)**
 
 [Board](Quantz_M1/) · [Case only](Quantz_M1/Case/) · [Complete assembly](Quantz_M1/Full/) · [Firmware](Quantz_M1/firmware/) · [Factory guide](Quantz_M1/Manufacturing/) · [Download ZIP](Quantz_M1/Quantz_M1.zip)
 

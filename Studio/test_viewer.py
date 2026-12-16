@@ -8,6 +8,10 @@ from playwright.sync_api import sync_playwright
 def inspect(page):
     page.wait_for_selector('#load', state='hidden')
     assert page.locator('#name').inner_text() == 'Full assembly'
+    page.click('#gallery')
+    assert page.locator('#photos').is_visible()
+    assert page.evaluate("Array.from(document.querySelectorAll('#photos img')).every(i=>i.naturalWidth>1000)")
+    page.click('#back3d')
     page.click('#measure')
     page.wait_for_selector('#dims text')
     assert set(page.locator('#dims text').all_text_contents()) == {'106 mm','103 mm','27.5 mm'}
@@ -50,7 +54,8 @@ def inspect(page):
 
 if __name__ == '__main__':
     with ZipFile('Quantz-M1-Studio.zip') as archive:
-        html = archive.read('Quantz-M1-Studio.html')
+        html = Path('Quantz-M1-Studio.html').read_bytes()
+        assert archive.read('Quantz-M1-Studio.html') == html
     with sync_playwright() as p:
         browser = p.chromium.launch(executable_path=getenv('CHROMIUM'),headless=True,
             args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
@@ -64,5 +69,15 @@ if __name__ == '__main__':
         inspect(page)
         assert not errors, errors
         assert requests == ['http://studio.test/'], requests
+        page.close()
+        phone = browser.new_page(viewport={'width':360,'height':720},has_touch=True,is_mobile=True)
+        phone.add_init_script('window.WebGL2RenderingContext=undefined')
+        phone.route('http://studio.test/',lambda route:route.fulfill(body=html,content_type='text/html'))
+        phone.goto('http://studio.test/',timeout=90000)
+        assert phone.locator('#photos').is_visible()
+        assert phone.locator('#viewer').is_hidden()
+        phone.locator('a[href="#bare"]').tap()
+        phone.locator('#bare .sheet').tap()
+        assert phone.locator('#bare .expanded').count() == 1
         browser.close()
         print('Offline archive, all modes, dimensions, PNG, seven angles and controls passed.')

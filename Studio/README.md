@@ -2,9 +2,11 @@
 
 ![Rev F at one scale, assembled on the left, empty case in the centre, and populated board on the right](lineup.png)
 
-**[Download the interactive viewer](https://github.com/Bobdahacker-official/FlintWS/raw/refs/heads/quantz-m1-rev-f/Studio/Quantz-M1-Studio.zip)** · [Full](#full) · [Case](#case) · [Bare](#bare) · [PCB project](../Quantz_M1/)
+**[Download Quantz-M1-Studio.html](https://github.com/Bobdahacker-official/FlintWS/raw/refs/heads/quantz-m1-rev-f/Studio/Quantz-M1-Studio.html?download=1)** · [GitHub file page](Quantz-M1-Studio.html) · [Optional ZIP](Quantz-M1-Studio.zip) · [Full](#full) · [Case](#case) · [Bare](#bare) · [PCB project](../Quantz_M1/)
 
-Unzip the download and open **Quantz-M1-Studio.html** in a current browser with WebGL 2. The viewer contains its own model, lighting, artwork and controls. You can use it offline.
+Save **Quantz-M1-Studio.html** and open it in a current browser. If GitHub displays source, use the download icon on the file page. The single file includes the model, textures, viewer code and all 18 rendered angles. It works offline. Browsers without WebGL 2 can display the embedded gallery.
+
+On a phone or tablet, drag with one finger to rotate, pinch to zoom and slide two fingers to pan. The image button opens the gallery. Tap a sheet to enlarge it. Use **Return to 3D** to resume the same camera angle.
 
 Choose **Full**, **Case** or **Bare**. Drag to orbit, scroll or pinch to zoom and use Shift + drag to pan. The arrows turn the view. Double-click or press Escape to return to the default angle. The toolbar has automatic rotation, light and dark backdrops and PNG export.
 
@@ -59,4 +61,4 @@ for part in full case bare; do
 done
 ```
 
-To exercise the packaged viewer with Playwright for Python, install Chromium through Playwright or set the CHROMIUM environment variable to its executable. Run `python3 test_viewer.py`. This checks that only the HTML is requested, exercises the seven view controls at phone size and inspects the exported PNG signature.
+To test the standalone HTML and its matching ZIP with Playwright for Python, install Chromium through Playwright or set the CHROMIUM environment variable to its executable. Run `python3 test_viewer.py`. This checks that only the HTML is requested, exercises the seven view controls at phone size, inspects the exported PNG signature and checks the gallery with WebGL disabled.

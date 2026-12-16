@@ -1,0 +1,5 @@
+References 149 reference differences set()
+Logical pins 568 nets 134 no-connects 16 differences 0
+[]
+Tracks 1492 vias 299 footprints 149
+Singletons []

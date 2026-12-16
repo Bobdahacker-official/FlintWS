@@ -1,0 +1,2350 @@
+{
+ "MH1": {
+  "val": "M2",
+  "fp": "MountingHole:MountingHole_2.2mm_M2_Pad",
+  "mpn": "",
+  "mfr": "",
+  "group": "Mechanics",
+  "pads": {
+   "1": "GND"
+  },
+  "x": 4,
+  "y": 4,
+  "angle": 0
+ },
+ "MH2": {
+  "val": "M2",
+  "fp": "MountingHole:MountingHole_2.2mm_M2_Pad",
+  "mpn": "",
+  "mfr": "",
+  "group": "Mechanics",
+  "pads": {
+   "1": "GND"
+  },
+  "x": 61,
+  "y": 4,
+  "angle": 0
+ },
+ "MH3": {
+  "val": "M2",
+  "fp": "MountingHole:MountingHole_2.2mm_M2_Pad",
+  "mpn": "",
+  "mfr": "",
+  "group": "Mechanics",
+  "pads": {
+   "1": "GND"
+  },
+  "x": 4,
+  "y": 92,
+  "angle": 0
+ },
+ "MH4": {
+  "val": "M2",
+  "fp": "MountingHole:MountingHole_2.2mm_M2_Pad",
+  "mpn": "",
+  "mfr": "",
+  "group": "Mechanics",
+  "pads": {
+   "1": "GND"
+  },
+  "x": 61,
+  "y": 92,
+  "angle": 0
+ },
+ "FID1": {
+  "val": "FID",
+  "fp": "Fiducial:Fiducial_1mm_Mask2mm",
+  "mpn": "",
+  "mfr": "",
+  "group": "Mechanics",
+  "pads": {},
+  "x": 2,
+  "y": 8,
+  "angle": 0
+ },
+ "FID2": {
+  "val": "FID",
+  "fp": "Fiducial:Fiducial_1mm_Mask2mm",
+  "mpn": "",
+  "mfr": "",
+  "group": "Mechanics",
+  "pads": {},
+  "x": 62,
+  "y": 9,
+  "angle": 0
+ },
+ "FID3": {
+  "val": "FID",
+  "fp": "Fiducial:Fiducial_1mm_Mask2mm",
+  "mpn": "",
+  "mfr": "",
+  "group": "Mechanics",
+  "pads": {},
+  "x": 4,
+  "y": 86,
+  "angle": 0
+ },
+ "U1": {
+  "val": "STM32H743VIT6",
+  "fp": "Package_QFP:LQFP-100_14x14mm_P0.5mm",
+  "mpn": "STM32H743VIT6",
+  "mfr": "STMicroelectronics",
+  "group": "Processor",
+  "pads": {
+   "14": "NRST",
+   "94": "BOOT0",
+   "20": "3V3",
+   "12": "HSE_IN",
+   "13": "HSE_OUT",
+   "97": "PE0",
+   "98": "PE1",
+   "1": "QS_D2",
+   "2": "CHARGE",
+   "3": "PE4",
+   "4": "PE5",
+   "5": "PE6",
+   "37": "PE7",
+   "38": "PE8",
+   "39": "PE9",
+   "40": "PE10",
+   "41": "PE11",
+   "42": "PE12",
+   "43": "PE13",
+   "44": "PE14",
+   "45": "PE15",
+   "81": "CAN1_RX",
+   "82": "CAN1_TX",
+   "83": "SD_CMD",
+   "84": "SD_CD",
+   "85": "LED_A",
+   "86": "LED_B",
+   "87": "PD6",
+   "88": "PD7",
+   "55": "RS_TX",
+   "56": "RS_RX",
+   "57": "RS_DE",
+   "58": "QS_D0",
+   "59": "QS_D1",
+   "60": "QS_D3",
+   "61": "PD14",
+   "62": "PD15",
+   "48": "VCAP",
+   "73": "VCAP",
+   "6": "3V3",
+   "11": "3V3",
+   "27": "3V3",
+   "50": "3V3",
+   "10": "GND",
+   "26": "GND",
+   "49": "GND",
+   "74": "GND",
+   "99": "GND",
+   "75": "3V3",
+   "19": "GND",
+   "100": "3V3",
+   "21": "3V3",
+   "22": "USER",
+   "23": "REF_CLK",
+   "24": "MDIO",
+   "25": "PHY_RST",
+   "28": "PA4",
+   "29": "PA5",
+   "30": "PA6",
+   "31": "CRS_DV",
+   "67": "RGB",
+   "68": "PA9",
+   "69": "PA10",
+   "70": "USB1_DM",
+   "71": "USB1_DP",
+   "72": "SWDIO",
+   "76": "SWCLK",
+   "77": "PA15",
+   "34": "PB0",
+   "35": "PB1",
+   "36": "QS_CLK",
+   "89": "PB3",
+   "90": "PB4",
+   "91": "CAN2_RX",
+   "92": "CAN2_TX",
+   "93": "PB7",
+   "95": "PB8",
+   "96": "PB9",
+   "46": "QS_CS",
+   "47": "TX_EN",
+   "51": "TXD0",
+   "52": "TXD1",
+   "53": "USB2_DM",
+   "54": "USB2_DP",
+   "15": "BAT_ADC",
+   "16": "MDC",
+   "17": "PC2_C",
+   "18": "PC3_C",
+   "32": "RXD0",
+   "33": "RXD1",
+   "63": "HOST_EN",
+   "64": "PC7",
+   "65": "SD_D0",
+   "66": "SD_D1",
+   "78": "SD_D2",
+   "79": "SD_D3",
+   "80": "SD_CLK",
+   "7": "PC13",
+   "8": "PC14",
+   "9": "PC15"
+  },
+  "x": 29,
+  "y": 39,
+  "angle": 180
+ },
+ "C1": {
+  "val": "100nF",
+  "fp": "Capacitor_SMD:C_0402_1005Metric",
+  "mpn": "CL05B104KO5NNNC",
+  "mfr": "Samsung",
+  "group": "Processor",
+  "pads": {
+   "1": "3V3",
+   "2": "GND"
+  },
+  "x": 38.9,
+  "y": 40,
+  "angle": 0
+ },
+ "C2": {
+  "val": "100nF",
+  "fp": "Capacitor_SMD:C_0402_1005Metric",
+  "mpn": "CL05B104KO5NNNC",
+  "mfr": "Samsung",
+  "group": "Processor",
+  "pads": {
+   "1": "3V3",
+   "2": "GND"
+  },
+  "x": 34.6,
+  "y": 29.2,
+  "angle": 0
+ },
+ "C3": {
+  "val": "100nF",
+  "fp": "Capacitor_SMD:C_0402_1005Metric",
+  "mpn": "CL05B104KO5NNNC",
+  "mfr": "Samsung",
+  "group": "Processor",
+  "pads": {
+   "1": "3V3",
+   "2": "GND"
+  },
+  "x": 23,
+  "y": 29.2,
+  "angle": 0
+ },
+ "C4": {
+  "val": "100nF",
+  "fp": "Capacitor_SMD:C_0402_1005Metric",
+  "mpn": "CL05B104KO5NNNC",
+  "mfr": "Samsung",
+  "group": "Processor",
+  "pads": {
+   "1": "3V3",
+   "2": "GND"
+  },
+  "x": 19.4,
+  "y": 45.6,
+  "angle": 90
+ },
+ "C5": {
+  "val": "100nF",
+  "fp": "Capacitor_SMD:C_0402_1005Metric",
+  "mpn": "CL05B104KO5NNNC",
+  "mfr": "Samsung",
+  "group": "Processor",
+  "pads": {
+   "1": "3V3",
+   "2": "GND"
+  },
+  "x": 35,
+  "y": 48.8,
+  "angle": 0
+ },
+ "C6": {
+  "val": "100nF",
+  "fp": "Capacitor_SMD:C_0402_1005Metric",
+  "mpn": "CL05B104KO5NNNC",
+  "mfr": "Samsung",
+  "group": "Processor",
+  "pads": {
+   "1": "3V3",
+   "2": "GND"
+  },
+  "x": 38.9,
+  "y": 42.5,
+  "angle": 0
+ },
+ "C7": {
+  "val": "10uF",
+  "fp": "Capacitor_SMD:C_0805_2012Metric",
+  "mpn": "CL21A106KOQNNNE",
+  "mfr": "Samsung",
+  "group": "Processor",
+  "pads": {
+   "1": "3V3",
+   "2": "GND"
+  },
+  "x": 39.7,
+  "y": 46.2,
+  "angle": 0
+ },
+ "C8": {
+  "val": "2u2F",
+  "fp": "Capacitor_SMD:C_0603_1608Metric",
+  "mpn": "GRM188R71A225KE15D",
+  "mfr": "Murata",
+  "group": "Processor",
+  "pads": {
+   "1": "VCAP",
+   "2": "GND"
+  },
+  "x": 24.1,
+  "y": 27.6,
+  "angle": 0
+ },
+ "C9": {
+  "val": "2u2F",
+  "fp": "Capacitor_SMD:C_0603_1608Metric",
+  "mpn": "GRM188R71A225KE15D",
+  "mfr": "Murata",
+  "group": "Processor",
+  "pads": {
+   "1": "VCAP",
+   "2": "GND"
+  },
+  "x": 18,
+  "y": 45.6,
+  "angle": 90
+ },
+ "C10": {
+  "val": "100nF",
+  "fp": "Capacitor_SMD:C_0402_1005Metric",
+  "mpn": "CL05B104KO5NNNC",
+  "mfr": "Samsung",
+  "group": "Processor",
+  "pads": {
+   "1": "3V3",
+   "2": "GND"
+  },
+  "x": 38.9,
+  "y": 35,
+  "angle": 0
+ },
+ "C11": {
+  "val": "1uF",
+  "fp": "Capacitor_SMD:C_0402_1005Metric",
+  "mpn": "CL05A105KA5NQNC",
+  "mfr": "Samsung",
+  "group": "Processor",
+  "pads": {
+   "1": "3V3",
+   "2": "GND"
+  },
+  "x": 41,
+  "y": 35,
+  "angle": 0
+ },
+ "C12": {
+  "val": "100nF",
+  "fp": "Capacitor_SMD:C_0402_1005Metric",
+  "mpn": "CL05B104KO5NNNC",
+  "mfr": "Samsung",
+  "group": "Processor",
+  "pads": {
+   "1": "3V3",
+   "2": "GND"
+  },
+  "x": 38.9,
+  "y": 36.3,
+  "angle": 0
+ },
+ "C13": {
+  "val": "1uF",
+  "fp": "Capacitor_SMD:C_0402_1005Metric",
+  "mpn": "CL05A105KA5NQNC",
+  "mfr": "Samsung",
+  "group": "Processor",
+  "pads": {
+   "1": "3V3",
+   "2": "GND"
+  },
+  "x": 41,
+  "y": 36.3,
+  "angle": 0
+ },
+ "C14": {
+  "val": "100nF",
+  "fp": "Capacitor_SMD:C_0402_1005Metric",
+  "mpn": "CL05B104KO5NNNC",
+  "mfr": "Samsung",
+  "group": "Processor",
+  "pads": {
+   "1": "NRST",
+   "2": "GND"
+  },
+  "x": 38.9,
+  "y": 37.4,
+  "angle": 0
+ },
+ "R1": {
+  "val": "10k",
+  "fp": "Resistor_SMD:R_0603_1608Metric",
+  "mpn": "RC0603FR-0710KL",
+  "mfr": "Yageo",
+  "group": "Processor",
+  "pads": {
+   "1": "BOOT0",
+   "2": "GND"
+  },
+  "x": 31.9,
+  "y": 49.3,
+  "angle": 0
+ },
+ "Y1": {
+  "val": "25MHz",
+  "fp": "Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm",
+  "mpn": "ECS-250-10-33B-CKY-TR3",
+  "mfr": "ECS Inc.",
+  "group": "Processor",
+  "pads": {
+   "1": "HSE_IN",
+   "2": "GND",
+   "3": "HSE_OUT",
+   "4": "GND"
+  },
+  "x": 43.7,
+  "y": 39.1,
+  "angle": 0
+ },
+ "C15": {
+  "val": "15pF",
+  "fp": "Capacitor_SMD:C_0402_1005Metric",
+  "mpn": "GRM1555C1H150JA01D",
+  "mfr": "Murata",
+  "group": "Processor",
+  "pads": {
+   "1": "HSE_IN",
+   "2": "GND"
+  },
+  "x": 42.6,
+  "y": 41.480000000000004,
+  "angle": 0
+ },
+ "C16": {
+  "val": "15pF",
+  "fp": "Capacitor_SMD:C_0402_1005Metric",
+  "mpn": "GRM1555C1H150JA01D",
+  "mfr": "Murata",
+  "group": "Processor",
+  "pads": {
+   "1": "HSE_OUT",
+   "2": "GND"
+  },
+  "x": 44.800000000000004,
+  "y": 36.72,
+  "angle": 0
+ },
+ "J3": {
+  "val": "HR911105A",
+  "fp": "Connector_RJ:RJ45_Hanrun_HR911105A_Horizontal",
+  "mpn": "HR911105A",
+  "mfr": "HanRun",
+  "group": "Ethernet",
+  "pads": {
+   "1": "TXP",
+   "2": "TXN",
+   "3": "RXP",
+   "4": "3V3",
+   "5": "3V3",
+   "6": "RXN",
+   "8": "GND",
+   "9": "LINK_K",
+   "10": "GND",
+   "12": "SPD_K",
+   "11": "GND",
+   "SH": "GND"
+  },
+  "x": 52.44,
+  "y": 15.5,
+  "angle": 180
+ },
+ "U2": {
+  "val": "LAN8720A",
+  "fp": "Package_DFN_QFN:VQFN-24-1EP_4x4mm_P0.5mm_EP2.5x2.5mm",
+  "mpn": "LAN8720A-CP-TR",
+  "mfr": "Microchip",
+  "group": "Ethernet",
+  "pads": {
+   "1": "3V3",
+   "2": "SPEED",
+   "3": "LINK",
+   "4": "ETH_OUT",
+   "5": "ETH_IN",
+   "6": "VDDCR",
+   "7": "RXD1",
+   "8": "RXD0",
+   "9": "3V3",
+   "10": "PHYAD",
+   "11": "CRS_DV",
+   "12": "MDIO",
+   "13": "MDC",
+   "14": "REF_CLK",
+   "15": "PHY_RST",
+   "16": "TX_EN",
+   "17": "TXD0",
+   "18": "TXD1",
+   "19": "3V3",
+   "20": "TXN",
+   "21": "TXP",
+   "22": "RXN",
+   "23": "RXP",
+   "24": "RBIAS",
+   "25": "GND"
+  },
+  "x": 46,
+  "y": 27.5,
+  "angle": 0
+ },
+ "R2": {
+  "val": "49R9",
+  "fp": "Resistor_SMD:R_0603_1608Metric",
+  "mpn": "RC0603FR-0749R9L",
+  "mfr": "Yageo",
+  "group": "Ethernet",
+  "pads": {
+   "1": "RXP",
+   "2": "3V3"
+  },
+  "x": 44.6,
+  "y": 22.85,
+  "angle": 90
+ },
+ "R3": {
+  "val": "49R9",
+  "fp": "Resistor_SMD:R_0603_1608Metric",
+  "mpn": "RC0603FR-0749R9L",
+  "mfr": "Yageo",
+  "group": "Ethernet",
+  "pads": {
+   "1": "RXN",
+   "2": "3V3"
+  },
+  "x": 46.22,
+  "y": 22.85,
+  "angle": 90
+ },
+ "R4": {
+  "val": "49R9",
+  "fp": "Resistor_SMD:R_0603_1608Metric",
+  "mpn": "RC0603FR-0749R9L",
+  "mfr": "Yageo",
+  "group": "Ethernet",
+  "pads": {
+   "1": "TXP",
+   "2": "3V3"
+  },
+  "x": 47.84,
+  "y": 22.85,
+  "angle": 90
+ },
+ "R5": {
+  "val": "49R9",
+  "fp": "Resistor_SMD:R_0603_1608Metric",
+  "mpn": "RC0603FR-0749R9L",
+  "mfr": "Yageo",
+  "group": "Ethernet",
+  "pads": {
+   "1": "TXN",
+   "2": "3V3"
+  },
+  "x": 49.46,
+  "y": 22.85,
+  "angle": 90
+ },
+ "R6": {
+  "val": "12k4",
+  "fp": "Resistor_SMD:R_0603_1608Metric",
+  "mpn": "RC0603FR-0712K4L",
+  "mfr": "Yageo",
+  "group": "Ethernet",
+  "pads": {
+   "1": "RBIAS",
+   "2": "GND"
+  },
+  "x": 41.8,
+  "y": 22.5,
+  "angle": 90
+ },
+ "C17": {
+  "val": "100nF",
+  "fp": "Capacitor_SMD:C_0402_1005Metric",
+  "mpn": "CL05B104KO5NNNC",
+  "mfr": "Samsung",
+  "group": "Ethernet",
+  "pads": {
+   "1": "3V3",
+   "2": "GND"
+  },
+  "x": 51.65,
+  "y": 21.15,
+  "angle": 0
+ },
+ "C18": {
+  "val": "10nF",
+  "fp": "Capacitor_SMD:C_0402_1005Metric",
+  "mpn": "CL05B103KB5NNNC",
+  "mfr": "Samsung",
+  "group": "Ethernet",
+  "pads": {
+   "1": "3V3",
+   "2": "GND"
+  },
+  "x": 51.2,
+  "y": 23.05,
+  "angle": 0
+ },
+ "C19": {
+  "val": "100nF",
+  "fp": "Capacitor_SMD:C_0402_1005Metric",
+  "mpn": "CL05B104KO5NNNC",
+  "mfr": "Samsung",
+  "group": "Ethernet",
+  "pads": {
+   "1": "3V3",
+   "2": "GND"
+  },
+  "x": 49.6,
+  "y": 25.2,
+  "angle": 0
+ },
+ "C20": {
+  "val": "100nF",
+  "fp": "Capacitor_SMD:C_0402_1005Metric",
+  "mpn": "CL05B104KO5NNNC",
+  "mfr": "Samsung",
+  "group": "Ethernet",
+  "pads": {
+   "1": "3V3",
+   "2": "GND"
+  },
+  "x": 42,
+  "y": 25.1,
+  "angle": 0
+ },
+ "C21": {
+  "val": "10nF",
+  "fp": "Capacitor_SMD:C_0402_1005Metric",
+  "mpn": "CL05B103KB5NNNC",
+  "mfr": "Samsung",
+  "group": "Ethernet",
+  "pads": {
+   "1": "3V3",
+   "2": "GND"
+  },
+  "x": 42,
+  "y": 26.35,
+  "angle": 0
+ },
+ "C22": {
+  "val": "10uF",
+  "fp": "Capacitor_SMD:C_0805_2012Metric",
+  "mpn": "CL21A106KOQNNNE",
+  "mfr": "Samsung",
+  "group": "Ethernet",
+  "pads": {
+   "1": "3V3",
+   "2": "GND"
+  },
+  "x": 54.8,
+  "y": 23,
+  "angle": 0
+ },
+ "C23": {
+  "val": "100nF",
+  "fp": "Capacitor_SMD:C_0402_1005Metric",
+  "mpn": "CL05B104KO5NNNC",
+  "mfr": "Samsung",
+  "group": "Ethernet",
+  "pads": {
+   "1": "3V3",
+   "2": "GND"
+  },
+  "x": 45.5,
+  "y": 31,
+  "angle": 0
+ },
+ "C24": {
+  "val": "10nF",
+  "fp": "Capacitor_SMD:C_0402_1005Metric",
+  "mpn": "CL05B103KB5NNNC",
+  "mfr": "Samsung",
+  "group": "Ethernet",
+  "pads": {
+   "1": "3V3",
+   "2": "GND"
+  },
+  "x": 45.5,
+  "y": 32.25,
+  "angle": 0
+ },
+ "C25": {
+  "val": "470pF",
+  "fp": "Capacitor_SMD:C_0402_1005Metric",
+  "mpn": "GRM1555C1H471JA01D",
+  "mfr": "Murata",
+  "group": "Ethernet",
+  "pads": {
+   "1": "VDDCR",
+   "2": "GND"
+  },
+  "x": 42.15,
+  "y": 29,
+  "angle": 0
+ },
+ "C26": {
+  "val": "4u7F",
+  "fp": "Capacitor_SMD:C_0603_1608Metric",
+  "mpn": "GRM188R60J475KE19D",
+  "mfr": "Murata",
+  "group": "Ethernet",
+  "pads": {
+   "1": "VDDCR",
+   "2": "GND"
+  },
+  "x": 41.85,
+  "y": 30.5,
+  "angle": 0
+ },
+ "Y2": {
+  "val": "25MHz",
+  "fp": "Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm",
+  "mpn": "ECS-250-10-33B-CKY-TR3",
+  "mfr": "ECS Inc.",
+  "group": "Ethernet",
+  "pads": {
+   "1": "ETH_IN",
+   "2": "GND",
+   "3": "ETH_OUT",
+   "4": "GND"
+  },
+  "x": 38.8,
+  "y": 27.7,
+  "angle": 0
+ },
+ "C27": {
+  "val": "15pF",
+  "fp": "Capacitor_SMD:C_0402_1005Metric",
+  "mpn": "GRM1555C1H150JA01D",
+  "mfr": "Murata",
+  "group": "Ethernet",
+  "pads": {
+   "1": "ETH_IN",
+   "2": "GND"
+  },
+  "x": 37.699999999999996,
+  "y": 30.08,
+  "angle": 0
+ },
+ "C28": {
+  "val": "15pF",
+  "fp": "Capacitor_SMD:C_0402_1005Metric",
+  "mpn": "GRM1555C1H150JA01D",
+  "mfr": "Murata",
+  "group": "Ethernet",
+  "pads": {
+   "1": "ETH_OUT",
+   "2": "GND"
+  },
+  "x": 39.9,
+  "y": 25.32,
+  "angle": 0
+ },
+ "R7": {
+  "val": "10k",
+  "fp": "Resistor_SMD:R_0603_1608Metric",
+  "mpn": "RC0603FR-0710KL",
+  "mfr": "Yageo",
+  "group": "Ethernet",
+  "pads": {
+   "1": "SPEED",
+   "2": "GND"
+  },
+  "x": 52.3,
+  "y": 25.8,
+  "angle": 0
+ },
+ "R8": {
+  "val": "330",
+  "fp": "Resistor_SMD:R_0603_1608Metric",
+  "mpn": "RC0603FR-07330RL",
+  "mfr": "Yageo",
+  "group": "Ethernet",
+  "pads": {
+   "1": "SPEED",
+   "2": "SPD_K"
+  },
+  "x": 55.8,
+  "y": 25.8,
+  "angle": 0
+ },
+ "R9": {
+  "val": "10k",
+  "fp": "Resistor_SMD:R_0603_1608Metric",
+  "mpn": "RC0603FR-0710KL",
+  "mfr": "Yageo",
+  "group": "Ethernet",
+  "pads": {
+   "1": "LINK",
+   "2": "GND"
+  },
+  "x": 52.3,
+  "y": 27.45,
+  "angle": 0
+ },
+ "R10": {
+  "val": "330",
+  "fp": "Resistor_SMD:R_0603_1608Metric",
+  "mpn": "RC0603FR-07330RL",
+  "mfr": "Yageo",
+  "group": "Ethernet",
+  "pads": {
+   "1": "LINK",
+   "2": "LINK_K"
+  },
+  "x": 55.8,
+  "y": 27.45,
+  "angle": 0
+ },
+ "R11": {
+  "val": "10k",
+  "fp": "Resistor_SMD:R_0603_1608Metric",
+  "mpn": "RC0603FR-0710KL",
+  "mfr": "Yageo",
+  "group": "Ethernet",
+  "pads": {
+   "1": "PHYAD",
+   "2": "GND"
+  },
+  "x": 48.5,
+  "y": 31,
+  "angle": 0
+ },
+ "R12": {
+  "val": "1k5",
+  "fp": "Resistor_SMD:R_0603_1608Metric",
+  "mpn": "RC0603FR-071K5L",
+  "mfr": "Yageo",
+  "group": "Ethernet",
+  "pads": {
+   "1": "MDIO",
+   "2": "3V3"
+  },
+  "x": 48.5,
+  "y": 32.65,
+  "angle": 0
+ },
+ "R13": {
+  "val": "10k",
+  "fp": "Resistor_SMD:R_0603_1608Metric",
+  "mpn": "RC0603FR-0710KL",
+  "mfr": "Yageo",
+  "group": "Ethernet",
+  "pads": {
+   "1": "PHY_RST",
+   "2": "3V3"
+  },
+  "x": 52.3,
+  "y": 29.1,
+  "angle": 0
+ },
+ "C29": {
+  "val": "100nF",
+  "fp": "Capacitor_SMD:C_0402_1005Metric",
+  "mpn": "CL05B104KO5NNNC",
+  "mfr": "Samsung",
+  "group": "Ethernet",
+  "pads": {
+   "1": "PHY_RST",
+   "2": "GND"
+  },
+  "x": 52.3,
+  "y": 30.7,
+  "angle": 0
+ },
+ "J1": {
+  "val": "USB-C 1",
+  "fp": "Connector_USB:USB_C_Receptacle_HRO_TYPE-C-31-M-12",
+  "mpn": "TYPE-C-31-M-12",
+  "mfr": "Hroparts",
+  "group": "USB",
+  "pads": {
+   "A1": "GND",
+   "B12": "GND",
+   "A12": "GND",
+   "B1": "GND",
+   "S1": "GND",
+   "A4": "VBUS1",
+   "B9": "VBUS1",
+   "A9": "VBUS1",
+   "B4": "VBUS1",
+   "A5": "USB1_CC1",
+   "B5": "USB1_CC2",
+   "A6": "USB1_DP",
+   "B6": "USB1_DP",
+   "A7": "USB1_DM",
+   "B7": "USB1_DM"
+  },
+  "x": 14,
+  "y": 4.14,
+  "angle": 180
+ },
+ "U3": {
+  "val": "USBLC6-2SC6",
+  "fp": "Package_TO_SOT_SMD:SOT-23-6",
+  "mpn": "USBLC6-2SC6",
+  "mfr": "STMicroelectronics",
+  "group": "USB",
+  "pads": {
+   "1": "USB1_DM",
+   "2": "GND",
+   "3": "USB1_DP",
+   "4": "USB1_DP",
+   "5": "VBUS1",
+   "6": "USB1_DM"
+  },
+  "x": 14,
+  "y": 12,
+  "angle": -90
+ },
+ "J2": {
+  "val": "USB-C 2",
+  "fp": "Connector_USB:USB_C_Receptacle_HRO_TYPE-C-31-M-12",
+  "mpn": "TYPE-C-31-M-12",
+  "mfr": "Hroparts",
+  "group": "USB",
+  "pads": {
+   "A1": "GND",
+   "B12": "GND",
+   "A12": "GND",
+   "B1": "GND",
+   "S1": "GND",
+   "A4": "VBUS2",
+   "B9": "VBUS2",
+   "A9": "VBUS2",
+   "B4": "VBUS2",
+   "A5": "USB2_CC1",
+   "B5": "USB2_CC2",
+   "A6": "USB2_DP",
+   "B6": "USB2_DP",
+   "A7": "USB2_DM",
+   "B7": "USB2_DM"
+  },
+  "x": 25,
+  "y": 4.14,
+  "angle": 180
+ },
+ "U4": {
+  "val": "USBLC6-2SC6",
+  "fp": "Package_TO_SOT_SMD:SOT-23-6",
+  "mpn": "USBLC6-2SC6",
+  "mfr": "STMicroelectronics",
+  "group": "USB",
+  "pads": {
+   "1": "USB2_DM",
+   "2": "GND",
+   "3": "USB2_DP",
+   "4": "USB2_DP",
+   "5": "VBUS2",
+   "6": "USB2_DM"
+  },
+  "x": 25,
+  "y": 12,
+  "angle": -90
+ },
+ "R14": {
+  "val": "5k1",
+  "fp": "Resistor_SMD:R_0603_1608Metric",
+  "mpn": "RC0603FR-075K1L",
+  "mfr": "Yageo",
+  "group": "USB",
+  "pads": {
+   "1": "USB1_CC2",
+   "2": "GND"
+  },
+  "x": 11.3,
+  "y": 11.5,
+  "angle": 90
+ },
+ "R15": {
+  "val": "5k1",
+  "fp": "Resistor_SMD:R_0603_1608Metric",
+  "mpn": "RC0603FR-075K1L",
+  "mfr": "Yageo",
+  "group": "USB",
+  "pads": {
+   "1": "USB1_CC1",
+   "2": "GND"
+  },
+  "x": 17.4,
+  "y": 10.9,
+  "angle": 90
+ },
+ "JP1": {
+  "val": "SELECT",
+  "fp": "Jumper:SolderJumper-3_P1.3mm_Open_Pad1.0x1.5mm",
+  "mpn": "",
+  "mfr": "",
+  "group": "USB",
+  "pads": {
+   "1": "RD1",
+   "2": "USB2_CC2",
+   "3": "RP1"
+  },
+  "x": 20.7,
+  "y": 10.95,
+  "angle": 0
+ },
+ "R16": {
+  "val": "5k1",
+  "fp": "Resistor_SMD:R_0603_1608Metric",
+  "mpn": "RC0603FR-075K1L",
+  "mfr": "Yageo",
+  "group": "USB",
+  "pads": {
+   "1": "RD1",
+   "2": "GND"
+  },
+  "x": 19.7,
+  "y": 14,
+  "angle": 90
+ },
+ "R17": {
+  "val": "56k",
+  "fp": "Resistor_SMD:R_0603_1608Metric",
+  "mpn": "RC0603FR-0756KL",
+  "mfr": "Yageo",
+  "group": "USB",
+  "pads": {
+   "1": "RP1",
+   "2": "VBUS2"
+  },
+  "x": 21.7,
+  "y": 14,
+  "angle": 90
+ },
+ "JP2": {
+  "val": "SELECT",
+  "fp": "Jumper:SolderJumper-3_P1.3mm_Open_Pad1.0x1.5mm",
+  "mpn": "",
+  "mfr": "",
+  "group": "USB",
+  "pads": {
+   "1": "RD2",
+   "2": "USB2_CC1",
+   "3": "RP2"
+  },
+  "x": 30,
+  "y": 10.95,
+  "angle": 0
+ },
+ "R18": {
+  "val": "5k1",
+  "fp": "Resistor_SMD:R_0603_1608Metric",
+  "mpn": "RC0603FR-075K1L",
+  "mfr": "Yageo",
+  "group": "USB",
+  "pads": {
+   "1": "RD2",
+   "2": "GND"
+  },
+  "x": 29,
+  "y": 14,
+  "angle": 90
+ },
+ "R19": {
+  "val": "56k",
+  "fp": "Resistor_SMD:R_0603_1608Metric",
+  "mpn": "RC0603FR-0756KL",
+  "mfr": "Yageo",
+  "group": "USB",
+  "pads": {
+   "1": "RP2",
+   "2": "VBUS2"
+  },
+  "x": 31,
+  "y": 14,
+  "angle": 90
+ },
+ "Q1": {
+  "val": "AO3401A",
+  "fp": "Package_TO_SOT_SMD:SOT-23",
+  "mpn": "AO3401A",
+  "mfr": "Alpha & Omega",
+  "group": "USB",
+  "pads": {
+   "1": "P_GATE",
+   "2": "VSYS",
+   "3": "SW_VBUS"
+  },
+  "x": 32.8,
+  "y": 4,
+  "angle": 0
+ },
+ "Q2": {
+  "val": "2N7002",
+  "fp": "Package_TO_SOT_SMD:SOT-23",
+  "mpn": "2N7002,215",
+  "mfr": "Nexperia",
+  "group": "USB",
+  "pads": {
+   "1": "HOST_EN",
+   "2": "GND",
+   "3": "P_GATE"
+  },
+  "x": 32,
+  "y": 18,
+  "angle": 0
+ },
+ "R20": {
+  "val": "100k",
+  "fp": "Resistor_SMD:R_0603_1608Metric",
+  "mpn": "RC0603FR-07100KL",
+  "mfr": "Yageo",
+  "group": "USB",
+  "pads": {
+   "1": "P_GATE",
+   "2": "VSYS"
+  },
+  "x": 32.7,
+  "y": 7,
+  "angle": 0
+ },
+ "R21": {
+  "val": "100k",
+  "fp": "Resistor_SMD:R_0603_1608Metric",
+  "mpn": "RC0603FR-07100KL",
+  "mfr": "Yageo",
+  "group": "USB",
+  "pads": {
+   "1": "HOST_EN",
+   "2": "GND"
+  },
+  "x": 32,
+  "y": 21,
+  "angle": 0
+ },
+ "F1": {
+  "val": "0.5A PTC",
+  "fp": "Fuse:Fuse_1206_3216Metric",
+  "mpn": "MF-NSMF050-2",
+  "mfr": "Bourns",
+  "group": "USB",
+  "pads": {
+   "1": "SW_VBUS",
+   "2": "FUSED"
+  },
+  "x": 36.4,
+  "y": 4,
+  "angle": 90
+ },
+ "JP3": {
+  "val": "OPEN",
+  "fp": "Jumper:SolderJumper-2_P1.3mm_Open_Pad1.0x1.5mm",
+  "mpn": "",
+  "mfr": "",
+  "group": "USB",
+  "pads": {
+   "1": "FUSED",
+   "2": "VBUS2"
+  },
+  "x": 36.2,
+  "y": 8.2,
+  "angle": 0
+ },
+ "J8": {
+  "val": "LiPo",
+  "fp": "Connector_JST:JST_PH_S2B-PH-SM4-TB_1x02-1MP_P2.00mm_Horizontal",
+  "mpn": "S2B-PH-SM4-TB",
+  "mfr": "JST",
+  "group": "Power",
+  "pads": {
+   "1": "VBAT",
+   "2": "GND",
+   "MP": "GND"
+  },
+  "x": 5.2,
+  "y": 15.1,
+  "angle": -90
+ },
+ "U5": {
+  "val": "MCP73831",
+  "fp": "Package_TO_SOT_SMD:SOT-23-5",
+  "mpn": "MCP73831T-2ACI/OT",
+  "mfr": "Microchip",
+  "group": "Power",
+  "pads": {
+   "1": "STAT",
+   "2": "GND",
+   "3": "VBAT",
+   "4": "VBUS1",
+   "5": "PROG"
+  },
+  "x": 8,
+  "y": 23.2,
+  "angle": 180
+ },
+ "C30": {
+  "val": "4u7F",
+  "fp": "Capacitor_SMD:C_0603_1608Metric",
+  "mpn": "GRM188R60J475KE19D",
+  "mfr": "Murata",
+  "group": "Power",
+  "pads": {
+   "1": "VBUS1",
+   "2": "GND"
+  },
+  "x": 5.15,
+  "y": 22.8,
+  "angle": 90
+ },
+ "C31": {
+  "val": "4u7F",
+  "fp": "Capacitor_SMD:C_0603_1608Metric",
+  "mpn": "GRM188R60J475KE19D",
+  "mfr": "Murata",
+  "group": "Power",
+  "pads": {
+   "1": "VBAT",
+   "2": "GND"
+  },
+  "x": 11,
+  "y": 22.7,
+  "angle": 90
+ },
+ "R22": {
+  "val": "2k",
+  "fp": "Resistor_SMD:R_0603_1608Metric",
+  "mpn": "RC0603FR-072KL",
+  "mfr": "Yageo",
+  "group": "Power",
+  "pads": {
+   "1": "PROG",
+   "2": "GND"
+  },
+  "x": 7,
+  "y": 27.8,
+  "angle": 0
+ },
+ "R23": {
+  "val": "1k",
+  "fp": "Resistor_SMD:R_0603_1608Metric",
+  "mpn": "RC0603FR-071KL",
+  "mfr": "Yageo",
+  "group": "Power",
+  "pads": {
+   "1": "VBUS1",
+   "2": "CHG_A"
+  },
+  "x": 10.2,
+  "y": 26.3,
+  "angle": 0
+ },
+ "D1": {
+  "val": "RED",
+  "fp": "LED_SMD:LED_0603_1608Metric",
+  "mpn": "APT1608SURCK",
+  "mfr": "Kingbright",
+  "group": "Power",
+  "pads": {
+   "1": "STAT",
+   "2": "CHG_A"
+  },
+  "x": 5.67,
+  "y": 26.15,
+  "angle": 0
+ },
+ "R24": {
+  "val": "100k",
+  "fp": "Resistor_SMD:R_0603_1608Metric",
+  "mpn": "RC0603FR-07100KL",
+  "mfr": "Yageo",
+  "group": "Power",
+  "pads": {
+   "1": "STAT",
+   "2": "CHARGE"
+  },
+  "x": 22,
+  "y": 23,
+  "angle": 0
+ },
+ "R25": {
+  "val": "150k",
+  "fp": "Resistor_SMD:R_0603_1608Metric",
+  "mpn": "RC0603FR-07150KL",
+  "mfr": "Yageo",
+  "group": "Power",
+  "pads": {
+   "1": "CHARGE",
+   "2": "GND"
+  },
+  "x": 25.4,
+  "y": 23,
+  "angle": 0
+ },
+ "R26": {
+  "val": "100k",
+  "fp": "Resistor_SMD:R_0603_1608Metric",
+  "mpn": "RC0603FR-07100KL",
+  "mfr": "Yageo",
+  "group": "Power",
+  "pads": {
+   "1": "VBAT",
+   "2": "BAT_ADC"
+  },
+  "x": 15,
+  "y": 18.5,
+  "angle": 90
+ },
+ "R27": {
+  "val": "100k",
+  "fp": "Resistor_SMD:R_0603_1608Metric",
+  "mpn": "RC0603FR-07100KL",
+  "mfr": "Yageo",
+  "group": "Power",
+  "pads": {
+   "1": "BAT_ADC",
+   "2": "GND"
+  },
+  "x": 16.8,
+  "y": 18.5,
+  "angle": 90
+ },
+ "C32": {
+  "val": "100nF",
+  "fp": "Capacitor_SMD:C_0402_1005Metric",
+  "mpn": "CL05B104KO5NNNC",
+  "mfr": "Samsung",
+  "group": "Power",
+  "pads": {
+   "1": "BAT_ADC",
+   "2": "GND"
+  },
+  "x": 18.3,
+  "y": 18.5,
+  "angle": 90
+ },
+ "D2": {
+  "val": "SS34",
+  "fp": "Diode_SMD:D_SMA",
+  "mpn": "SS34-E3/57T",
+  "mfr": "Vishay",
+  "group": "Power",
+  "pads": {
+   "1": "VSYS",
+   "2": "VBUS1"
+  },
+  "x": 6.8,
+  "y": 32.1,
+  "angle": 90
+ },
+ "D3": {
+  "val": "SS34",
+  "fp": "Diode_SMD:D_SMA",
+  "mpn": "SS34-E3/57T",
+  "mfr": "Vishay",
+  "group": "Power",
+  "pads": {
+   "1": "VSYS",
+   "2": "VBAT"
+  },
+  "x": 10.65,
+  "y": 32.1,
+  "angle": 90
+ },
+ "U6": {
+  "val": "TPS63021",
+  "fp": "Quantz:DSJ-14",
+  "mpn": "TPS63021DSJR",
+  "mfr": "Texas Instruments",
+  "group": "Power",
+  "pads": {
+   "1": "VINA",
+   "2": "GND",
+   "3": "3V3",
+   "4": "3V3",
+   "5": "3V3",
+   "6": "L2",
+   "7": "L2",
+   "8": "L1",
+   "9": "L1",
+   "10": "VSYS",
+   "11": "VSYS",
+   "12": "VSYS",
+   "13": "GND",
+   "14": "PG",
+   "15": "GND"
+  },
+  "x": 8.75,
+  "y": 38.9,
+  "angle": 0
+ },
+ "L1": {
+  "val": "1.5uH",
+  "fp": "Inductor_SMD:L_Coilcraft_XxL4020",
+  "mpn": "XFL4020-152MEC",
+  "mfr": "Coilcraft",
+  "group": "Power",
+  "pads": {
+   "1": "L1",
+   "2": "L2"
+  },
+  "x": 8.75,
+  "y": 44.7,
+  "angle": 180
+ },
+ "C33": {
+  "val": "10uF",
+  "fp": "Capacitor_SMD:C_0603_1608Metric",
+  "mpn": "GRM188R60J106ME84D",
+  "mfr": "Murata",
+  "group": "Power",
+  "pads": {
+   "1": "VSYS",
+   "2": "GND"
+  },
+  "x": 12.1,
+  "y": 37.5,
+  "angle": 90
+ },
+ "C34": {
+  "val": "10uF",
+  "fp": "Capacitor_SMD:C_0603_1608Metric",
+  "mpn": "GRM188R60J106ME84D",
+  "mfr": "Murata",
+  "group": "Power",
+  "pads": {
+   "1": "VSYS",
+   "2": "GND"
+  },
+  "x": 12.1,
+  "y": 40.75,
+  "angle": 90
+ },
+ "C35": {
+  "val": "22uF",
+  "fp": "Capacitor_SMD:C_0603_1608Metric",
+  "mpn": "GRM188R60J226MEA0D",
+  "mfr": "Murata",
+  "group": "Power",
+  "pads": {
+   "1": "3V3",
+   "2": "GND"
+  },
+  "x": 4.85,
+  "y": 37.65,
+  "angle": 90
+ },
+ "C36": {
+  "val": "22uF",
+  "fp": "Capacitor_SMD:C_0603_1608Metric",
+  "mpn": "GRM188R60J226MEA0D",
+  "mfr": "Murata",
+  "group": "Power",
+  "pads": {
+   "1": "3V3",
+   "2": "GND"
+  },
+  "x": 4.85,
+  "y": 40.95,
+  "angle": 90
+ },
+ "C37": {
+  "val": "22uF",
+  "fp": "Capacitor_SMD:C_0603_1608Metric",
+  "mpn": "GRM188R60J226MEA0D",
+  "mfr": "Murata",
+  "group": "Power",
+  "pads": {
+   "1": "3V3",
+   "2": "GND"
+  },
+  "x": 4.85,
+  "y": 44.25,
+  "angle": 90
+ },
+ "C38": {
+  "val": "100nF",
+  "fp": "Capacitor_SMD:C_0402_1005Metric",
+  "mpn": "CL05B104KO5NNNC",
+  "mfr": "Samsung",
+  "group": "Power",
+  "pads": {
+   "1": "VINA",
+   "2": "GND"
+  },
+  "x": 6.15,
+  "y": 37.7,
+  "angle": 90
+ },
+ "R28": {
+  "val": "1M",
+  "fp": "Resistor_SMD:R_0603_1608Metric",
+  "mpn": "RC0603FR-071ML",
+  "mfr": "Yageo",
+  "group": "Power",
+  "pads": {
+   "1": "PG",
+   "2": "3V3"
+  },
+  "x": 20.75,
+  "y": 26,
+  "angle": 0
+ },
+ "U7": {
+  "val": "W25Q01JVSFIQ",
+  "fp": "Package_SO:SOIC-16W_7.5x10.3mm_P1.27mm",
+  "mpn": "W25Q01JVSFIQ",
+  "mfr": "Winbond",
+  "group": "Storage",
+  "pads": {
+   "1": "QS_D3",
+   "2": "3V3",
+   "3": "-",
+   "4": "-",
+   "5": "-",
+   "6": "-",
+   "7": "QS_CS",
+   "8": "QS_D1",
+   "9": "QS_D2",
+   "10": "GND",
+   "11": "-",
+   "12": "-",
+   "13": "-",
+   "14": "-",
+   "15": "QS_D0",
+   "16": "QS_CLK"
+  },
+  "x": 13,
+  "y": 55,
+  "angle": 180
+ },
+ "C39": {
+  "val": "100nF",
+  "fp": "Capacitor_SMD:C_0402_1005Metric",
+  "mpn": "CL05B104KO5NNNC",
+  "mfr": "Samsung",
+  "group": "Storage",
+  "pads": {
+   "1": "3V3",
+   "2": "GND"
+  },
+  "x": 20.4,
+  "y": 58.2,
+  "angle": 90
+ },
+ "R29": {
+  "val": "10k",
+  "fp": "Resistor_SMD:R_0603_1608Metric",
+  "mpn": "RC0603FR-0710KL",
+  "mfr": "Yageo",
+  "group": "Storage",
+  "pads": {
+   "1": "QS_CS",
+   "2": "3V3"
+  },
+  "x": 20.4,
+  "y": 51.4,
+  "angle": 90
+ },
+ "R30": {
+  "val": "10k",
+  "fp": "Resistor_SMD:R_0603_1608Metric",
+  "mpn": "RC0603FR-0710KL",
+  "mfr": "Yageo",
+  "group": "Storage",
+  "pads": {
+   "1": "QS_D3",
+   "2": "3V3"
+  },
+  "x": 18,
+  "y": 62.1,
+  "angle": 0
+ },
+ "R31": {
+  "val": "10k",
+  "fp": "Resistor_SMD:R_0603_1608Metric",
+  "mpn": "RC0603FR-0710KL",
+  "mfr": "Yageo",
+  "group": "Storage",
+  "pads": {
+   "1": "QS_D2",
+   "2": "3V3"
+  },
+  "x": 7.9,
+  "y": 47.7,
+  "angle": 0
+ },
+ "J4": {
+  "val": "microSD",
+  "fp": "Connector_Card:microSD_HC_Hirose_DM3AT-SF-PEJM5",
+  "mpn": "DM3AT-SF-PEJM5",
+  "mfr": "Hirose",
+  "group": "Storage",
+  "pads": {
+   "1": "SD_D2",
+   "2": "SD_D3",
+   "3": "SD_CMD",
+   "4": "3V3",
+   "5": "SD_CLK",
+   "6": "GND",
+   "7": "SD_D0",
+   "8": "SD_D1",
+   "9": "SD_CD",
+   "10": "GND",
+   "11": "GND"
+  },
+  "x": 16,
+  "y": 87.05,
+  "angle": 0
+ },
+ "R32": {
+  "val": "10k",
+  "fp": "Resistor_SMD:R_0603_1608Metric",
+  "mpn": "RC0603FR-0710KL",
+  "mfr": "Yageo",
+  "group": "Storage",
+  "pads": {
+   "1": "SD_CD",
+   "2": "3V3"
+  },
+  "x": 10.0,
+  "y": 74.25,
+  "angle": 90
+ },
+ "R33": {
+  "val": "10k",
+  "fp": "Resistor_SMD:R_0603_1608Metric",
+  "mpn": "RC0603FR-0710KL",
+  "mfr": "Yageo",
+  "group": "Storage",
+  "pads": {
+   "1": "SD_D1",
+   "2": "3V3"
+  },
+  "x": 11.75,
+  "y": 74.25,
+  "angle": 90
+ },
+ "R34": {
+  "val": "10k",
+  "fp": "Resistor_SMD:R_0603_1608Metric",
+  "mpn": "RC0603FR-0710KL",
+  "mfr": "Yageo",
+  "group": "Storage",
+  "pads": {
+   "1": "SD_D0",
+   "2": "3V3"
+  },
+  "x": 13.5,
+  "y": 74.25,
+  "angle": 90
+ },
+ "R35": {
+  "val": "10k",
+  "fp": "Resistor_SMD:R_0603_1608Metric",
+  "mpn": "RC0603FR-0710KL",
+  "mfr": "Yageo",
+  "group": "Storage",
+  "pads": {
+   "1": "SD_CMD",
+   "2": "3V3"
+  },
+  "x": 15.25,
+  "y": 74.25,
+  "angle": 90
+ },
+ "R36": {
+  "val": "10k",
+  "fp": "Resistor_SMD:R_0603_1608Metric",
+  "mpn": "RC0603FR-0710KL",
+  "mfr": "Yageo",
+  "group": "Storage",
+  "pads": {
+   "1": "SD_D3",
+   "2": "3V3"
+  },
+  "x": 17.0,
+  "y": 74.25,
+  "angle": 90
+ },
+ "R37": {
+  "val": "10k",
+  "fp": "Resistor_SMD:R_0603_1608Metric",
+  "mpn": "RC0603FR-0710KL",
+  "mfr": "Yageo",
+  "group": "Storage",
+  "pads": {
+   "1": "SD_D2",
+   "2": "3V3"
+  },
+  "x": 18.75,
+  "y": 74.25,
+  "angle": 90
+ },
+ "C40": {
+  "val": "100nF",
+  "fp": "Capacitor_SMD:C_0402_1005Metric",
+  "mpn": "CL05B104KO5NNNC",
+  "mfr": "Samsung",
+  "group": "Storage",
+  "pads": {
+   "1": "3V3",
+   "2": "GND"
+  },
+  "x": 15.5,
+  "y": 77.1,
+  "angle": 90
+ },
+ "C41": {
+  "val": "10uF",
+  "fp": "Capacitor_SMD:C_0805_2012Metric",
+  "mpn": "CL21A106KOQNNNE",
+  "mfr": "Samsung",
+  "group": "Storage",
+  "pads": {
+   "1": "3V3",
+   "2": "GND"
+  },
+  "x": 18.35,
+  "y": 77.1,
+  "angle": 0
+ },
+ "U8": {
+  "val": "SN65HVD230",
+  "fp": "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
+  "mpn": "SN65HVD230DR",
+  "mfr": "Texas Instruments",
+  "group": "Field buses",
+  "pads": {
+   "1": "CAN1_TX",
+   "2": "GND",
+   "3": "3V3",
+   "4": "CAN1_RX",
+   "5": "-",
+   "6": "CAN1_L",
+   "7": "CAN1_H",
+   "8": "GND"
+  },
+  "x": 30,
+  "y": 79,
+  "angle": -90
+ },
+ "C42": {
+  "val": "100nF",
+  "fp": "Capacitor_SMD:C_0402_1005Metric",
+  "mpn": "CL05B104KO5NNNC",
+  "mfr": "Samsung",
+  "group": "Field buses",
+  "pads": {
+   "1": "3V3",
+   "2": "GND"
+  },
+  "x": 25.75,
+  "y": 76,
+  "angle": 90
+ },
+ "R38": {
+  "val": "10k",
+  "fp": "Resistor_SMD:R_0603_1608Metric",
+  "mpn": "RC0603FR-0710KL",
+  "mfr": "Yageo",
+  "group": "Field buses",
+  "pads": {
+   "1": "CAN1_TX",
+   "2": "3V3"
+  },
+  "x": 31.2,
+  "y": 73.6,
+  "angle": 0
+ },
+ "R39": {
+  "val": "120",
+  "fp": "Resistor_SMD:R_0603_1608Metric",
+  "mpn": "RC0603FR-07120RL",
+  "mfr": "Yageo",
+  "group": "Field buses",
+  "pads": {
+   "1": "CAN1_H",
+   "2": "CAN1_TERM"
+  },
+  "x": 27.95,
+  "y": 85.25,
+  "angle": 0
+ },
+ "JP4": {
+  "val": "OPEN",
+  "fp": "Jumper:SolderJumper-2_P1.3mm_Open_Pad1.0x1.5mm",
+  "mpn": "",
+  "mfr": "",
+  "group": "Field buses",
+  "pads": {
+   "1": "CAN1_TERM",
+   "2": "CAN1_L"
+  },
+  "x": 31.9,
+  "y": 85.25,
+  "angle": 0
+ },
+ "J5": {
+  "val": "CAN1",
+  "fp": "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MPT-0,5-3-2.54_1x03_P2.54mm_Horizontal",
+  "mpn": "1725669",
+  "mfr": "Phoenix Contact",
+  "group": "Field buses",
+  "pads": {
+   "1": "CAN1_H",
+   "2": "CAN1_L",
+   "3": "GND"
+  },
+  "x": 27.46,
+  "y": 91.65,
+  "angle": 0
+ },
+ "U9": {
+  "val": "SN65HVD230",
+  "fp": "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
+  "mpn": "SN65HVD230DR",
+  "mfr": "Texas Instruments",
+  "group": "Field buses",
+  "pads": {
+   "1": "CAN2_TX",
+   "2": "GND",
+   "3": "3V3",
+   "4": "CAN2_RX",
+   "5": "-",
+   "6": "CAN2_L",
+   "7": "CAN2_H",
+   "8": "GND"
+  },
+  "x": 41,
+  "y": 79,
+  "angle": -90
+ },
+ "C43": {
+  "val": "100nF",
+  "fp": "Capacitor_SMD:C_0402_1005Metric",
+  "mpn": "CL05B104KO5NNNC",
+  "mfr": "Samsung",
+  "group": "Field buses",
+  "pads": {
+   "1": "3V3",
+   "2": "GND"
+  },
+  "x": 36.75,
+  "y": 76,
+  "angle": 90
+ },
+ "R40": {
+  "val": "10k",
+  "fp": "Resistor_SMD:R_0603_1608Metric",
+  "mpn": "RC0603FR-0710KL",
+  "mfr": "Yageo",
+  "group": "Field buses",
+  "pads": {
+   "1": "CAN2_TX",
+   "2": "3V3"
+  },
+  "x": 42.2,
+  "y": 73.6,
+  "angle": 0
+ },
+ "R41": {
+  "val": "120",
+  "fp": "Resistor_SMD:R_0603_1608Metric",
+  "mpn": "RC0603FR-07120RL",
+  "mfr": "Yageo",
+  "group": "Field buses",
+  "pads": {
+   "1": "CAN2_H",
+   "2": "CAN2_TERM"
+  },
+  "x": 38.95,
+  "y": 85.25,
+  "angle": 0
+ },
+ "JP5": {
+  "val": "OPEN",
+  "fp": "Jumper:SolderJumper-2_P1.3mm_Open_Pad1.0x1.5mm",
+  "mpn": "",
+  "mfr": "",
+  "group": "Field buses",
+  "pads": {
+   "1": "CAN2_TERM",
+   "2": "CAN2_L"
+  },
+  "x": 42.9,
+  "y": 85.25,
+  "angle": 0
+ },
+ "J6": {
+  "val": "CAN2",
+  "fp": "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MPT-0,5-3-2.54_1x03_P2.54mm_Horizontal",
+  "mpn": "1725669",
+  "mfr": "Phoenix Contact",
+  "group": "Field buses",
+  "pads": {
+   "1": "CAN2_H",
+   "2": "CAN2_L",
+   "3": "GND"
+  },
+  "x": 38.46,
+  "y": 91.65,
+  "angle": 0
+ },
+ "U10": {
+  "val": "MAX3485",
+  "fp": "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
+  "mpn": "MAX3485ESA+",
+  "mfr": "Analog Devices",
+  "group": "Field buses",
+  "pads": {
+   "1": "RS_RX",
+   "2": "RS_DE",
+   "3": "RS_DE",
+   "4": "RS_TX",
+   "5": "GND",
+   "6": "RS_A",
+   "7": "RS_B",
+   "8": "3V3"
+  },
+  "x": 52,
+  "y": 79,
+  "angle": -90
+ },
+ "C44": {
+  "val": "100nF",
+  "fp": "Capacitor_SMD:C_0402_1005Metric",
+  "mpn": "CL05B104KO5NNNC",
+  "mfr": "Samsung",
+  "group": "Field buses",
+  "pads": {
+   "1": "3V3",
+   "2": "GND"
+  },
+  "x": 47.75,
+  "y": 82,
+  "angle": 90
+ },
+ "R42": {
+  "val": "10k",
+  "fp": "Resistor_SMD:R_0603_1608Metric",
+  "mpn": "RC0603FR-0710KL",
+  "mfr": "Yageo",
+  "group": "Field buses",
+  "pads": {
+   "1": "RS_DE",
+   "2": "GND"
+  },
+  "x": 52,
+  "y": 73.6,
+  "angle": 0
+ },
+ "R43": {
+  "val": "120",
+  "fp": "Resistor_SMD:R_0603_1608Metric",
+  "mpn": "RC0603FR-07120RL",
+  "mfr": "Yageo",
+  "group": "Field buses",
+  "pads": {
+   "1": "RS_A",
+   "2": "RS_TERM"
+  },
+  "x": 49.95,
+  "y": 85.25,
+  "angle": 0
+ },
+ "JP6": {
+  "val": "OPEN",
+  "fp": "Jumper:SolderJumper-2_P1.3mm_Open_Pad1.0x1.5mm",
+  "mpn": "",
+  "mfr": "",
+  "group": "Field buses",
+  "pads": {
+   "1": "RS_TERM",
+   "2": "RS_B"
+  },
+  "x": 53.9,
+  "y": 85.25,
+  "angle": 0
+ },
+ "J7": {
+  "val": "RS",
+  "fp": "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MPT-0,5-3-2.54_1x03_P2.54mm_Horizontal",
+  "mpn": "1725669",
+  "mfr": "Phoenix Contact",
+  "group": "Field buses",
+  "pads": {
+   "1": "RS_A",
+   "2": "RS_B",
+   "3": "GND"
+  },
+  "x": 49.46,
+  "y": 91.65,
+  "angle": 0
+ },
+ "J9": {
+  "val": "SWD",
+  "fp": "Connector_JST:JST_SH_BM03B-SRSS-TB_1x03-1MP_P1.00mm_Vertical",
+  "mpn": "BM03B-SRSS-TB(LF)(SN)",
+  "mfr": "JST",
+  "group": "Controls",
+  "pads": {
+   "1": "SWCLK",
+   "2": "GND",
+   "3": "SWDIO",
+   "MP": "GND"
+  },
+  "x": 60,
+  "y": 85.85,
+  "angle": 90
+ },
+ "SW1": {
+  "val": "BOOT",
+  "fp": "Button_Switch_SMD:SW_SPST_B3U-1000P",
+  "mpn": "B3U-1000P",
+  "mfr": "Omron",
+  "group": "Controls",
+  "pads": {
+   "1": "BOOT0",
+   "2": "3V3"
+  },
+  "x": 43,
+  "y": 55.5,
+  "angle": 0
+ },
+ "SW2": {
+  "val": "RESET",
+  "fp": "Button_Switch_SMD:SW_SPST_B3U-1000P",
+  "mpn": "B3U-1000P",
+  "mfr": "Omron",
+  "group": "Controls",
+  "pads": {
+   "1": "NRST",
+   "2": "GND"
+  },
+  "x": 50,
+  "y": 55.5,
+  "angle": 0
+ },
+ "SW3": {
+  "val": "USER",
+  "fp": "Button_Switch_SMD:SW_SPST_B3U-1000P",
+  "mpn": "B3U-1000P",
+  "mfr": "Omron",
+  "group": "Controls",
+  "pads": {
+   "1": "USER",
+   "2": "GND"
+  },
+  "x": 57,
+  "y": 55.5,
+  "angle": 0
+ },
+ "R44": {
+  "val": "10k",
+  "fp": "Resistor_SMD:R_0603_1608Metric",
+  "mpn": "RC0603FR-0710KL",
+  "mfr": "Yageo",
+  "group": "Controls",
+  "pads": {
+   "1": "USER",
+   "2": "3V3"
+  },
+  "x": 57,
+  "y": 52.4,
+  "angle": 0
+ },
+ "R45": {
+  "val": "1k",
+  "fp": "Resistor_SMD:R_0603_1608Metric",
+  "mpn": "RC0603FR-071KL",
+  "mfr": "Yageo",
+  "group": "Controls",
+  "pads": {
+   "1": "3V3",
+   "2": "A_PWR"
+  },
+  "x": 49,
+  "y": 45,
+  "angle": 0
+ },
+ "D4": {
+  "val": "GREEN",
+  "fp": "LED_SMD:LED_0603_1608Metric",
+  "mpn": "APT1608SGC",
+  "mfr": "Kingbright",
+  "group": "Controls",
+  "pads": {
+   "1": "GND",
+   "2": "A_PWR"
+  },
+  "x": 52.65,
+  "y": 45,
+  "angle": 0
+ },
+ "R46": {
+  "val": "1k",
+  "fp": "Resistor_SMD:R_0603_1608Metric",
+  "mpn": "RC0603FR-071KL",
+  "mfr": "Yageo",
+  "group": "Controls",
+  "pads": {
+   "1": "LED_A",
+   "2": "A_A"
+  },
+  "x": 49,
+  "y": 47.5,
+  "angle": 0
+ },
+ "D5": {
+  "val": "RED",
+  "fp": "LED_SMD:LED_0603_1608Metric",
+  "mpn": "APT1608SURCK",
+  "mfr": "Kingbright",
+  "group": "Controls",
+  "pads": {
+   "1": "GND",
+   "2": "A_A"
+  },
+  "x": 52.65,
+  "y": 47.5,
+  "angle": 0
+ },
+ "R47": {
+  "val": "1k",
+  "fp": "Resistor_SMD:R_0603_1608Metric",
+  "mpn": "RC0603FR-071KL",
+  "mfr": "Yageo",
+  "group": "Controls",
+  "pads": {
+   "1": "LED_B",
+   "2": "A_B"
+  },
+  "x": 49,
+  "y": 50,
+  "angle": 0
+ },
+ "D6": {
+  "val": "GREEN",
+  "fp": "LED_SMD:LED_0603_1608Metric",
+  "mpn": "APT1608SGC",
+  "mfr": "Kingbright",
+  "group": "Controls",
+  "pads": {
+   "1": "GND",
+   "2": "A_B"
+  },
+  "x": 52.65,
+  "y": 50,
+  "angle": 0
+ },
+ "D7": {
+  "val": "WS2812B-2020",
+  "fp": "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm",
+  "mpn": "WS2812B-2020-V6",
+  "mfr": "Worldsemi",
+  "group": "Controls",
+  "pads": {
+   "1": "-",
+   "2": "GND",
+   "3": "RGB",
+   "4": "3V3"
+  },
+  "x": 45,
+  "y": 49,
+  "angle": 0
+ },
+ "C45": {
+  "val": "100nF",
+  "fp": "Capacitor_SMD:C_0402_1005Metric",
+  "mpn": "CL05B104KO5NNNC",
+  "mfr": "Samsung",
+  "group": "Controls",
+  "pads": {
+   "1": "3V3",
+   "2": "GND"
+  },
+  "x": 45,
+  "y": 46.5,
+  "angle": 0
+ },
+ "JH1": {
+  "val": "GPIO 1",
+  "fp": "Connector_PinHeader_2.54mm:PinHeader_1x24_P2.54mm_Vertical",
+  "mpn": "PH1-24-UA",
+  "mfr": "Adam Tech",
+  "group": "Expansion",
+  "pads": {
+   "1": "VBUS1",
+   "2": "VSYS",
+   "3": "3V3",
+   "4": "GND",
+   "5": "PE15",
+   "6": "PE14",
+   "7": "PE13",
+   "8": "PE12",
+   "9": "PE11",
+   "10": "PE10",
+   "11": "PE9",
+   "12": "PE8",
+   "13": "PE7",
+   "14": "PD14",
+   "15": "PD15",
+   "16": "PC7",
+   "17": "PA9",
+   "18": "PA10",
+   "19": "PA15",
+   "20": "PD6",
+   "21": "PD7",
+   "22": "PB3",
+   "23": "PB4",
+   "24": "GND"
+  },
+  "x": 2.02,
+  "y": 22,
+  "angle": 0
+ },
+ "JH2": {
+  "val": "GPIO 2",
+  "fp": "Connector_PinHeader_2.54mm:PinHeader_1x24_P2.54mm_Vertical",
+  "mpn": "PH1-24-UA",
+  "mfr": "Adam Tech",
+  "group": "Expansion",
+  "pads": {
+   "1": "GND",
+   "2": "PA4",
+   "3": "PA5",
+   "4": "PA6",
+   "5": "PB0",
+   "6": "PB1",
+   "7": "PC2_C",
+   "8": "PC3_C",
+   "9": "PC13",
+   "10": "PC14",
+   "11": "PC15",
+   "12": "PE6",
+   "13": "PE5",
+   "14": "PE4",
+   "15": "PE0",
+   "16": "PE1",
+   "17": "PB7",
+   "18": "PB8",
+   "19": "PB9",
+   "20": "NRST",
+   "21": "GND",
+   "22": "3V3",
+   "23": "VSYS",
+   "24": "GND"
+  },
+  "x": 62.98,
+  "y": 22,
+  "angle": 0
+ },
+ "TP1": {
+  "val": "3V3",
+  "fp": "TestPoint:TestPoint_Pad_D1.0mm",
+  "mpn": "",
+  "mfr": "",
+  "group": "Expansion",
+  "pads": {
+   "1": "3V3"
+  },
+  "x": 42.0,
+  "y": 66,
+  "angle": 0
+ },
+ "TP2": {
+  "val": "GND",
+  "fp": "TestPoint:TestPoint_Pad_D1.0mm",
+  "mpn": "",
+  "mfr": "",
+  "group": "Expansion",
+  "pads": {
+   "1": "GND"
+  },
+  "x": 44.85,
+  "y": 66,
+  "angle": 0
+ },
+ "TP3": {
+  "val": "VSYS",
+  "fp": "TestPoint:TestPoint_Pad_D1.0mm",
+  "mpn": "",
+  "mfr": "",
+  "group": "Expansion",
+  "pads": {
+   "1": "VSYS"
+  },
+  "x": 47.7,
+  "y": 66,
+  "angle": 0
+ },
+ "TP4": {
+  "val": "VBUS1",
+  "fp": "TestPoint:TestPoint_Pad_D1.0mm",
+  "mpn": "",
+  "mfr": "",
+  "group": "Expansion",
+  "pads": {
+   "1": "VBUS1"
+  },
+  "x": 50.55,
+  "y": 66,
+  "angle": 0
+ },
+ "TP5": {
+  "val": "NRST",
+  "fp": "TestPoint:TestPoint_Pad_D1.0mm",
+  "mpn": "",
+  "mfr": "",
+  "group": "Expansion",
+  "pads": {
+   "1": "NRST"
+  },
+  "x": 53.4,
+  "y": 66,
+  "angle": 0
+ },
+ "TP6": {
+  "val": "SWDIO",
+  "fp": "TestPoint:TestPoint_Pad_D1.0mm",
+  "mpn": "",
+  "mfr": "",
+  "group": "Expansion",
+  "pads": {
+   "1": "SWDIO"
+  },
+  "x": 56.25,
+  "y": 66,
+  "angle": 0
+ },
+ "TP7": {
+  "val": "SWCLK",
+  "fp": "TestPoint:TestPoint_Pad_D1.0mm",
+  "mpn": "",
+  "mfr": "",
+  "group": "Expansion",
+  "pads": {
+   "1": "SWCLK"
+  },
+  "x": 59.1,
+  "y": 66,
+  "angle": 0
+ }
+}

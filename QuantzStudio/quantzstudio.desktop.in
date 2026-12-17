@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Quantz Studio
+Comment=Connect, monitor and create for Quantz boards
+Exec=@HOME@/.local/bin/quantzstudio
+Icon=video-display
+Terminal=false
+Categories=Development;Utility;
+StartupNotify=true

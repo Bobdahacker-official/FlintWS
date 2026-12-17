@@ -13,3 +13,7 @@ On macOS, connect an M1 using USB J1 at 115200 baud. Close any other serial cons
 Board names and preferences live in the user's Quantz Studio settings folder. C1 access keys are stored in the operating system credential store. Projects are saved under `Documents/Quantz Studio`.
 
 The Mac downloads are app bundles packaged as ZIP files, ready to extract into Finder. The Windows download is a portable executable.
+
+- Linux x86_64: [QuantzStudio-linux-amd64.tar.gz](downloads/QuantzStudio-linux-amd64.tar.gz). Extract the archive and run `./install-linux.sh`. Launch **Quantz Studio** from the desktop app menu. It opens in the default browser and keeps the local device service running until you close its terminal process.
+
+Linux uses the system's default web browser. The desktop app launcher runs the standalone Linux executable and registers the application menu entry for your user account.

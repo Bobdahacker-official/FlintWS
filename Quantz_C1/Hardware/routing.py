@@ -33,7 +33,7 @@ def run(board, records, nets, pos, scratch):
             if n in ("PD_IN", "VPRE", "PF_SOURCE", "VIN")
             else (
                 1
-                if n.startswith(("VB_", "SDV", "C_VBUS", "FLASH_", "MCU_"))
+                if n.startswith(("VB_", "SDV", "C_VBUS", "FLASH_", "MCU_3V3"))
                 or n in planes
                 else 0
             )
@@ -151,16 +151,12 @@ def run(board, records, nets, pos, scratch):
     else:
         if (
             hashlib.sha256(data.encode()).hexdigest()
-            != "9dfc51bf62dd8fe2053912a992c9e23f1549625aa106d00375ea36888d4e3bd9"
+            != "f081e68ff7581a3eefe2b38318278b6598cd43c26389bf5eb3a35ef35430333d"
         ):
             raise ValueError(
                 "Pad map changed. Review .build/jobs before using --reroute."
             )
         ans = Path("C1.routes").read_text()
-    # Board-specific finish passes on the fixed Rev A component placements.
-    from finish_routes import finish
-
-    ans = finish(ans, keys, records)
     # A same-layer route can make its initial fanout via redundant.
     ends = collections.defaultdict(set)
     for row in ans.splitlines():
@@ -221,3 +217,29 @@ def run(board, records, nets, pos, scratch):
             ]:
                 outline.Append(pos(x, y).x, pos(x, y).y)
             board.Add(z)
+
+    # Parallel the load paths with surface copper. Leave R14's sense taps
+    # separate from both current terminals all the way to the monitor.
+    for layer, n, x1, y1, x2, y2 in [
+        (k.F_Cu, "PD_IN", 2, 84.85, 20, 90.6),
+        (k.F_Cu, "PF_SOURCE", 2, 75.8, 8.3, 82.6),
+        (k.F_Cu, "VPRE", 2, 70, 13.5, 74.7),
+        (k.F_Cu, "VIN", 16.5, 69.8, 20, 73.4),
+        (k.B_Cu, "VIN", 13, 53.2, 18.6, 59.5),
+        (k.B_Cu, "5V", 21.8, 53.2, 29, 63.8),
+        (k.B_Cu, "VIN", 96, 65, 101, 72),
+        (k.B_Cu, "3V3", 89, 60.9, 93.4, 74.6),
+    ]:
+        z = k.ZONE(board)
+        z.SetLayer(layer)
+        z.SetNet(nets[n])
+        z.SetLocalClearance(k.FromMM(0.22))
+        z.SetMinThickness(k.FromMM(0.25))
+        z.SetPadConnection(k.ZONE_CONNECTION_FULL)
+        z.SetIslandRemovalMode(k.ISLAND_REMOVAL_MODE_ALWAYS)
+        outline = z.Outline()
+        outline.NewOutline()
+        for x, y in [(x1, y1), (x2, y1), (x2, y2), (x1, y2)]:
+            point = pos(x, y)
+            outline.Append(point.x, point.y)
+        board.Add(z)

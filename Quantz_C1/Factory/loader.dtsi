@@ -33,7 +33,7 @@
 
 // Keep the inherited supply phandle shared by both M.2 rails and the 5 V converter.
 &vcc_12v_dcin {
-    regulator-name = "c1_pd_15v";
-    regulator-min-microvolt = <15000000>;
-    regulator-max-microvolt = <15000000>;
+    regulator-name = "c1_pd_12v";
+    regulator-min-microvolt = <12000000>;
+    regulator-max-microvolt = <12000000>;
 };

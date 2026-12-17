@@ -37,7 +37,7 @@ make -j"${JOBS:-3}" PYTHON3="${PYTHON3:-/usr/bin/python3}"
 [[ $(fdtget u-boot.dtb /aliases spi5) == /spi@fe2b0000 ]]
 [[ $(fdtget u-boot.dtb /pcie@fe150000 num-lanes) == 4 ]]
 [[ $(fdtget u-boot.dtb /spi@fe2b0000/flash@0 compatible) == jedec,spi-nor ]]
-[[ $(fdtget -t i u-boot.dtb /regulator-vcc-12v-dcin regulator-min-microvolt) == 15000000 ]]
+[[ $(fdtget -t i u-boot.dtb /regulator-vcc-12v-dcin regulator-min-microvolt) == 12000000 ]]
 size=$(stat -c %s u-boot-rockchip-spi.bin)
 ((size > 0x60000 && size <= 0xf00000))
 cp .config "$out/resolved.config"

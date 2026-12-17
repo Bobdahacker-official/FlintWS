@@ -1,10 +1,10 @@
 # Quantz C1 · Rev A
 
-**[Download the KiCad project](https://github.com/Bobdahacker-official/FlintWS/raw/refs/heads/quantz-c1-rev-a/Quantz_C1/Hardware/Quantz-C1-KiCad.zip)** · [PCB](Quantz_C1/Hardware/C1.kicad_pcb) · [Schematic](Quantz_C1/Hardware/C1.pdf) · [Parts](Quantz_C1/Hardware/BOM.csv)
+**[Download the KiCad project](https://github.com/Bobdahacker-official/FlintWS/raw/refs/heads/quantz-c1-rev-a/Quantz_C1/Hardware/Quantz-C1-KiCad.zip)** · [PCB](Quantz_C1/Hardware/C1.kicad_pcb) · [Schematic](Quantz_C1/Hardware/C1.pdf) · [Parts](Quantz_C1/Hardware/BOM.csv) · [Pin review](Quantz_C1/Hardware/PinReview.csv) · [Fabrication](Quantz_C1/Hardware/C1-Fabrication.zip) · [Assembly](Quantz_C1/Hardware/C1-Assembly.zip)
 
 [![Quantz C1 bare carrier](Quantz_C1/Hardware/gallery/bare-photo.webp)](Quantz_C1/Hardware/)
 
-The 114 × 96 mm C1 carrier connects an eight-core CM3588 to PCIe x4 NVMe, AX210 wireless, 2.5 Gb Ethernet, dual HDMI and four USB-A ports. A separate USB-C data port handles recovery. The rear USB-C input supplies power.
+The 114 × 96 mm C1 carrier connects an eight-core CM3588 to PCIe x4 NVMe, AX210 wireless, 2.5 Gb Ethernet, dual HDMI and four USB-A ports. A separate USB-C data port handles recovery. The rear USB-C input requires a fixed 12 V, 3 A PD profile.
 
 [Hardware](Quantz_C1/Hardware/) · [Case](Quantz_C1/Case/) · [Full assembly](Quantz_C1/Full/) · [Gallery](Quantz_C1/Hardware/gallery/) · [Offline 3D viewer](https://github.com/Bobdahacker-official/FlintWS/raw/refs/heads/quantz-c1-rev-a/Quantz_C1/Studio/Quantz-C1-Studio.html?download=1) · [Linux and firmware](Quantz_C1/)
 

@@ -19,7 +19,7 @@ An eight-core RK3588 carrier for sustained Linux workloads. The default configur
 
 ## Board files
 
-Open [C1.kicad_pro](Hardware/C1.kicad_pro) in KiCad 9. The [12-layer PCB](Hardware/C1.kicad_pcb) and [component schematic](Hardware/C1.kicad_sch) use the same 193 references. The [socket map](Hardware/contacts.csv) covers all 400 module contacts. The [pair table](Hardware/Pairs.csv) lists copper lengths, vias and routing layers by signal.
+Open [C1.kicad_pro](Hardware/C1.kicad_pro) in KiCad 9. The [12-layer PCB](Hardware/C1.kicad_pcb) and [component schematic](Hardware/C1.kicad_sch) use the same 195 references. [Review every pin](Hardware/PinReview.csv), [trace a net](Hardware/Netlist.csv) or open the [fabrication and assembly files](Hardware/README.md). The [socket map](Hardware/contacts.csv) covers all 400 module contacts. The [pair table](Hardware/Pairs.csv) lists copper lengths, vias and routing layers by signal.
 
 ## Reproduce the checks
 

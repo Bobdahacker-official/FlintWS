@@ -3,6 +3,11 @@
 from pathlib import Path
 import os, csv, json, math, sys, subprocess
 import pcbnew as k
+
+# Resolve the current module map before importing the circuit.
+subprocess.run(
+    [sys.executable, str(Path(__file__).with_name("interfaces.py"))], check=True
+)
 from carrier import parts, root
 from layout import W, D
 
@@ -13,6 +18,8 @@ lib = root / "Quantz.pretty"
 lib.mkdir(exist_ok=True)
 board = k.BOARD()
 board.SetCopperLayerCount(12)
+board.GetTitleBlock().SetTitle("Quantz C1 Carrier")
+board.GetTitleBlock().SetRevision("A")
 nets = {}
 
 
@@ -64,6 +71,19 @@ for x in [0, W]:
     edge((x, r), (x, D - r))
 for y in [0, D]:
     edge((r, y), (W - r, y))
+
+
+# Global optical alignment on both faces, 1 mm copper, 2 mm mask, no paste.
+for x, y in [(3, 11.5), (111, 11.5), (111, 84.5)]:
+    for layer, radius in [(k.F_Cu, 0.5), (k.B_Cu, 0.5), (k.F_Mask, 1), (k.B_Mask, 1)]:
+        mark = k.PCB_SHAPE(board)
+        mark.SetLayer(layer)
+        mark.SetShape(k.SHAPE_T_CIRCLE)
+        mark.SetCenter(pos(x, y))
+        mark.SetEnd(pos(x + radius, y))
+        mark.SetWidth(0)
+        mark.SetFilled(True)
+        board.Add(mark)
 
 
 def custom(name):
@@ -124,7 +144,8 @@ def custom(name):
         for s in (-1, 1):
             pad("SH", 3, s * 10.35, 2.7432, 1.1938)
         pad("", -1.5, -10, 1.6, 1.6, 1.6)
-        pad("", -1.5, 10, 1.2, 1.2, 1.2)
+        # TE 2199230 sheet 3. Pin 1 end has the smaller locating peg.
+        pad("", -1.5, 10, 1.1, 1.1, 1.1)
         a, b = 4.6, 11
     else:
         raise KeyError(name)
@@ -308,7 +329,6 @@ routing.run(board, records, nets, pos, scratch)
 # Synchronize KiCad-generated NC identifiers, including pin functions.
 import xml.etree.ElementTree as ET
 
-subprocess.run(["python3", "interfaces.py"], check=True)
 subprocess.run(["python3", "schematic.py"], check=True)
 subprocess.run(
     [
@@ -359,6 +379,41 @@ pro["net_settings"]["classes"][0].update(
 pro["meta"]["filename"] = "C1.kicad_pro"
 Path("C1.kicad_pro").write_text(json.dumps(pro, indent=2) + "\n")
 
+
+# KiCad 9 does not expose BOARD_STACKUP setters through pcbnew's Python
+# binding. Serialize the nominal construction before KiCad reloads and fills.
+def add_stackup(path):
+    def surface(face):
+        return [
+            f'(layer "{face}.SilkS" (type "{face}.SilkS") (color "White"))',
+            f'(layer "{face}.Paste" (type "{face}.Paste"))',
+            f'(layer "{face}.Mask" (type "{face}.Mask") (color "Green") (thickness 0.01))',
+        ]
+
+    layers = surface("F")
+    for i, layer in enumerate(
+        ["F.Cu"] + [f"In{n}.Cu" for n in range(1, 11)] + ["B.Cu"]
+    ):
+        if i:
+            material = "prepreg" if i % 2 else "core"
+            thickness = "0.105" if i == 6 else "0.1055"
+            layers.append(
+                f'(layer "dielectric {i}" (type "{material}") (thickness {thickness}) (material "FR4"))'
+            )
+        layers.append(f'(layer "{layer}" (type "copper") (thickness 0.035))')
+    layers.extend(reversed(surface("B")))
+    fields = "\n".join(layers)
+    src = path.read_text()
+    assert src.count("(setup\n") == 1 and "(stackup" not in src
+    path.write_text(
+        src.replace(
+            "(setup\n",
+            f'(setup\n(stackup\n{fields}\n(copper_finish "ENIG")(dielectric_constraints yes))\n',
+        )
+    )
+
+
+add_stackup(Path("C1.kicad_pcb"))
 b = k.LoadBoard("C1.kicad_pcb")
 b.BuildConnectivity()
 k.ZONE_FILLER(b).Fill(b.Zones())

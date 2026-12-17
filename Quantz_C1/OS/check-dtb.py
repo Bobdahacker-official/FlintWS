@@ -19,8 +19,8 @@ def check(label, prop, expected, fmt="s"):
     assert actual == expected, (label, prop, actual, expected)
 
 
-check("vcc_12v_dcin", "regulator-min-microvolt", "15000000", "i")
-check("vcc_12v_dcin", "regulator-max-microvolt", "15000000", "i")
+check("vcc_12v_dcin", "regulator-min-microvolt", "12000000", "i")
+check("vcc_12v_dcin", "regulator-max-microvolt", "12000000", "i")
 for label in (
     "pcie3x4",
     "pcie2x1l0",
@@ -34,8 +34,6 @@ for label in (
     "usb_host0_ehci",
 ):
     check(label, "status", "okay")
-check("vcc_12v_dcin", "regulator-min-microvolt", "15000000", "i")
-check("vcc_12v_dcin", "regulator-max-microvolt", "15000000", "i")
 for label in ("pcie3x2", "pcie2x1l1", "hdmi_receiver"):
     check(label, "status", "disabled")
 for ctrl, phy in [

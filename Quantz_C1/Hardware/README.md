@@ -1,6 +1,8 @@
 # Quantz C1 · Carrier PCB
 
-**[Download the KiCad project](https://github.com/Bobdahacker-official/FlintWS/raw/refs/heads/quantz-c1-rev-a/Quantz_C1/Hardware/Quantz-C1-KiCad.zip)** · [Board](C1.kicad_pcb) · [Circuit PDF](C1.pdf) · [Schematic](C1.kicad_sch) · [System connections](System.kicad_sch)
+**[Download the KiCad project](https://github.com/Bobdahacker-official/FlintWS/raw/refs/heads/quantz-c1-rev-a/Quantz_C1/Hardware/Quantz-C1-KiCad.zip)** · [Board](C1.kicad_pcb) · [Circuit PDF](C1.pdf) · [Schematic](C1.kicad_sch) · [Net endpoints](Netlist.csv) · [Pin review](PinReview.csv)
+
+[Fabrication files](C1-Fabrication.zip) · [Assembly files](C1-Assembly.zip) · [Manufacturing notes](Manufacturing.md)
 
 [Component placement](BOM.csv) · [SMD positions](C1-position.csv) · [Grouped parts](parts.csv) · [CM3588 contacts](contacts.csv) · [GPIO](gpio.csv) · [Pair lengths](Pairs.csv) · [3D gallery](gallery/)
 
@@ -14,7 +16,7 @@ The 114 × 96 × 1.6 mm carrier takes a FriendlyElec CM3588 with the RK3588, LPD
 | J2 | Würth 61400826021 stacked USB 2 | USB2514B hub ports 1 and 2, TPS2052BD switch at U10 |
 | J3 | Amphenol USB-C data and recovery | Type-C0 dual role, FUSB302B CC control and AP22811A VBUS switch |
 | J4 | Hirose microSD | 22 Ω series clock resistor, detect switch, SDV bypass |
-| J5 | GCT USB-C power | STUSB4500 fixed PDO2 at 15 V, 3 A |
+| J5 | GCT USB-C power | STUSB4500 fixed PDO2 at 12 V, 3 A |
 | J6, J7 | Two full-size HDMI outputs | 25 mm spacing, BSS138 DDC translation, HPD dividers and 100 mA PTCs |
 | J8 | LPJM4938GENL Ethernet | Four MDI pairs, integrated magnetics and activity LEDs |
 | J9 | 40-pin expansion | Pin 1 faces the rear. Use [GPIO numbering](gpio.csv) for alternate functions |
@@ -29,7 +31,7 @@ The front USB stacks sit on 23 mm centres. Power, reset, MaskROM and recovery sw
 
 ## Power and boot
 
-U3 pulls POWER_OK2 low on the second PD contract. Q3 and Q4 form a back-to-back switch with a 10 V gate clamp. R14 senses the entire switched input using a 5 mΩ four-terminal shunt. U6 is an INA226 at address 0x40. The two underside RECOM converters U4 and U5 derive 5 V and 3.3 V directly from VIN. [Fixture settings and test points](../Factory/#power-fixture) cover PD programming and the rail sequence.
+J5 requires an adapter advertising a fixed 12 V profile with at least 3 A. A supply offering only 5, 9, 15 and 20 V leaves the switched input off. U3 pulls POWER_OK2 low on the second PD contract. Q3 and Q4 form a back-to-back switch with a 10 V gate clamp. R14 senses the entire switched input using a 5 mΩ four-terminal shunt. U6 is an INA226 at address 0x40. The two underside RECOM converters U4 and U5 derive 5 V and 3.3 V directly from VIN. [Fixture settings and test points](../Factory/#power-fixture) cover PD programming and the rail sequence.
 
 U8 supplies 1.8 V to the 128 Mbit W25Q128JW boot flash on FSPI M1. The [bootloader build](../Factory/build-loader.sh) reserves two independent environment sectors for the A/B boot policy. BT1 takes a CR1220. D1 isolates the cell from VBAT_RTC at CN3 pin 100.
 
@@ -54,17 +56,22 @@ The 12-layer layout uses F.Cu, In2, In4, In6, In9 and B.Cu for routing. In1, In5
 
 Use 85 Ω differential for PCIe, 90 Ω for USB and 100 Ω for HDMI and Ethernet in the fabricator's impedance model. [Pairs.csv](Pairs.csv) sums planar track centreline lengths per net in millimetres and lists layer sets and via counts separately. For delay calculations include the layer transitions, connector paths, reference plane changes and dielectric properties. REF0–2 are the driver-side nets before the clock termination resistors.
 
+## Schematic and assembly checks
+
+The circuit PDF groups 195 references into 15 sections. [PinReview.csv](PinReview.csv) records package functions, electrical roles, net names and reasons for open contacts. [Netlist.csv](Netlist.csv) groups the actual endpoints by net. [pinout.py](pinout.py) checks the power path, clock and data polarity at the storage socket, radio interface, hub filters and port switches. R14 pin 4 marks the switched supply entry for ERC. The shunt pad order is current in, positive sense, negative sense and current out.
+
+The socket land patterns follow [TE 2199230, sheet 3](https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocFormat=pdf&DocLang=English&DocNm=2199230&DocType=Customer+Drawing&PartCntxt=2199230-4). J10 contact 51 is ground. J11 contact 21 is open for the [AX210 2230](https://up-shop.org/PL/mpattachment/file/download/id/670/). C27 and C28 each connect 100 nF directly between the corresponding [USB2514B](https://www.microchip.com/en-us/product/USB2514B) filter net and ground. R67 and R68 hold the two USB 3 port enables low through reset.
+
 ## Rebuilding the project
 
 Open [C1.kicad_pro](C1.kicad_pro) in KiCad 9 to edit the board and circuit directly. For a scripted rebuild, use the Debian KiCad 9 footprint libraries and Python bindings. Run these commands from Hardware.
 
 ```sh
-python3 interfaces.py
 /usr/bin/python3 board.py
-kicad-cli sch export pdf -o C1.pdf C1.kicad_sch
-kicad-cli sch erc -o ../.build/erc C1.kicad_sch
-kicad-cli pcb drc --schematic-parity -o ../.build/drc C1.kicad_pcb
+/usr/bin/python3 release.py
 ```
+
+The release script runs ERC, DRC and schematic parity, compares every pin with the exported KiCad netlist, and reconciles the fit list with KiCad positions before creating the three ZIP files.
 
 The generator rewrites the PCB and schematic from [carrier.py](carrier.py), [placement.json](placement.json) and the tuned copper in [C1.routes](C1.routes). The saved routing is keyed to the pad map. The optional `--reroute` flag invokes the C++17 grid router to compute a new initial layout. Run `/usr/bin/python3 export.py` to refresh the pair report after direct PCB edits.
 

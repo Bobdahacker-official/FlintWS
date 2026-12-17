@@ -164,7 +164,7 @@ for i, x in enumerate((38, 63)):
     seq += [n + "CEC", "-", n + "DDC_SCL", n + "DDC_SDA", "GND", n + "5V", n + "HPD_IN"]
     add(
         "J" + str(6 + i),
-        "10029449-x01xLF",
+        "10029449-001RLF",
         "Connector_Video:HDMI_A_Amphenol_10029449-x01xLF_Horizontal",
         x,
         92.5,
@@ -188,7 +188,7 @@ for i, x in enumerate((38, 63)):
     rc("R" + str(25 + i * 6), "18k", x + 4, 79.6, n + "HPD")
     add(
         "F" + str(i + 1),
-        "100mA PTC",
+        "1206L010YR 100mA",
         "Fuse:Fuse_1206_3216Metric",
         x + 5,
         84.2,
@@ -207,7 +207,7 @@ for i in range(2):
     rc("R" + str(2 + i), "560R", 95 + 2.3 * i, 75.8, "3V3", ["LED_G", "LED_Y"][i])
 # M.2 Key M. Module TX goes to PET, RX to PER, as on CM3588 SDK sheet 13.
 m = {i: "-" for i in range(1, 76) if i not in range(59, 67)}
-for i in (1, 7, 13, 19, 25, 31, 37, 43, 49, 55, 57, 71, 73, 75):
+for i in (1, 7, 13, 19, 25, 31, 37, 43, 49, 51, 57, 71, 73, 75):
     m[i] = "GND"
 for i in (2, 4, 10, 12, 14, 16, 18, 70, 72, 74):
     m[i] = "3V3"
@@ -218,11 +218,11 @@ for lane in range(4):
 m.update(
     {50: "NVME_RESET_N", 52: "NVME_REQ_N", 55: "SSDCLK_P", 53: "SSDCLK_N", "SH": "GND"}
 )
-add("J10", "M.2 M 2280", "Quantz:M2_Key_M", 94.7, 42, m, 0, True)
-add("MH9", "M2 SSD", "Quantz:M2_Boss", 15, 42, "GND", 0, True)
+add("J10", "1-2199230-4", "Quantz:M2_Key_M", 94.7, 42, m, 0, True)
+add("MH9", "M2 x 2.5 mm SMT SSD", "Quantz:M2_Boss", 15, 42, "GND", 0, True)
 # M.2 Key E 2230, WLAN via PCIe and Bluetooth via USB.
 e = {i: "-" for i in range(1, 76) if i not in range(24, 32)}
-for i in (1, 7, 18, 21, 33, 39, 45, 51, 57, 63, 69, 75):
+for i in (1, 7, 18, 33, 39, 45, 51, 57, 63, 69, 75):
     e[i] = "GND"
 for i in (2, 4, 72, 74):
     e[i] = "3V3"
@@ -240,12 +240,12 @@ e.update(
         "SH": "GND",
     }
 )
-add("J11", "M.2 E 2230", "Quantz:M2_Key_E", 79, 66.5, e, 0, True)
-add("MH10", "M2 radio", "Quantz:M2_Boss", 49.3, 66.5, "GND", 0, True)
+add("J11", "1-2199230-1", "Quantz:M2_Key_E", 79, 66.5, e, 0, True)
+add("MH10", "M2 x 2.5 mm SMT radio", "Quantz:M2_Boss", 49.3, 66.5, "GND", 0, True)
 for i, (ref, action, y, _) in enumerate(buttons):
     add(
         ref,
-        "EVQPUJ " + action,
+        "EVQ-PUJ02K " + action,
         "Button_Switch_SMD:Panasonic_EVQPUJ_EVQPUA",
         111.95,
         y,
@@ -300,7 +300,7 @@ rc("R13", "10k", 23, 33, "STRAP", "MCU_3V3")
 # 5 mOhm, four-wire current sense on the entire carrier input.
 add(
     "R14",
-    "WSK2512 5m 1%",
+    "WSK2512R0050FEA 5m 1%",
     "Resistor_SMD:R_Shunt_Vishay_WSK2512_6332Metric_T1.19mm",
     15,
     72,
@@ -321,7 +321,7 @@ rc("C8", "10n", 15, 69.1, "IS_P", "IS_N")
 # Boot NOR, dedicated 1.8 V rail and strap resistors.
 add(
     "U7",
-    "W25Q128JWIQ",
+    "W25Q128JWSIQ",
     "Package_SO:SOIC-8_5.3x5.3mm_P1.27mm",
     47,
     31,
@@ -395,6 +395,7 @@ for i, (x, y, rail) in enumerate([(20, 63, "5V"), (94.7, 62, "3V3")]):
         x,
         y,
         pins,
+        angle=180 if i else 0,
         back=True,
     )
     for j, (dx, dy, n, val) in enumerate(
@@ -426,7 +427,7 @@ for i, (n, x, y) in enumerate(
         ("PLLF", 32.3, 31.7),
     ]
 ):
-    rc("C" + str(21 + i), "100n" if i < 6 else "1u", x, y, n)
+    rc("C" + str(21 + i), "100n", x, y, n)
 add(
     "Y1",
     "24MHz CL12p",
@@ -551,3 +552,7 @@ for i, (x, y) in enumerate([(66.8, 52.8), (73.4, 53.2)]):
 # HDMI TX mode indication for the assembly fixture.
 add("TP14", "TX0 mode", "TestPoint:TestPoint_Pad_D1.0mm", 53, 78, "H0_ON")
 add("TP15", "TX1 mode", "TestPoint:TestPoint_Pad_D1.0mm", 55.5, 78, "H1_ON")
+
+# Hold both active-high USB3 port switches off while the SoC pins float.
+rc("R67", "100k", 10.85, 21.0, "EN_SS1")
+rc("R68", "100k", 10.85, 22.6, "EN_SS2")

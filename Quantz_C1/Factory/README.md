@@ -2,7 +2,7 @@
 
 ## Power fixture
 
-Program the STUSB4500 at U3 through TP1–TP5 with fixture pull-ups. The pads in order are ground, SDA, SCL, reset and POWER_OK2. Keep the 5 V discovery profile, set PDO2 to 15 V at 3 A and select active-low POWER_OK2 for the second profile. Disable PDO3. Read back the settings, cycle J5 with a 15 V capable PD source and check TP5, VIN at TP7, 3.3 V at TP8, 5 V at TP9 and 1.8 V at TP10 relative to TP11.
+Program the STUSB4500 at U3 through TP1–TP5 with fixture pull-ups. The pads in order are ground, SDA, SCL, reset and POWER_OK2. Keep the 5 V discovery profile, set PDO2 to 12 V at 3 A and select active-low POWER_OK2 for the second profile. Disable PDO3. Read back the settings, cycle J5 with a 12 V capable PD source and check TP5, VIN at TP7, 3.3 V at TP8, 5 V at TP9 and 1.8 V at TP10 relative to TP11.
 
 ## Boot firmware and operating system
 
@@ -29,7 +29,7 @@ The control link is newline-delimited JSON at two-second intervals. The fan defa
 
 ## Acceptance runs
 
-Use a Gen3 x4 reference drive, 2.5 GbE peer, both HDMI monitors, Bluetooth device and wireless access point. Run `Factory/check.sh` after the first 90 seconds. Exercise both stacked USB pairs simultaneously with the data port. Measure the 15 V bus and ripple, check RTC retention, confirm a clean power-button shutdown and repeat the update test with interrupted power at each stage. Check RF throughput with the case closed.
+Use a Gen3 x4 reference drive, 2.5 GbE peer, both HDMI monitors, Bluetooth device and wireless access point. Run `Factory/check.sh` after the first 90 seconds. Exercise both stacked USB pairs simultaneously with the data port. Measure the 12 V bus and ripple, check RTC retention, confirm a clean power-button shutdown and repeat the update test with interrupted power at each stage. Check RF throughput with the case closed.
 
 Run `python3 Tests/sustain.py --output pi.json` on a stock four-core Pi 5. Transfer that file and run `python3 Tests/sustain.py --baseline pi.json --output c1.json` on C1. Match ambient temperature, software and duration. Each process pins to one available CPU. Inspect median throughput, per-core rates, temperature, cap and the ratio of final to initial throughput. This tests compression only. Compare kernel build times, sustained storage and simultaneous network traffic separately.
 
@@ -45,4 +45,4 @@ python3 Tests/compare_energy.py m1.csv c1.csv --work-units 1000
 
 A C1 efficiency ratio of 1 means equal useful work per joule. A value above 1 means the C1 used less energy to finish the job. The speed and mean power ratios are independent. The script rejects negative current, missing values, timestamp reversals and gaps over 250 ms by default.
 
-The C1 dashboard integrates the internal 15 V rail. The counter starts with the controller and excludes sensor outages. The compression test estimates MiB per joule from continuous counter intervals of at least ten seconds. This internal measurement omits losses upstream of the shunt. Use the external traces for cross-board comparisons.
+The C1 dashboard integrates the internal 12 V rail. The counter starts with the controller and excludes sensor outages. The compression test estimates MiB per joule from continuous counter intervals of at least ten seconds. This internal measurement omits losses upstream of the shunt. Use the external traces for cross-board comparisons.

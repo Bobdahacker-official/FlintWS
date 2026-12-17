@@ -1,0 +1,11 @@
+<?xml version="1.0" standalone="no"?>
+<!DOCTYPE service-group SYSTEM "avahi-service.dtd">
+<service-group>
+  <name replace-wildcards="yes">Quantz C1 on %h</name>
+  <service>
+    <type>_quantz._tcp</type>
+    <port>8443</port>
+    <txt-record>model=C1</txt-record>
+    <txt-record>api=1</txt-record>
+  </service>
+</service-group>

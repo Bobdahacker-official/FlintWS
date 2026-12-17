@@ -12,7 +12,9 @@ apt-get -y install python3 python3-serial network-manager avahi-daemon openssl b
  rauc rauc-service xserver-xorg xfce4 lightdm mesa-vulkan-drivers libgl1-mesa-dri \
  mesa-utils firefox-esr nvme-cli iw rfkill qrencode iperf3 gdisk
 install -d /usr/lib/quantz /persist /etc/NetworkManager/system-connections /etc/systemd/logind.conf.d
-install -m644 index.html c1.py /usr/lib/quantz/
+install -m644 index.html c1.py display.html /usr/lib/quantz/
+install -Dm644 quantz.service /etc/avahi/services/quantz.service
+install -Dm644 studio-display.desktop /usr/share/applications/quantz-display.desktop
 install -m755 setup confirm /usr/lib/quantz/
 install -m755 c1-service /usr/sbin/
 install -m644 c1-*.service c1-*.timer /etc/systemd/system/

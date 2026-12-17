@@ -1,0 +1,10 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")"
+mountpoint -q /persist
+test -s /persist/c1/serial
+install -m644 display.html c1.py /usr/lib/quantz/
+install -Dm644 quantz.service /etc/avahi/services/quantz.service
+install -Dm644 studio-display.desktop /usr/share/applications/quantz-display.desktop
+systemctl restart c1-board.service
+systemctl reload-or-restart avahi-daemon

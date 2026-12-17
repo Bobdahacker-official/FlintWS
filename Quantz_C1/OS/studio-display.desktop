@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Quantz Display
+Comment=Show the current Quantz Studio project on this screen
+Exec=firefox-esr --new-window --kiosk http://127.0.0.1:8765/
+Icon=video-display
+Categories=Utility;

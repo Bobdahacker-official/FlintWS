@@ -1,6 +1,6 @@
 """Quantz board manager. The control loop runs independently of browser requests."""
 
-import hmac, json, os, re, signal, ssl, subprocess, threading, time
+import shutil, hmac, json, os, re, signal, ssl, subprocess, threading, time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -141,10 +141,51 @@ def apply(cap, mode):
     return result
 
 
+class Utilization:
+    """CPU delta between controller ticks, available RAM and persistent volume use."""
+
+    def __init__(self):
+        self.last = None
+
+    def sample(self, proc=Path("/proc"), volume=Path("/persist")):
+        result = dict(usage=None, memory=None, disk=None, uptime=None)
+        try:
+            fields = list(map(int, read(proc / "stat").splitlines()[0].split()[1:9]))
+            tick = sum(fields), fields[3] + fields[4]
+            if self.last and tick[0] > self.last[0]:
+                idle = (tick[1] - self.last[1]) / (tick[0] - self.last[0])
+                result["usage"] = round(100 * (1 - min(1, max(0, idle))), 1)
+            self.last = tick
+            mem = {
+                row.split(":")[0]: int(row.split()[1])
+                for row in read(proc / "meminfo").splitlines()
+            }
+            result["memory"] = round(
+                100 * (1 - mem["MemAvailable"] / mem["MemTotal"]), 1
+            )
+            result["uptime"] = int(float(read(proc / "uptime").split()[0]))
+            disk = shutil.disk_usage(volume)
+            result["disk"] = round(100 * disk.used / disk.total, 1)
+        except (ValueError, IndexError, KeyError, ZeroDivisionError, OSError):
+            pass
+        return result
+
+
+def identity():
+    sn = read(DATA / "serial")
+    return {
+        "model": "C1",
+        "serial": sn,
+        "name": read(DATA / "name", "Quantz-" + sn),
+        "studio": 1,
+    }
+
+
 def control():
     import serial
 
     link = None
+    meter = Utilization()
     budget = Budget()
     energy = Energy()
     started = time.monotonic()
@@ -219,6 +260,7 @@ def control():
             cap = budget.step(cfg, temp, watts, sample.get("stall", True))
             clusters = apply(cap, cfg["mode"])
             status = dict(
+                **meter.sample(),
                 cores=read(SYS / "devices/system/cpu/online"),
                 cpu=temp,
                 cap=cap,
@@ -328,17 +370,37 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(403, {})
         try:
             n = int(self.headers.get("Content-Length", 0))
-            if not 1 <= n <= 2048:
+            if not 1 <= n <= (400000 if self.path == "/studio/display" else 2048):
                 raise ValueError()
             req = json.loads(self.rfile.read(n))
             if not isinstance(req, dict):
                 raise ValueError()
             if self.path == "/status":
                 with lock:
-                    data = dict(**health, settings=settings.copy())
+                    data = dict(**health, **identity(), settings=settings.copy())
                 return self.reply(200, data)
             with actions:
-                if self.path == "/settings" and valid(req):
+                if self.path == "/studio/name":
+                    name = req.get("name")
+                    if (
+                        not isinstance(name, str)
+                        or not name.isprintable()
+                        or not 1 <= len(name.strip()) <= 48
+                    ):
+                        raise ValueError()
+                    temp = DATA / "name.tmp"
+                    temp.write_text(name.strip())
+                    os.replace(temp, DATA / "name")
+                elif self.path == "/studio/display":
+                    source = req.get("source")
+                    if not isinstance(source, str) or len(source.encode()) > 65536:
+                        raise ValueError()
+                    atomic(DATA / "display.json", source)
+                elif self.path == "/studio/read":
+                    return self.reply(
+                        200, {"source": json.loads(read(DATA / "display.json", '""'))}
+                    )
+                elif self.path == "/settings" and valid(req):
                     atomic(CONFIG, req)
                     with lock:
                         settings.update(req)
@@ -355,6 +417,31 @@ class Handler(BaseHTTPRequestHandler):
             self.reply(400, {})
         except (OSError, subprocess.SubprocessError):
             self.reply(503, {})
+
+
+class Display(Handler):
+    # The desktop can only read the public presentation on loopback.
+    def do_POST(self):
+        self.reply(405, {})
+
+    def do_GET(self):
+        if self.headers.get("Host") != "127.0.0.1:8765":
+            return self.reply(403, {})
+        if self.path == "/":
+            return self.reply(
+                200, Path(__file__).with_name("display.html").read_bytes()
+            )
+        if self.path != "/state":
+            return self.reply(404, {})
+        with lock:
+            data = {**identity(), **health}
+        self.reply(
+            200,
+            {"source": json.loads(read(DATA / "display.json", '""')), "metrics": data},
+        )
+
+    def log_message(self, *args):
+        pass
 
 
 def main():
@@ -383,6 +470,11 @@ def main():
 
     signal.signal(signal.SIGTERM, shutdown)
     thread.start()
+    try:
+        display = ThreadingHTTPServer(("127.0.0.1", 8765), Display)
+        threading.Thread(target=display.serve_forever, daemon=True).start()
+    except OSError as exc:
+        print("Display unavailable", exc, flush=True)
     try:
         while thread.is_alive() and not stop.is_set():
             server.handle_request()

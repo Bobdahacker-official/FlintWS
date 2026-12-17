@@ -22,4 +22,26 @@ The blue USB 3 pair and black USB 2 pair sit on 23 mm centres. The front USB-C s
 
 ![Top, underside, front, rear, right and left](full-six.webp)
 
-These images are Blender Cycles renders. The housing and board use the mechanical assembly geometry. Connector interiors, package markings, finishes and small components are modeled for visual inspection. See the [hardware notes](../) for electrical placement and routing status.
+## Rear connectors
+
+![USB-C power, HDMI pair and Ethernet](rear-photo.webp)
+
+## Module and storage
+
+![Processor and memory packages](silicon-photo.webp)
+
+![Expansion sockets and drive](storage-photo.webp)
+
+## Bare board from six sides
+
+![Carrier from six directions](bare-six.webp)
+
+## Enclosure
+
+![Enclosure parts](case-photo.webp)
+
+![Enclosure from six sides](case-six.webp)
+
+## Assembly order
+
+![Exploded view](exploded-photo.webp)

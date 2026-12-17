@@ -7,3 +7,5 @@
 The 120 × 102 × 44 mm shell leaves the GPIO extension accessible. Including the pin tips and fasteners, the assembly is 49.45 mm high.
 
 ![Six sides of the assembly](../Hardware/gallery/full-six.webp)
+
+![Exploded assembly](../Hardware/gallery/exploded-photo.webp)

@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Quantz C1 · Rev A · 3D Studio</title>
+<style>
+*{box-sizing:border-box}
+:root{--fg:#152225;--secondary:#536165;--accent:#007463;--glass:rgba(255,255,255,.88);--edge:#112e3418;--inset:clamp(18px,3vw,55px)}
+body{margin:0;color:var(--fg);background:radial-gradient(ellipse at 44% 18%,#fff 0,#f1f4f4 46%,#d8e1e3 100%);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-size:14px;overflow:hidden;user-select:none;height:100dvh}
+body.dark{--fg:#f1f7f6;--secondary:#b8c5c5;--glass:#233038ed;--edge:#ffffff20;--accent:#49dab4;background:radial-gradient(ellipse at 44% 15%,#4d5b65,#242e36 60%,#121b23)}
+header,footer,.row,nav,button,.cluster{display:flex;align-items:center}
+header,footer{position:fixed;left:var(--inset);right:var(--inset);justify-content:space-between;gap:14px;pointer-events:none}
+button,input,nav,.cluster,.box{pointer-events:auto}
+header{top:24px}
+footer{bottom:25px}
+h1{font-size:20px;letter-spacing:.075em;display:flex;align-items:center;gap:9px;margin:0;font-weight:780}
+h1 span{font-weight:450;letter-spacing:-.7px}
+.badge{color:var(--secondary);font:600 10px monospace;letter-spacing:.05em;border:1px solid var(--edge);padding:5px 6px;border-radius:5px}
+.gem{width:34px;height:30px;fill:var(--accent)}
+nav,.cluster{background:var(--glass);border:1px solid var(--edge);padding:4px;box-shadow:0 3px 10px #152b300b;border-radius:13px;gap:2px}
+nav{position:absolute;left:50%;transform:translateX(-50%)}
+button{border:none;padding:0 14px;white-space:nowrap;height:37px;gap:7px;justify-content:center;cursor:pointer;background:transparent;border-radius:9px;font:600 13px Arial,sans-serif;color:var(--secondary)}
+button svg{width:19px;height:19px;stroke:currentColor;stroke-width:1.65;fill:none;stroke-linejoin:round;stroke-linecap:round}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent)}
+button:hover{color:var(--fg);background:var(--edge)}
+button[aria-pressed=true]{background:#172c30;color:#fff}
+.dark button[aria-pressed=true]{background:#a2f4df;color:#142826}
+#models button{min-width:95px}#views button{padding:0 12px}
+#actions button,#zoom button{padding:0;width:38px}
+#zoom{position:fixed;right:var(--inset);top:46%;transform:translateY(-50%);flex-direction:column}
+#zoom button:last-child{border-top:1px solid var(--edge);border-radius:0 0 8px 8px}
+#information{position:fixed;left:var(--inset);top:112px;pointer-events:none}
+h2{font-size:clamp(23px,2.1vw,35px);font-weight:550;letter-spacing:-1.15px;margin:0 0 8px}
+#size{font-variant-numeric:tabular-nums;color:var(--secondary);letter-spacing:.02em}
+#sub{font-size:12px;color:var(--secondary);margin-top:6px}
+#measure{margin-top:17px;background:var(--glass);border:1px solid var(--edge)}
+#measure[aria-pressed=true]{background:var(--accent);color:var(--glass)}
+#hint{color:var(--secondary);font-size:12px;line-height:1.65}
+#slider{min-width:164px;padding:6px 0}
+label{font-weight:600;font-size:12px;display:flex;justify-content:space-between;align-items:center}
+output{font-family:monospace;font-weight:400;color:var(--secondary)}
+input{accent-color:var(--accent);width:100%;cursor:pointer;display:block;margin:8px 0 0}
+#stage,#dims{position:absolute;inset:0;width:100%;height:100%}
+#stage{cursor:grab;touch-action:none}#stage:active{cursor:grabbing}#dims{pointer-events:none;overflow:visible}
+
+[hidden]{display:none!important}
+@media(max-width:1060px){#hint{display:none}footer nav{position:static;transform:none;margin:auto}#slider{min-width:140px}#models button{min-width:80px}#views button{padding:0 10px}}
+@media(max-width:800px),(max-height:540px){
+header{top:14px}h1{font-size:16px;gap:6px}.gem{width:26px}.badge{font-size:9px}
+#models{position:fixed;top:70px}#models button{min-width:88px;height:33px}
+#information{top:132px}h2{font-size:21px;margin-bottom:4px}#size,#sub{font-size:11px}
+#zoom{top:auto;bottom:96px;right:var(--inset);transform:none;flex-direction:row}
+#zoom button:last-child{border:none}#zoom button{width:33px;height:31px}
+#measure{position:fixed;right:var(--inset);top:119px;font-size:11px;padding:0 8px;gap:3px;height:32px}
+#slider{position:fixed;bottom:89px;left:var(--inset);width:min(44vw,180px)}
+footer{bottom:max(18px,env(safe-area-inset-bottom));left:8px;right:8px}
+#views{gap:0;justify-content:space-between;max-width:100%;width:500px}
+#views button{font-size:clamp(10px,2.9vw,13px);padding:0 1.55vw;flex:auto}
+#actions button{width:34px;height:31px}
+}
+@media(max-width:360px){#views button{padding:0 1vw}.badge{display:none}#measure{font-size:0;width:34px}}
+@media(max-height:540px) and (orientation:landscape){
+#models{top:13px}#models button{min-width:54px;font-size:12px;padding:0 9px}
+#information{top:73px}#measure{position:static;font-size:11px;margin-top:8px}
+#slider{bottom:65px;width:130px;min-width:0}#zoom{bottom:71px}#views{width:430px}#views button{padding:0 7px}footer{bottom:9px}#actions button{width:26px}.badge{display:none}}
+button{touch-action:manipulation}
+#photos{position:fixed;inset:0;z-index:20;overflow:auto;overscroll-behavior:contain;background:#edf2f3;color:#172c30;display:block;user-select:text}
+#photos .bar{display:flex;align-items:center;justify-content:space-between;gap:8px;position:sticky;top:0;z-index:1;padding:11px max(14px,calc((100% - 1010px)/2));background:#f9fbfbf5;border-bottom:1px solid #142f341c}
+#photos strong{font-weight:750;letter-spacing:1px}
+#photos button{background:#15473f;color:white;height:42px}
+#photos article{margin:0 auto;max-width:1040px;padding:15px}
+#photos a{color:#006f59;font-weight:600;text-decoration:underline;text-underline-offset:3px;display:inline-block;padding:10px 12px 10px 0}
+#photos p{line-height:1.55;font-size:14px;margin:5px 0 10px;color:#415457}
+#photos img{width:100%;height:auto;display:block;border-radius:14px;background:#dde4e6}
+#photos section{scroll-margin-top:78px;margin:23px 0 38px}
+#photos .title{margin:0 0 10px;font-size:16px;letter-spacing:-.15px}
+#photos .sheet{width:100%;overflow:auto;cursor:zoom-in;touch-action:pan-x pan-y pinch-zoom}
+#photos .sheet.expanded{cursor:zoom-out}
+#photos .sheet.expanded img{width:1548px}
+@media(max-width:800px),(pointer:coarse){
+ #actions button,#zoom button{height:40px;width:39px}
+ #models button,#views button{min-height:40px}
+ #measure{height:39px}
+ #spread{min-height:28px;margin:0}
+}
+@media(max-width:430px){.badge{display:none}#actions button{width:36px}#zoom button{width:35px}}
+@media(max-width:345px){#actions button{width:32px}h1{font-size:14px}.gem{width:20px}#views button{padding:0 3px}}
+@media(max-height:540px) and (orientation:landscape){
+ #models{top:14px}#actions button{width:33px}#information{top:75px}#zoom{bottom:66px}#slider{bottom:60px}
+}
+@media(max-width:665px) and (orientation:landscape){
+ header{left:9px;right:9px}#models{left:48%}#models button{min-width:48px;padding:0 5px}h1{font-size:13px}.gem{display:none}
+ #information{top:75px;left:12px;max-width:130px}h2{font-size:18px}
+ #zoom{right:11px}#slider{left:11px}
+}
+#studioPhoto{margin-top:8px;background:#163b36;color:white;border:1px solid #c3e0de26}
+#photos .hero{margin-bottom:14px;background:#a9afb0}
+#photos .hero.expanded img{width:1560px}
+#photos article{max-width:1160px}
+#photos section{padding-bottom:24px;border-bottom:1px solid #c1cac9}
+#photos article>img{max-height:68vh;object-fit:contain}
+#photos section h2{font-size:clamp(23px,2.2vw,32px)}
+#photos h3{font-size:15px;margin:22px 0 9px}
+#photos .bar{padding-inline:max(16px,calc((100% - 1130px)/2))}
+@media(max-width:800px),(max-height:540px){
+ #studioPhoto{position:fixed;right:var(--inset);top:182px;margin:0;height:34px;font-size:11px;padding:0 8px}
+}
+@media(max-height:540px) and (orientation:landscape){
+ #studioPhoto{position:static;margin-top:5px;height:34px}
+}
+@media(max-height:355px) and (orientation:landscape){
+ #studioPhoto{position:fixed;right:15px;top:75px}
+}
+@media(max-width:360px) and (orientation:portrait){
+ #studioPhoto{font-size:0;width:34px;gap:0}
+}
+#inspect{display:block;pointer-events:auto;margin-top:9px;height:37px;background:var(--glass);color:inherit;border:1px solid var(--edge);border-radius:10px;width:144px;font:600 13px system-ui;padding:0 8px;cursor:pointer}
+#inspect option{background:#fff;color:#192526}
+@media(max-width:800px),(max-height:540px){#inspect{width:123px;height:31px;font-size:12px;margin-top:6px}}
+@media(max-height:420px){#inspect{width:108px;height:30px;font-size:11px}}
+
+#viewer[data-close] :is(h1,#information,#hint,#slider){
+ background:var(--glass);box-shadow:0 0 0 8px var(--glass);border-radius:6px
+}
+#viewer[data-close] #information{max-width:min(19vw,185px)}
+#viewer[data-close] #sub{line-height:1.38}
+@media(max-width:800px),(max-height:540px){
+ #viewer[data-close] #information{max-width:170px}
+ #viewer[data-close] #sub{max-width:165px}
+}
+@media(max-width:665px) and (orientation:landscape){
+ #viewer[data-close] #information{max-width:126px}
+ #sub{display:none}#size{max-width:124px}
+ #slider{bottom:54px;padding:0}
+ #information{top:69px}
+ #measure{height:32px;margin-top:4px}
+}
+@media(max-width:360px) and (orientation:portrait){
+ header{left:10px;right:10px}
+ #actions button{width:31px}
+}
+</style>
+<main id="photos" aria-label="Rendered views">
+<div class="bar"><strong>QUANTZ C1 · REV A</strong><button id="back3d" hidden>Return to 3D</button></div>
+<article>
+<h2 class="title" id="load" role="status">Full assembly, case and bare board</h2>
+<div><a href="#full">Full</a> <a href="#case">Case</a> <a href="#bare">Bare</a></div>
+<p>Each sheet shows top and bottom, front and back, then right and left. Tap a render or sheet to enlarge it. Tap again to fit.</p>
+<section id="full"><h2>Full assembly</h2><p>120 × 102 × 49.45 mm including the GPIO extension and screw heads</p>
+<div class="sheet hero"><img src="__full-photo__" alt="Assembled unit, graphite and jade"></div>
+<h3 style="scroll-margin-top:74px" id="ports-render">Stacked USB, USB-C data and microSD</h3><div class="sheet hero"><img src="__ports-photo__" alt="Close-up of the front connectors"></div>
+<h3 style="scroll-margin-top:74px" id="rear-render">Ethernet, dual HDMI and USB-C power</h3><div class="sheet hero"><img src="__rear-photo__" alt="Ethernet, dual HDMI and USB-C power"></div>
+<h3 style="scroll-margin-top:74px" id="exploded-render">Cooler, board and drive hatch</h3><div class="sheet hero"><img src="__exploded-photo__" alt="Cooler, board and drive hatch"></div>
+<h3>Six orthographic views</h3>
+<div class="sheet"><img src="__full-six__" alt="Six sides of the assembled Quantz C1"></div></section>
+<section id="case"><h2>Case only</h2><p>120 × 102 × 44 mm shell</p>
+<div class="sheet hero"><img src="__case-photo__" alt="Open enclosure and recessed logo"></div>
+<h3>Six orthographic views</h3>
+<div class="sheet"><img src="__case-six__" alt="Six sides of the empty case"></div></section>
+<section id="bare"><h2>Bare board</h2><p>114.82 × 101.02 × 42.6 mm with components. PCB only 114 × 96 × 1.6 mm.</p>
+<div class="sheet hero"><img src="__bare-photo__" alt="CM3588 carrier with dual USB sockets"></div><h3 style="scroll-margin-top:74px" id="silicon-render">Processor and memory</h3><div class="sheet hero"><img src="__silicon-photo__" alt="Processor and memory"></div>
+<h3 style="scroll-margin-top:74px" id="storage-render">NVMe drive and wireless card</h3><div class="sheet hero"><img src="__storage-photo__" alt="NVMe drive and wireless card"></div>
+
+<h3>Six orthographic views</h3>
+<div class="sheet"><img src="__bare-six__" alt="Six sides of the populated PCB"></div></section>
+</article>
+</main>
+<div id="viewer" hidden>
+<canvas id="stage" aria-label="3D model. Drag to orbit, pinch or scroll to zoom. Use the view buttons or arrow keys to turn."></canvas>
+<svg id="dims"></svg>
+<header>
+<h1><svg viewBox="0 0 42 34" class="gem"><path d="M1 11 10 2 16 11ZM12 1H30L21 10ZM32 2 41 11H25ZM1 13H15L20 33ZM17 13H25L21 31ZM27 13H41L22 33Z"/></svg>QUANTZ<span>C1</span><b class="badge">REV A</b></h1>
+<nav id="models" aria-label="Assembly"><button>Full</button><button>Case</button><button>Bare</button></nav>
+<div class="cluster" id="actions">
+<button id="gallery" title="View all renders" aria-label="Rendered views"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="9" r="1.6"/><path d="m4 17 4-4 3 3 5-6 5 6"/></svg></button>
+<button id="spin" title="Auto-rotate" aria-label="Auto-rotate"><svg viewBox="0 0 24 24"><path d="M5 14c-2-.8-3-2-3-3 0-3 4-5 10-5s10 2 10 5-4 5-10 5H8m3-3-3 3 3 3"/></svg></button>
+<button id="theme" aria-label="Change backdrop" title="Change backdrop"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.8"/><path d="M12 3a9 9 0 0 1 0 18Z" fill="currentColor"/></svg></button>
+<button id="snap" aria-label="Save image" title="Save image"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg></button>
+</div>
+</header>
+<section id="information">
+<h2 id="name"></h2><div id="size"></div><div id="sub"></div>
+<select id="inspect" aria-label="Inspect hardware"><option value="">Inspect part</option><optgroup label="Connectors"><option value="usb">USB-A stacks</option><option value="data">Data + SD</option><option value="hdmi">HDMI + PD</option><option value="lan">Ethernet</option><option value="switches">Side buttons</option></optgroup><optgroup label="Electronics"><option value="cpu">Processor</option><option value="rtc">RTC battery</option><option value="mcu">Supervisor</option><option value="fan">Cooling fan</option><option value="gpio">GPIO</option><option value="nvme">NVMe</option><option value="wifi">Wi-Fi card</option></optgroup></select>
+<button id="measure" aria-label="Dimensions"><svg viewBox="0 0 24 24"><path d="M2 15 15 2l7 7L9 22ZM6 11l2 2m1-5 3 3m0-6 2 2"/></svg>Dimensions</button>
+<button id="studioPhoto" title="Open the high-resolution render" aria-label="Studio render"><svg viewBox="0 0 24 24"><path d="M3 7h4l2-3h6l2 3h4v13H3Z"/><circle cx="12" cy="13" r="4"/></svg>Studio render</button>
+</section>
+<div class="cluster" id="zoom">
+<button id="plus" aria-label="Zoom in" title="Zoom in"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
+<button id="minus" aria-label="Zoom out" title="Zoom out"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+<button id="reset" title="Reset view" aria-label="Reset view"><svg viewBox="0 0 24 24"><path d="M4 9a8 8 0 1 1 1 8M4 4v5h5"/></svg></button>
+</div>
+<footer>
+<div id="hint">Drag to orbit · Scroll to zoom<br>Shift + drag to pan</div>
+<nav id="views" aria-label="Camera"><button>3D</button><button>Top</button><button>Front</button><button>Right</button><button>Back</button><button>Left</button><button>Bottom</button></nav>
+<div id="slider" class="box"><label for="spread">Exploded view <output id="percent">0%</output></label><input type="range" id="spread" min="0" max="100" value="0"></div>
+</footer>
+</div>
+<script id="data" type="application/json">__ASSETS__</script>
+<script>__BUNDLE__</script>
+</html>

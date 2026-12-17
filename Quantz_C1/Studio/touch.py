@@ -1,0 +1,41 @@
+from os import getenv
+from playwright.sync_api import sync_playwright
+with sync_playwright() as p:
+ b=p.chromium.launch(executable_path=getenv('CHROMIUM'),args=['--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader'])
+ m=b.new_page(viewport={'width':390,'height':844},has_touch=True,is_mobile=True,device_scale_factor=1)
+ m.set_default_timeout(180000)
+ m.on('pageerror',lambda e:print('ERROR',e,flush=True))
+ m.route('http://local.test/',lambda r:r.fulfill(path=getenv('C1_VIEWER','Quantz-C1-Studio.html'),content_type='text/html'))
+ m.goto('http://local.test/')
+ m.wait_for_selector('#load',state='hidden')
+ m.screenshot(path='phone-single.jpg')
+ c=m.context.new_cdp_session(m)
+ def event(t,coords):
+  c.send('Input.dispatchTouchEvent',{'type':t,'touchPoints':[dict(id=i,x=x,y=y) for i,(x,y) in enumerate(coords)]})
+ event('touchStart',[(142,410)])
+ event('touchMove',[(213,452)])
+ event('touchEnd',[])
+ m.wait_for_function("!document.querySelector('#views [aria-pressed=true]')")
+ m.tap('#reset')
+ m.tap('#measure')
+ m.wait_for_selector('#dims text')
+ start=m.locator('#dims path').first.bounding_box()['width']
+ event('touchStart',[(140,400),(250,400)])
+ event('touchMove',[(110,400),(280,400)])
+ event('touchEnd',[])
+ m.wait_for_function('w=>document.querySelector("#dims path").getBoundingClientRect().width>w*1.25',arg=start)
+ print('Touch orbit and pinch verified',flush=True)
+ m.tap('#measure')
+ m.tap('#reset')
+ m.set_viewport_size({'width':844,'height':390})
+ m.tap('#models button:nth-child(2)')
+ m.screenshot(path='land-single.jpg')
+ assert m.locator('#name').text_content()=='Case only'
+ m.tap('#gallery')
+ m.screenshot(path='gallery-single.jpg')
+ m.tap('#back3d')
+ for w,h in [(320,568),(375,667),(412,915),(568,320),(768,1024),(1280,820)]:
+  m.set_viewport_size({'width':w,'height':h})
+  assert m.evaluate("""[...document.querySelectorAll('button,select')].filter(b=>b.offsetWidth).every(b=>{let r=b.getBoundingClientRect();return r.left>=-1&&r.right<=innerWidth+1&&r.top>=0&&r.bottom<=innerHeight+1})"""),(w,h)
+ print('Phone and tablet layouts passed',flush=True)
+ b.close()

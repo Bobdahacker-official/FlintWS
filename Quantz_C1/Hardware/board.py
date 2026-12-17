@@ -1,4 +1,4 @@
-"""Build the twelve-layer C1 PCB using the KiCad 9 Python bindings."""
+"""Build the sixteen-layer C1 PCB using the KiCad 9 Python bindings."""
 
 from pathlib import Path
 import os, csv, json, math, sys, subprocess
@@ -10,6 +10,7 @@ subprocess.run(
 )
 from carrier import parts, root
 from layout import W, D
+from integrity import configure_classes, FOIL, SPACING, DK, LOSS, ORDER
 
 os.chdir(root)
 scratch = root.parent / ".build"
@@ -17,9 +18,9 @@ scratch.mkdir(exist_ok=True)
 lib = root / "Quantz.pretty"
 lib.mkdir(exist_ok=True)
 board = k.BOARD()
-board.SetCopperLayerCount(12)
+board.SetCopperLayerCount(len(ORDER))
 board.GetTitleBlock().SetTitle("Quantz C1 Carrier")
-board.GetTitleBlock().SetRevision("A")
+board.GetTitleBlock().SetRevision("A2")
 nets = {}
 
 
@@ -270,7 +271,7 @@ for ref, (value, fp, x, y, pinout, angle, back) in parts.items():
 (scratch / "boxes.json").write_text(json.dumps(boxes))
 # Permanent assembly callouts and orientation marks.
 text(46, 54, "QUANTZ   C1", 2.3)
-text(46, 49, "REV A   /   RK3588", 1.2)
+text(46, 49, "REV A2  /   RK3588", 1.2)
 for x, y, n in [
     (44.2254, 22.355, 1),
     (44.2254, 71.645, 2),
@@ -367,7 +368,7 @@ k.SaveBoard("C1.kicad_pcb", board)
 pro = json.loads(Path("C1.kicad_pro").read_text())
 pro["board"]["design_settings"]["rules"].update(
     min_clearance=0.12,
-    min_track_width=0.1,
+    min_track_width=0.078,
     min_via_diameter=0.4,
     min_through_hole_diameter=0.2,
     min_hole_clearance=0.18,
@@ -376,6 +377,7 @@ pro["board"]["design_settings"]["rules"].update(
 pro["net_settings"]["classes"][0].update(
     clearance=0.12, track_width=0.13, via_diameter=0.4, via_drill=0.2
 )
+configure_classes(pro, nets)
 pro["meta"]["filename"] = "C1.kicad_pro"
 Path("C1.kicad_pro").write_text(json.dumps(pro, indent=2) + "\n")
 
@@ -391,16 +393,15 @@ def add_stackup(path):
         ]
 
     layers = surface("F")
-    for i, layer in enumerate(
-        ["F.Cu"] + [f"In{n}.Cu" for n in range(1, 11)] + ["B.Cu"]
-    ):
+    for i, layer in enumerate(ORDER):
         if i:
             material = "prepreg" if i % 2 else "core"
-            thickness = "0.105" if i == 6 else "0.1055"
+            thickness = SPACING[i - 1] / 1000
             layers.append(
-                f'(layer "dielectric {i}" (type "{material}") (thickness {thickness}) (material "FR4"))'
+                f'(layer "dielectric {i}" (type "{material}") (thickness {thickness}) (material "Low-loss FR4") (epsilon_r {DK}) (loss_tangent {LOSS}))'
             )
-        layers.append(f'(layer "{layer}" (type "copper") (thickness 0.035))')
+        foil = FOIL[i] / 1000
+        layers.append(f'(layer "{layer}" (type "copper") (thickness {foil}))')
     layers.extend(reversed(surface("B")))
     fields = "\n".join(layers)
     src = path.read_text()

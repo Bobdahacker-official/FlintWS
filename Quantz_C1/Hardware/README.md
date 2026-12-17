@@ -1,4 +1,4 @@
-# Quantz C1 · Carrier PCB
+# Quantz C1 · Rev A2 carrier PCB
 
 **[Download the KiCad project](https://github.com/Bobdahacker-official/FlintWS/raw/refs/heads/quantz-c1-rev-a/Quantz_C1/Hardware/Quantz-C1-KiCad.zip)** · [Board](C1.kicad_pcb) · [Circuit PDF](C1.pdf) · [Schematic](C1.kicad_sch) · [Net endpoints](Netlist.csv) · [Pin review](PinReview.csv)
 
@@ -52,9 +52,11 @@ U14 uses Y2 at 25 MHz, a 475 Ω reference resistor and mode 011 to distribute 10
 
 ## Copper and assembly
 
-The 12-layer layout uses F.Cu, In2, In4, In6, In9 and B.Cu for routing. In1, In5 and In10 are ground planes. In3 carries VIN, In7 carries 5 V and In8 carries 3.3 V. The minimum track width is 0.10 mm with 0.12 mm copper clearance. Through vias use a 0.40 mm pad and a 0.20 mm drill. Specify resin-filled, copper-capped via-in-pad processing to IPC-4761 type VII.
+The [16-layer construction](Stackup.csv) uses five ground planes and three supply planes. The six internal routing layers sit between continuous reference planes. Specify 0.40 mm vias with 0.20 mm drills, IPC-4761 Type VII filled and capped via-in-pad, 0.078 mm minimum trace width and 0.12 mm spacing.
 
-Use 85 Ω differential for PCIe, 90 Ω for USB and 100 Ω for HDMI and Ethernet in the fabricator's impedance model. [Pairs.csv](Pairs.csv) sums planar track centreline lengths per net in millimetres and lists layer sets and via counts separately. For delay calculations include the layer transitions, connector paths, reference plane changes and dielectric properties. REF0–2 are the driver-side nets before the clock termination resistors.
+[Pairs.csv](Pairs.csv) reports the 45 pairs from the KiCad PCB. Lengths sum the planar segments and the used copper-centre span of each via. The release check requires a shared main routing layer, matching via spans, at most two vias per leg and at most 0.05 mm intra-pair copper length difference. A via in a pad may connect to that surface with no track on it. REF0 through REF2 are short source termination networks. The farthest return column gives the largest distance from a signal via to its nearest ground via or plated ground pin.
+
+[Impedance.csv](Impedance.csv) lists two-dimensional odd-mode estimates for straight symmetric striplines. [The solver](impedance.py) uses the nominal dielectric, rectangular foil, grounded reference planes and two grid resolutions. Spacing varies at bends, tuning sections and pin escapes. Connector paths, unused barrel stubs and laminate dispersion require separate channel analysis. [Manufacturing.md](Manufacturing.md) specifies panel coupons and first-article checks.
 
 ## Schematic and assembly checks
 
@@ -64,7 +66,7 @@ The socket land patterns follow [TE 2199230, sheet 3](https://www.te.com/commerc
 
 ## Rebuilding the project
 
-Open [C1.kicad_pro](C1.kicad_pro) in KiCad 9 to edit the board and circuit directly. For a scripted rebuild, use the Debian KiCad 9 footprint libraries and Python bindings. Run these commands from Hardware.
+Open [C1.kicad_pro](C1.kicad_pro) in KiCad 9 to edit the board and circuit directly. For a scripted rebuild, use the Debian KiCad 9 footprint libraries and Python bindings with python3-numpy and python3-scipy. Run these commands from Hardware.
 
 ```sh
 /usr/bin/python3 board.py

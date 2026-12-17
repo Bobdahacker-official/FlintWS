@@ -1,4 +1,4 @@
-# Quantz C1 · Rev A
+# Quantz C1 · Rev A2
 
 **[KiCad ZIP](https://github.com/Bobdahacker-official/FlintWS/raw/refs/heads/quantz-c1-rev-a/Quantz_C1/Hardware/Quantz-C1-KiCad.zip)** · [Offline 3D viewer](https://github.com/Bobdahacker-official/FlintWS/raw/refs/heads/quantz-c1-rev-a/Quantz_C1/Studio/Quantz-C1-Studio.html?download=1) · **[Hardware gallery](Hardware/gallery/)** · [Detailed GLB](Studio/C1-detail.glb)
 
@@ -19,7 +19,7 @@ An eight-core RK3588 carrier for sustained Linux workloads. The default configur
 
 ## Board files
 
-Open [C1.kicad_pro](Hardware/C1.kicad_pro) in KiCad 9. The [12-layer PCB](Hardware/C1.kicad_pcb) and [component schematic](Hardware/C1.kicad_sch) use the same 195 references. [Review every pin](Hardware/PinReview.csv), [trace a net](Hardware/Netlist.csv) or open the [fabrication and assembly files](Hardware/README.md). The [socket map](Hardware/contacts.csv) covers all 400 module contacts. The [pair table](Hardware/Pairs.csv) lists copper lengths, vias and routing layers by signal.
+Open [C1.kicad_pro](Hardware/C1.kicad_pro) in KiCad 9. The [16-layer PCB](Hardware/C1.kicad_pcb) and [component schematic](Hardware/C1.kicad_sch) use the same 195 references. [Review every pin](Hardware/PinReview.csv), [trace a net](Hardware/Netlist.csv) or open the [fabrication and assembly files](Hardware/README.md). The [socket map](Hardware/contacts.csv) covers all 400 module contacts. The [pair table](Hardware/Pairs.csv) lists copper lengths, vias and routing layers by signal.
 
 ## Reproduce the checks
 

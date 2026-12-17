@@ -11,6 +11,8 @@ import os
 import subprocess
 import xml.etree.ElementTree as ET
 import pcbnew as k
+from integrity import pair_report, ORDER
+from impedance import model
 
 root = Path(__file__).resolve().parent
 os.chdir(root)
@@ -149,12 +151,10 @@ def release(tmp):
     )
     cli("sch", "export", "netlist", "--format", "kicadxml", "-o", tmp / "nets.xml", sch)
     compare(tmp / "nets.xml", board)
+    pair_report(board, pcb)
+    model()
     cli("sch", "export", "pdf", "-o", "C1.pdf", sch)
-    layers = (
-        ["F.Cu"]
-        + [f"In{i}.Cu" for i in range(1, 11)]
-        + ["B.Cu", "F.Mask", "B.Mask", "F.Silkscreen", "B.Silkscreen", "Edge.Cuts"]
-    )
+    layers = ORDER + ["F.Mask", "B.Mask", "F.Silkscreen", "B.Silkscreen", "Edge.Cuts"]
     for folder, plots in [(fab, layers), (assembly, ["F.Paste", "B.Paste"])]:
         cli(
             "pcb",
@@ -227,6 +227,8 @@ def release(tmp):
         | {
             "Manufacturing.md": root / "Manufacturing.md",
             "Pairs.csv": root / "Pairs.csv",
+            "Impedance.csv": root / "Impedance.csv",
+            "Stackup.csv": root / "Stackup.csv",
         },
     )
     bundle(

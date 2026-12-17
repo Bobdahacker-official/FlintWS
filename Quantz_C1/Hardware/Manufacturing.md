@@ -1,16 +1,28 @@
-# Quantz C1 Rev A • production data
+# Quantz C1 Rev A2 • production data
 
 ## Bare PCB
 
 The finished outline is 114 × 96 mm with 3 mm corner radii and a nominal 1.60 mm thickness. Use the routed Edge.Cuts file. The four chassis holes are Ø3.20 mm and the four CM3588 mounts are Ø2.20 mm. J10 and J11 each use one Ø1.10 mm and one Ø1.60 mm locating hole, both nonplated, with ±0.05 mm diameter tolerance per TE drawing 2199230 sheet 3.
 
-The nominal 1.60 mm build uses twelve 35 µm copper layers, ten 105.5 µm FR-4 spacings, a 105 µm centre core and 10 µm solder mask on each face. Use the 12 copper Gerbers in numeric order from front to back. In1, In5 and In10 are ground. In3 distributes switched VIN, In7 distributes 5 V and In8 distributes 3.3 V. F.Cu, In2, In4, In6, In9 and B.Cu carry signals. The smallest track is 0.10 mm. Copper clearance is 0.12 mm minimum, copper to outline 0.25 mm minimum. Use separate plated and nonplated metric Excellon files and IPC-D-356 for electrical test. The two paste layers are in the assembly archive.
+Use all 16 copper files in Stackup.csv order, F.Cu to B.Cu. The build uses 35 µm outer and 18 µm inner copper, 10 µm mask per side, 80 µm outer dielectrics, twelve 86 µm internal dielectrics and a 66 µm centre core. Specify low-loss laminate with design Dk 3.4 and loss tangent 0.005. Keep the finished thickness at 1.60 mm. In1, In5, In10, In12 and In14 are ground planes. In3 distributes VIN, In7 distributes 5 V and In8 distributes 3.3 V. Keep all planes continuous under high-speed routes.
+
+The minimum trace is 0.078 mm. Minimum copper spacing is 0.12 mm and copper-to-outline clearance is 0.25 mm. Use the separate plated and nonplated Excellon files and IPC-D-356 for electrical test. The assembly archive contains the paste layers.
 
 Use flat ENIG and resin-filled, planarized, copper-capped through vias to IPC-4761 Type VII. Vias have 0.20 mm holes and 0.40 mm pads. Apply green solder mask and white legend on both sides. Each face has three 1 mm copper fiducials with 2 mm mask openings. Their board coordinates are (3, 11.5), (111, 11.5) and (111, 84.5) mm.
 
-### Impedance review before imaging
+### Controlled impedance and first article
 
-Return the proposed dielectric thicknesses, copper weights, material Dk at frequency, etch compensation and impedance coupons for approval. Use 85 Ω differential for PCIe data, 90 Ω USB, 100 Ω HDMI, Ethernet and reference clocks. For each layer extract the actual trace widths, spacing, reference plane and through-via transitions. Include barrel and stub delay when checking skew. Pairs.csv reports summed planar lengths and separate via counts. The traces change spacing and some legs change layers independently. Review those spans in the field solver and return any necessary artwork changes before imaging.
+Use the following differential coupon geometries on In2, In4, In6, In9, In11 and In13. Each signal foil sits between two reference planes with 86 µm dielectric on both sides.
+
+| Interface | Differential impedance | Finished width | Edge gap at 250 µm pitch |
+|---|---:|---:|---:|
+| PCIe data | 85 Ω | 100 µm | 150 µm |
+| USB | 90 Ω | 92 µm | 158 µm |
+| HDMI, Ethernet and PCIe reference clocks | 100 Ω | 78 µm | 172 µm |
+
+Use the actual laminate, copper profile and mask in the production solver. Return proposed stack or etch changes before imaging. Include panel coupons and TDR traces for each geometry. Require ±10% of the nominal differential impedance. Keep orientation, pin 1 marks, copper clearances and pair lengths intact when compensating etch. Impedance.csv gives cross-section calculations at 250 and 500 µm centre spacing. Pairs.csv separately records planar length and connected via depth. J3 has a short crossover from the mirrored USB 2.0 contacts, with both main runs on In13.
+
+Before volume assembly, review first-article cross sections for via fill, cap planarity, plating and registration. Test each USB-C orientation, enumerate NVMe at Gen3 x4, exercise the radio and Bluetooth together, drive both HDMI ports and run sustained bidirectional Ethernet and USB transfers. Record link speeds, retraining and error counters under simultaneous load.
 
 ## Assembly
 

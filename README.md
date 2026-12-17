@@ -1,4 +1,4 @@
-# Quantz C1 · Rev A
+# Quantz C1 · Rev A2
 
 **[Download the KiCad project](https://github.com/Bobdahacker-official/FlintWS/raw/refs/heads/quantz-c1-rev-a/Quantz_C1/Hardware/Quantz-C1-KiCad.zip)** · [PCB](Quantz_C1/Hardware/C1.kicad_pcb) · [Schematic](Quantz_C1/Hardware/C1.pdf) · [Parts](Quantz_C1/Hardware/BOM.csv) · [Pin review](Quantz_C1/Hardware/PinReview.csv) · [Fabrication](Quantz_C1/Hardware/C1-Fabrication.zip) · [Assembly](Quantz_C1/Hardware/C1-Assembly.zip)
 

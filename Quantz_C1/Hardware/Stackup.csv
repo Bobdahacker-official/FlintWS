@@ -1,0 +1,17 @@
+Layer,Assignment,Foil um,Centre depth mm,Next dielectric um,Dk,Loss tangent
+F.Cu,Signal,35,0.0275,80,3.4,0.005
+In1.Cu,GND,18,0.1340,86,3.4,0.005
+In2.Cu,Signal,18,0.2380,86,3.4,0.005
+In3.Cu,VIN,18,0.3420,86,3.4,0.005
+In4.Cu,Signal,18,0.4460,86,3.4,0.005
+In5.Cu,GND,18,0.5500,86,3.4,0.005
+In6.Cu,Signal,18,0.6540,86,3.4,0.005
+In7.Cu,5V,18,0.7580,66,3.4,0.005
+In8.Cu,3V3,18,0.8420,86,3.4,0.005
+In9.Cu,Signal,18,0.9460,86,3.4,0.005
+In10.Cu,GND,18,1.0500,86,3.4,0.005
+In11.Cu,Signal,18,1.1540,86,3.4,0.005
+In12.Cu,GND,18,1.2580,86,3.4,0.005
+In13.Cu,Signal,18,1.3620,86,3.4,0.005
+In14.Cu,GND,18,1.4660,80,3.4,0.005
+B.Cu,Signal,35,1.5725,,,

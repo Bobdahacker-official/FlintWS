@@ -130,7 +130,7 @@
         "min_text_height": 0.8,
         "min_text_thickness": 0.08,
         "min_through_hole_diameter": 0.2,
-        "min_track_width": 0.1,
+        "min_track_width": 0.078,
         "min_via_annular_width": 0.1,
         "min_via_diameter": 0.4,
         "solder_mask_to_copper_clearance": 0.0,
@@ -252,6 +252,60 @@
         "via_diameter": 0.4,
         "via_drill": 0.2,
         "wire_width": 6
+      },
+      {
+        "bus_width": 12,
+        "clearance": 0.12,
+        "diff_pair_gap": 0.15,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.1,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "name": "C1 85 ohm",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "priority": 0,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.1,
+        "via_diameter": 0.4,
+        "via_drill": 0.2,
+        "wire_width": 6
+      },
+      {
+        "bus_width": 12,
+        "clearance": 0.12,
+        "diff_pair_gap": 0.158,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.092,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "name": "C1 90 ohm",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "priority": 1,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.092,
+        "via_diameter": 0.4,
+        "via_drill": 0.2,
+        "wire_width": 6
+      },
+      {
+        "bus_width": 12,
+        "clearance": 0.12,
+        "diff_pair_gap": 0.172,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.078,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "name": "C1 100 ohm",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "priority": 2,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.078,
+        "via_diameter": 0.4,
+        "via_drill": 0.2,
+        "wire_width": 6
       }
     ],
     "meta": {
@@ -259,7 +313,344 @@
     },
     "net_colors": null,
     "netclass_assignments": null,
-    "netclass_patterns": []
+    "netclass_patterns": [
+      {
+        "netclass": "C1 90 ohm",
+        "pattern": "A_DP"
+      },
+      {
+        "netclass": "C1 90 ohm",
+        "pattern": "A_DM"
+      },
+      {
+        "netclass": "C1 90 ohm",
+        "pattern": "A_RX_P"
+      },
+      {
+        "netclass": "C1 90 ohm",
+        "pattern": "A_RX_N"
+      },
+      {
+        "netclass": "C1 90 ohm",
+        "pattern": "A_TX_P"
+      },
+      {
+        "netclass": "C1 90 ohm",
+        "pattern": "A_TX_N"
+      },
+      {
+        "netclass": "C1 90 ohm",
+        "pattern": "BT_DP"
+      },
+      {
+        "netclass": "C1 90 ohm",
+        "pattern": "BT_DM"
+      },
+      {
+        "netclass": "C1 90 ohm",
+        "pattern": "B_DP"
+      },
+      {
+        "netclass": "C1 90 ohm",
+        "pattern": "B_DM"
+      },
+      {
+        "netclass": "C1 90 ohm",
+        "pattern": "B_RX_P"
+      },
+      {
+        "netclass": "C1 90 ohm",
+        "pattern": "B_RX_N"
+      },
+      {
+        "netclass": "C1 90 ohm",
+        "pattern": "B_TX_P"
+      },
+      {
+        "netclass": "C1 90 ohm",
+        "pattern": "B_TX_N"
+      },
+      {
+        "netclass": "C1 100 ohm",
+        "pattern": "CLK0_P"
+      },
+      {
+        "netclass": "C1 100 ohm",
+        "pattern": "CLK0_N"
+      },
+      {
+        "netclass": "C1 100 ohm",
+        "pattern": "CLK1_P"
+      },
+      {
+        "netclass": "C1 100 ohm",
+        "pattern": "CLK1_N"
+      },
+      {
+        "netclass": "C1 90 ohm",
+        "pattern": "C_DP"
+      },
+      {
+        "netclass": "C1 90 ohm",
+        "pattern": "C_DM"
+      },
+      {
+        "netclass": "C1 90 ohm",
+        "pattern": "C_RX1_P"
+      },
+      {
+        "netclass": "C1 90 ohm",
+        "pattern": "C_RX1_N"
+      },
+      {
+        "netclass": "C1 90 ohm",
+        "pattern": "C_RX2_P"
+      },
+      {
+        "netclass": "C1 90 ohm",
+        "pattern": "C_RX2_N"
+      },
+      {
+        "netclass": "C1 90 ohm",
+        "pattern": "C_TX1_P"
+      },
+      {
+        "netclass": "C1 90 ohm",
+        "pattern": "C_TX1_N"
+      },
+      {
+        "netclass": "C1 90 ohm",
+        "pattern": "C_TX2_P"
+      },
+      {
+        "netclass": "C1 90 ohm",
+        "pattern": "C_TX2_N"
+      },
+      {
+        "netclass": "C1 90 ohm",
+        "pattern": "D_DP"
+      },
+      {
+        "netclass": "C1 90 ohm",
+        "pattern": "D_DM"
+      },
+      {
+        "netclass": "C1 90 ohm",
+        "pattern": "E_DP"
+      },
+      {
+        "netclass": "C1 90 ohm",
+        "pattern": "E_DM"
+      },
+      {
+        "netclass": "C1 100 ohm",
+        "pattern": "H0_0_P"
+      },
+      {
+        "netclass": "C1 100 ohm",
+        "pattern": "H0_0_N"
+      },
+      {
+        "netclass": "C1 100 ohm",
+        "pattern": "H0_1_P"
+      },
+      {
+        "netclass": "C1 100 ohm",
+        "pattern": "H0_1_N"
+      },
+      {
+        "netclass": "C1 100 ohm",
+        "pattern": "H0_2_P"
+      },
+      {
+        "netclass": "C1 100 ohm",
+        "pattern": "H0_2_N"
+      },
+      {
+        "netclass": "C1 100 ohm",
+        "pattern": "H0_3_P"
+      },
+      {
+        "netclass": "C1 100 ohm",
+        "pattern": "H0_3_N"
+      },
+      {
+        "netclass": "C1 100 ohm",
+        "pattern": "H1_0_P"
+      },
+      {
+        "netclass": "C1 100 ohm",
+        "pattern": "H1_0_N"
+      },
+      {
+        "netclass": "C1 100 ohm",
+        "pattern": "H1_1_P"
+      },
+      {
+        "netclass": "C1 100 ohm",
+        "pattern": "H1_1_N"
+      },
+      {
+        "netclass": "C1 100 ohm",
+        "pattern": "H1_2_P"
+      },
+      {
+        "netclass": "C1 100 ohm",
+        "pattern": "H1_2_N"
+      },
+      {
+        "netclass": "C1 100 ohm",
+        "pattern": "H1_3_P"
+      },
+      {
+        "netclass": "C1 100 ohm",
+        "pattern": "H1_3_N"
+      },
+      {
+        "netclass": "C1 90 ohm",
+        "pattern": "HUB_DP"
+      },
+      {
+        "netclass": "C1 90 ohm",
+        "pattern": "HUB_DM"
+      },
+      {
+        "netclass": "C1 100 ohm",
+        "pattern": "M0_P"
+      },
+      {
+        "netclass": "C1 100 ohm",
+        "pattern": "M0_N"
+      },
+      {
+        "netclass": "C1 100 ohm",
+        "pattern": "M1_P"
+      },
+      {
+        "netclass": "C1 100 ohm",
+        "pattern": "M1_N"
+      },
+      {
+        "netclass": "C1 100 ohm",
+        "pattern": "M2_P"
+      },
+      {
+        "netclass": "C1 100 ohm",
+        "pattern": "M2_N"
+      },
+      {
+        "netclass": "C1 100 ohm",
+        "pattern": "M3_P"
+      },
+      {
+        "netclass": "C1 100 ohm",
+        "pattern": "M3_N"
+      },
+      {
+        "netclass": "C1 90 ohm",
+        "pattern": "MCU_DP"
+      },
+      {
+        "netclass": "C1 90 ohm",
+        "pattern": "MCU_DM"
+      },
+      {
+        "netclass": "C1 85 ohm",
+        "pattern": "N0_RX_P"
+      },
+      {
+        "netclass": "C1 85 ohm",
+        "pattern": "N0_RX_N"
+      },
+      {
+        "netclass": "C1 85 ohm",
+        "pattern": "N0_TX_P"
+      },
+      {
+        "netclass": "C1 85 ohm",
+        "pattern": "N0_TX_N"
+      },
+      {
+        "netclass": "C1 85 ohm",
+        "pattern": "N1_RX_P"
+      },
+      {
+        "netclass": "C1 85 ohm",
+        "pattern": "N1_RX_N"
+      },
+      {
+        "netclass": "C1 85 ohm",
+        "pattern": "N1_TX_P"
+      },
+      {
+        "netclass": "C1 85 ohm",
+        "pattern": "N1_TX_N"
+      },
+      {
+        "netclass": "C1 85 ohm",
+        "pattern": "N2_RX_P"
+      },
+      {
+        "netclass": "C1 85 ohm",
+        "pattern": "N2_RX_N"
+      },
+      {
+        "netclass": "C1 85 ohm",
+        "pattern": "N2_TX_P"
+      },
+      {
+        "netclass": "C1 85 ohm",
+        "pattern": "N2_TX_N"
+      },
+      {
+        "netclass": "C1 85 ohm",
+        "pattern": "N3_RX_P"
+      },
+      {
+        "netclass": "C1 85 ohm",
+        "pattern": "N3_RX_N"
+      },
+      {
+        "netclass": "C1 85 ohm",
+        "pattern": "N3_TX_P"
+      },
+      {
+        "netclass": "C1 85 ohm",
+        "pattern": "N3_TX_N"
+      },
+      {
+        "netclass": "C1 100 ohm",
+        "pattern": "SSDCLK_P"
+      },
+      {
+        "netclass": "C1 100 ohm",
+        "pattern": "SSDCLK_N"
+      },
+      {
+        "netclass": "C1 100 ohm",
+        "pattern": "W_REF_P"
+      },
+      {
+        "netclass": "C1 100 ohm",
+        "pattern": "W_REF_N"
+      },
+      {
+        "netclass": "C1 85 ohm",
+        "pattern": "W_RX_P"
+      },
+      {
+        "netclass": "C1 85 ohm",
+        "pattern": "W_RX_N"
+      },
+      {
+        "netclass": "C1 85 ohm",
+        "pattern": "W_TX_P"
+      },
+      {
+        "netclass": "C1 85 ohm",
+        "pattern": "W_TX_N"
+      }
+    ]
   },
   "pcbnew": {
     "last_paths": {

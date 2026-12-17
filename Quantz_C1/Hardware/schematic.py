@@ -90,7 +90,7 @@ def sym(ref, x, y):
     )
 
 
-title(25, 24, "QUANTZ  /  C1      •      RK3588     /     REV A", 5)
+title(25, 24, "QUANTZ  /  C1      •      RK3588     /     REV A2", 5)
 title(25, 42, "01   /   CM3588 MODULE SOCKETS", 2.8)
 title(450, 42, "02   /   NVMe, RADIO AND GPIO", 2.8)
 title(797, 42, "03   /   EXTERNAL INTERFACES", 2.8)
@@ -241,7 +241,7 @@ Path("C1.kicad_sym").write_text(
     + "\n".join(symbols)
     + ")\n"
 )
-sheet = f'(kicad_sch(version 20231120)(generator quantz)(uuid {page})(paper "A0")(title_block (title "Quantz C1 Carrier")(rev "A"))(lib_symbols '
+sheet = f'(kicad_sch(version 20231120)(generator quantz)(uuid {page})(paper "A0")(title_block (title "Quantz C1 Carrier")(rev "A2"))(lib_symbols '
 sheet += (
     "\n".join(v.replace('(symbol "', '(symbol "C1:', 1) for v in symbols)
     + ")\n"

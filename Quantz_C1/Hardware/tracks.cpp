@@ -7,7 +7,7 @@
 #include <queue>
 #include <vector>
 using namespace std;
-constexpr int R = 20, W = 114 * R + 1, H = 96 * R + 1, N = W * H, L = 6;
+constexpr int R = 20, W = 114 * R + 1, H = 96 * R + 1, N = W * H, L = 8;
 constexpr double width[] = {.10, .25, .48};
 static int16_t field[3][L * N], drill[N];
 static int distanceTo[L * N], parentNode[L * N];

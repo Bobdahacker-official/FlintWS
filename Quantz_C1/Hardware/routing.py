@@ -10,7 +10,7 @@ def run(board, records, nets, pos, scratch):
     keys = [""] + list(nets)
     jobs = []
     planes = {
-        "GND": [k.In1_Cu, k.In5_Cu, k.In10_Cu],
+        "GND": [k.In1_Cu, k.In5_Cu, k.In10_Cu, k.In12_Cu, k.In14_Cu],
         "VIN": [k.In3_Cu],
         "3V3": [k.In8_Cu],
         "5V": [k.In7_Cu],
@@ -164,19 +164,26 @@ def run(board, records, nets, pos, scratch):
         if cols[0] == "T":
             for i in (4, 6):
                 ends[cols[1], cols[i], cols[i + 1]].add(cols[3])
+    # A plated, filled via can terminate off-centre within a rectangular land.
+    # Check its actual copper contact rather than rounding the pad centre.
+    lands = collections.defaultdict(list)
     for ref, p, n, x, y, w, h, drill, back in records:
         if n and not drill:
-            ends[str(keys.index(n)), str(round(20 * x)), str(round(20 * y))].add(
-                str(back)
-            )
+            lands[n].append((x, y, w / 2, h / 2, str(back)))
     for row in ans.splitlines():
         op, key, *args = row.split()
         n = keys[int(key)]
         if op == "F":
             raise ValueError(f"Open net {n} at {args}")
         if op == "V":
-            if n not in planes and len(ends[key, *args]) < 2:
-                continue
+            if n not in planes:
+                layers = ends[key, *args]
+                vx, vy = (int(q) / 20 for q in args)
+                for x, y, hw, hh, side in lands[n]:
+                    if abs(vx - x) <= hw and abs(vy - y) <= hh:
+                        layers.add(side)
+                if len(layers) < 2:
+                    continue
             v = k.PCB_VIA(board)
             v.SetPosition(pos(*(int(q) / 20 for q in args)))
             v.SetDrill(k.FromMM(0.2))
@@ -186,7 +193,16 @@ def run(board, records, nets, pos, scratch):
             width, layer, *xy = args
             v = k.PCB_TRACK(board)
             v.SetLayer(
-                [k.F_Cu, k.B_Cu, k.In2_Cu, k.In9_Cu, k.In4_Cu, k.In6_Cu][int(layer)]
+                [
+                    k.F_Cu,
+                    k.B_Cu,
+                    k.In2_Cu,
+                    k.In9_Cu,
+                    k.In4_Cu,
+                    k.In6_Cu,
+                    k.In11_Cu,
+                    k.In13_Cu,
+                ][int(layer)]
             )
             v.SetWidth(k.FromMM(float(width)))
             x, y, X, Y = [int(q) / 20 for q in xy]

@@ -20,13 +20,14 @@ meter{display:block;accent-color:#6af4d2;width:100%;height:10px}p{margin:6px 0}#
 <main hidden>
 <div class="bar"><h1>Board overview</h1><small id="cpuList"></small></div>
 <div class="grid" id="stats"></div>
+<section id="energy" hidden></section>
 <section><h2>CPU clusters</h2><div id="clusters"></div><small id="alert"></small></section>
 <form id="tune"><h2>Performance & cooling</h2>
 <div class="grid">
-<label>CPU profile<select id="mode"><option value="multicore">Multicore</option><option value="balanced">Balanced</option><option value="quiet">Quiet</option></select></label>
+<label>CPU profile<select id="mode"><option value="adaptive">Adaptive · 8 cores</option><option value="multicore">Multicore</option><option value="balanced">Balanced</option><option value="quiet">Quiet</option></select></label>
 <label>Minimum fan (%)<input id="floor" type="number" required min="25" max="100"></label>
-<label>Power target (W)<input id="limit" type="number" required min="10" max="40"></label>
-</div><small>Power control adjusts CPU frequency. USB devices and the SSD also draw from the supply.</small>
+<label>Power budget (W)<input id="limit" type="number" required min="10" max="40"></label>
+</div><small>Adaptive scales each CPU cluster with demand. Multicore keeps the performance governor active. USB devices and the SSD also draw from the supply.</small>
 <details><summary>Auxiliary PWM output</summary><label>Frequency (Hz)<input id="hz" type="number" required min="100" max="100000"></label>
 <label>Duty (%)<input id="duty" type="number" required min="0" max="100"></label></details>
 <button>Apply settings</button></form>
@@ -53,7 +54,10 @@ async function refresh(){
  el('stats').replaceChildren();el('clusters').replaceChildren();
  for(const [name,v,u] of [['CPU',a.cpu,' °C'],['Heatsink',s.sink,' °C'],['Fan',s.rpm,' rpm'],['Input',a.watts,' W']]){
  const box=line(el('stats'),'section','');line(box,'small',name);line(box,'output',v==null?'—':v+u)}
- for(const c of a.clusters||[]){line(el('clusters'),'p',c.error||('Cores '+c.cores+' · '+c.mhz+' MHz / '+c.cap+' MHz'));if(c.cap){const m=line(el('clusters'),'meter','');m.max=c.cap;m.value=c.mhz}}
+ const e=a.energy;
+ el('energy').hidden=e?.average_w==null;
+ if(e?.average_w!=null)el('energy').textContent='Input since controller start · '+(e.joules/3600).toFixed(3)+' Wh · '+e.average_w+' W average · '+Math.round(e.seconds)+' s sampled'+(e.gaps?' · '+e.gaps+' gaps':'');
+ for(const c of a.clusters||[]){line(el('clusters'),'p',c.error||('Cores '+c.cores+' · '+c.mhz+' MHz / '+c.cap+' MHz'+(c.governor?' · '+c.governor:'')));if(c.cap){const m=line(el('clusters'),'meter','');m.max=c.cap;m.value=c.mhz}}
  el('alert').textContent=!a.controller?.rpm&&s.stall?'Fan stalled':s.fan==null?'Controller offline · reduced CPU speed':s.tripped?'Watchdog triggered':'Fan '+s.fan+'% · CPU ceiling '+a.cap+'%';
  if(!loaded){for(const [k,v] of Object.entries(a.settings))el(k).value=v;loaded=true;message('')}
  }catch(e){el('state').textContent='Disconnected';message(e.message)}

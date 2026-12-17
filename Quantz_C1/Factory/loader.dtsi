@@ -1,0 +1,39 @@
+// SPDX-License-Identifier: GPL-2.0-or-later OR MIT
+#include "rk3588-u-boot.dtsi"
+/ {
+    model = "Quantz C1";
+    aliases { spi5 = &sfc; };
+};
+&sdhci {
+    cap-mmc-highspeed;
+    mmc-hs200-1_8v;
+};
+&fspim1_pins { bootph-pre-ram; bootph-some-ram; };
+&sfc {
+    pinctrl-names = "default";
+    pinctrl-0 = <&fspim1_pins>;
+    status = "okay";
+    bootph-pre-ram;
+    bootph-some-ram;
+    flash@0 {
+        compatible = "jedec,spi-nor";
+        reg = <0>;
+        bootph-pre-ram;
+        bootph-some-ram;
+        spi-max-frequency = <24000000>;
+        spi-rx-bus-width = <4>;
+        spi-tx-bus-width = <1>;
+    };
+};
+&pcie30phy { data-lanes = <1 1 1 1>; };
+&pcie3x4 { num-lanes = <4>; };
+&pcie3x2 { status = "disabled"; };
+&pcie2x1l1 { status = "disabled"; };
+&pcie2x1l0 { status = "disabled"; };
+
+// Keep the inherited supply phandle shared by both M.2 rails and the 5 V converter.
+&vcc_12v_dcin {
+    regulator-name = "c1_pd_15v";
+    regulator-min-microvolt = <15000000>;
+    regulator-max-microvolt = <15000000>;
+};

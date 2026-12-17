@@ -8,7 +8,7 @@ SYS = Path("/sys")
 DATA = Path("/persist/c1")
 RUN = Path("/run/c1")
 CONFIG = DATA / "settings.json"
-DEFAULT = dict(mode="multicore", floor=35, limit=28, hz=1000, duty=0)
+DEFAULT = dict(mode="adaptive", floor=35, limit=28, hz=1000, duty=0)
 stop = threading.Event()
 lock = threading.Lock()
 actions = threading.Lock()
@@ -20,7 +20,7 @@ secret = ""
 def valid(cfg):
     return (
         cfg.keys() == DEFAULT.keys()
-        and cfg["mode"] in ("balanced", "multicore", "quiet")
+        and cfg["mode"] in ("adaptive", "balanced", "multicore", "quiet")
         and all(
             type(cfg[k]) is int and lo <= cfg[k] <= hi
             for k, lo, hi in [
@@ -63,19 +63,49 @@ def temperature():
     return max(values, default=None)
 
 
+class Energy:
+    """Integrate the measured input rail only over continuous valid readings."""
+
+    def __init__(self):
+        self.previous = None
+        self.joules = 0.0
+        self.seconds = 0.0
+        self.gaps = 0
+
+    def record(self, now, watts):
+        if self.previous is not None:
+            before, last = self.previous
+            dt = now - before
+            if 0 < dt <= 5 and watts is not None:
+                self.joules += (watts + last) * dt / 2
+                self.seconds += dt
+            else:
+                self.gaps += 1
+        self.previous = (now, watts) if watts is not None else None
+        return dict(
+            joules=round(self.joules, 4),
+            seconds=round(self.seconds, 4),
+            gaps=self.gaps,
+            average_w=round(self.joules / self.seconds, 2) if self.seconds else None,
+        )
+
+
 class Budget:
     def __init__(self):
         self.ceiling = 100
 
     def step(self, cfg, temp, watts, stall):
-        if temp is None or temp >= 85 or stall:
+        if temp is None or temp >= 85 or stall or watts is None:
             self.ceiling = 50
         elif temp >= 79 or (watts is not None and watts > cfg["limit"]):
             self.ceiling = max(50, self.ceiling - 10)
         elif temp <= 73 and watts is not None and watts < cfg["limit"] - 1:
             self.ceiling = min(100, self.ceiling + 5)
         return min(
-            self.ceiling, {"quiet": 65, "balanced": 90, "multicore": 100}[cfg["mode"]]
+            self.ceiling,
+            {"adaptive": 100, "quiet": 65, "balanced": 90, "multicore": 100}[
+                cfg["mode"]
+            ],
         )
 
 
@@ -103,6 +133,7 @@ def apply(cap, mode):
                     cores=read(p / "affected_cpus"),
                     mhz=int(read(p / "scaling_cur_freq", "0")) // 1000,
                     cap=target // 1000,
+                    governor=read(p / "scaling_governor"),
                 )
             )
         except (OSError, ValueError) as exc:
@@ -115,6 +146,7 @@ def control():
 
     link = None
     budget = Budget()
+    energy = Energy()
     started = time.monotonic()
     try:
         while not stop.is_set():
@@ -176,9 +208,14 @@ def control():
                 sample = {}
             watts = (
                 round(sample["ma"] * sample["mv"] / 1e6, 2)
-                if sample.get("ma") is not None and sample.get("mv") is not None
+                if type(sample.get("ma")) is int
+                and sample["ma"] > 0
+                and type(sample.get("mv")) is int
+                and sample["mv"] > 0
                 else None
             )
+            reading = time.monotonic()
+            energy_status = energy.record(reading, watts)
             cap = budget.step(cfg, temp, watts, sample.get("stall", True))
             clusters = apply(cap, cfg["mode"])
             status = dict(
@@ -186,6 +223,8 @@ def control():
                 cpu=temp,
                 cap=cap,
                 watts=watts,
+                measured_at=reading,
+                energy=energy_status,
                 controller=sample,
                 clusters=clusters,
                 load=os.getloadavg()[0],

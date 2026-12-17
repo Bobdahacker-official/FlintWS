@@ -183,7 +183,7 @@ def draw(ref, x, y):
     k = (len(nets) + 1) // 2
     h = k * 1.27
     sx = f'(symbol "{ref}" (pin_names(offset 0.7))(in_bom no)(on_board no)(property "Reference" "{ref}" (at 0 0 0){font(1.27)})(property "Value" "{text}" (at 0 0 0){font(1.27)})(symbol "{ref}_0_1"(rectangle(start -16.51 {h})(end 16.51 {-h})(stroke(width 0.25)(type default))(fill(type background))))(symbol "{ref}_1_1"'
-    inst = f'(symbol(lib_id "C1:{ref}")(at {x:.2f} {y:.2f} 0)(unit 1)(in_bom no)(on_board no)(uuid {uid(ref)})(property "Reference" "{ref}" (at {x:.2f} {y-h-2:.2f} 0){font(1.27)})(property "Value" "{text}" (at {x:.2f} {y+h+2:.2f} 0){font(1.27)})'
+    inst = f'(symbol(lib_id "System:{ref}")(at {x:.2f} {y:.2f} 0)(unit 1)(in_bom no)(on_board no)(uuid {uid(ref)})(property "Reference" "{ref}" (at {x:.2f} {y-h-2:.2f} 0){font(1.27)})(property "Value" "{text}" (at {x:.2f} {y+h+2:.2f} 0){font(1.27)})'
     for i, net in enumerate(nets):
         side = i % 2
         dx = 20.32 * (2 * side - 1)
@@ -225,17 +225,17 @@ for i, ref in enumerate([r for r in blocks if not r.startswith("CN")]):
 title(
     20,
     405,
-    "REV A     /     System interconnect     /     Complete circuit design, power conversion and routing before fabrication.",
+    "REV A     /     System interconnect     /     See System.kicad_sch for device pin assignments.",
     1.6,
 )
-Path("C1.kicad_sym").write_text(
+Path("System.kicad_sym").write_text(
     "(kicad_symbol_lib(version 20231120)(generator quantz)\n" + "\n".join(lib) + ")"
 )
 sheet = f'(kicad_sch(version 20231120)(generator quantz)(uuid {root})(paper "A2")(lib_symbols '
 sheet += (
-    "\n".join(v.replace('(symbol "', '(symbol "C1:', 1) for v in lib)
+    "\n".join(v.replace('(symbol "', '(symbol "System:', 1) for v in lib)
     + ")\n"
     + "\n".join(objs)
     + '\n(sheet_instances(path "/"(page "1"))))'
 )
-Path("C1.kicad_sch").write_text(sheet)
+Path("System.kicad_sch").write_text(sheet)

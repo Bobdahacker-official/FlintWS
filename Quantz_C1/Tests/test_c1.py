@@ -4,7 +4,7 @@ from unittest.mock import patch
 
 root = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(root / d) for d in ("OS", "Firmware", "Hardware")]
-import c1, layout
+import c1, layout, sustain, compare_energy
 from policy import Supervisor
 
 
@@ -51,6 +51,48 @@ class Controller(unittest.TestCase):
         self.assertEqual(p.step(c1.DEFAULT, 30, 5, True), 50)
         self.assertFalse(c1.valid(dict(c1.DEFAULT, limit=500)))
 
+    def test_comparison(self):
+        with tempfile.TemporaryDirectory() as d:
+            a, b = Path(d) / "a.csv", Path(d) / "b.csv"
+            header = "seconds,volts,amps\n"
+            a.write_text(header + "0,5,1\n0.5,5,1\n1,5,1\n")
+            b.write_text(header + "0,10,0.5\n0.5,10,1.5\n")
+            result = compare_energy.compare(a, b, 100, 0.5)
+            self.assertEqual(result["c1_efficiency_ratio"], 1)
+            self.assertEqual(result["c1_speed_ratio"], 2)
+            self.assertEqual(result["c1_power_ratio"], 2)
+            for invalid in ["2,2,1", "0,5,1", "0.1,inf,1", "0.1,5,-1", "0.2,5,nan"]:
+                b.write_text(header + "0,5,1\n" + invalid + "\n")
+                with self.assertRaises(ValueError):
+                    compare_energy.compare(a, b, 100, 0.5)
+
+    def test_input_energy(self):
+        e = c1.Energy()
+        self.assertIsNone(e.record(1, 10)["average_w"])
+        self.assertEqual(e.record(3, 20)["joules"], 30)
+        self.assertEqual(e.record(5, None)["gaps"], 1)
+        e.record(7, 12)
+        self.assertEqual(e.record(15, 12)["gaps"], 2)
+        self.assertEqual(
+            e.record(17, 12), dict(joules=54, seconds=4, gaps=2, average_w=13.5)
+        )
+        self.assertEqual(c1.Budget().step(c1.DEFAULT, 60, None, False), 50)
+
+    def test_benchmark_meter(self):
+        def reading(t, gaps=0):
+            return dict(
+                measured_at=t,
+                watts=12,
+                energy=dict(seconds=t, joules=12 * t, gaps=gaps),
+            )
+
+        a = reading(2)
+        self.assertEqual(
+            sustain.efficiency(a, reading(32), 3, 33, 3600)["mib_per_joule"], 10
+        )
+        for invalid in ({}, reading(22), reading(32, 1), reading(1)):
+            self.assertIsNone(sustain.efficiency(a, invalid, 3, 33, 3600))
+
     def test_clusters(self):
         with tempfile.TemporaryDirectory() as d, patch.object(c1, "SYS", Path(d)):
             for n, cores in [(0, "0 1 2 3"), (4, "4 5"), (6, "6 7")]:
@@ -65,6 +107,9 @@ class Controller(unittest.TestCase):
                     scaling_cur_freq="1400000",
                 ).items():
                     (p / key).write_text(val)
+            result = c1.apply(100, "adaptive")
+            self.assertEqual([x["governor"] for x in result], ["schedutil"] * 3)
+            self.assertEqual([x["cap"] for x in result], [1800] * 3)
             self.assertEqual([x["cap"] for x in c1.apply(90, "balanced")], [1400] * 3)
             self.assertEqual((p / "scaling_governor").read_text(), "schedutil")
             self.assertEqual([x["cap"] for x in c1.apply(100, "multicore")], [1800] * 3)

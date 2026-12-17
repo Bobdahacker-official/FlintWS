@@ -1,29 +1,90 @@
-Group,Qty,Selection,Design requirement
-M1,1,FriendlyElec CM3588 standard,8 GB LPDDR4X with 64 GB eMMC by default or 4 GB variant
-CN1-CN4,4,Hirose DF40HC(3.0)-100DS-0.4V(51),Verify stack and orientation against chosen module revision
-J1,1,Dual USB Type A SuperSpeed,Separate current limit switch per port
-J2,1,Dual USB Type A high speed,Hub ports 1 and 2
-J3,1,USB Type C 24 contact,Type C0 DRD plus FUSB302B and reverse blocking source switch
-J4,1,microSD push-push,SDMMC and card detect
-J5,1,USB Type C PD sink,15 V 3 A contract required before enabling load
-J6 J7,2,Full size HDMI Type A,ESD and DDC interface per CM3588 NAS HDMI TX sheets
-J8,1,2.5G integrated magnetics RJ45,RTL8125 already on module
-J9,1,2x20 2.54 mm,3.3 V signal levels with removable extension for tall enclosure
-J10,1,M.2 Key M 2280,Gen3 x4 plus heatsink clearance
-J11,1,M.2 Key E 2230,PCIe x1 and USB 2
-Radio,1,Intel AX210NGW,Two separate internal dual-band antennas with I-PEX MHF4 leads
-BT1,1,Tabbed insulated CR1220,3 V primary cell pack to VBAT_RTC with blocking protection
-U1,1,Seeed XIAO RP2040,Internal USB data harness to hub port 4
-U2,1,Microchip USB2514B,Self powered 4-port USB 2.0 hub with 24 MHz reference
-U3,1,STUSB4500,Nonvolatile sink policy and hardware power-good qualification
-Protection,1,TPS2663 family,Reverse isolation and current limiting per exact suffix
-V12,1,LM61460,15 V to 12 V bus upstream of shunt
-U4 U5,2,LM61460,12 V to separate 5 V and 3.3 V rails
-SPI,1,W25Q128JW,1.8 V 16 MiB quad SPI flash on FSPI M1
-U6,1,INA226,Address 0x40
-Rsh,1,5 milliohm 1 percent 1 W,Four-terminal shunt with Kelvin sense
-CLK,1,9FGV0441,100 MHz LP-HCSL clock generator with common reference outputs
-FAN,1,40x40x10 mm 5 V PWM,Open-collector tach with two pulses per revolution
-NTC,1,10k B3950,Attach to spreader near SoC
-Q1 Q2,2,2N7002,Open drain gates for PWM and reset
-SW1-SW4,4,Side tactile switch,Power reset mask and recovery
+Quantity,Part or value,Footprint,References
+4,DF40HC(3.0)-100DS-0.4V(51),Quantz:DF40HC_100DS,CN1 CN2 CN3 CN4
+4,M3,MountingHole:MountingHole_3.2mm_M3,MH1 MH2 MH3 MH4
+4,M2,MountingHole:MountingHole_2.2mm_M2,MH5 MH6 MH7 MH8
+1,GPIO 2x20,Connector_PinHeader_2.54mm:PinHeader_2x20_P2.54mm_Vertical,J9
+1,48406-0001,Connector_USB:USB3_A_Molex_48406-0001_Horizontal_Stacked,J1
+1,61400826021,Quantz:Wuerth_61400826021_C1,J2
+1,12401548E4-2A,Connector_USB:USB_C_Receptacle_Amphenol_12401548E4-2A,J3
+1,DM3AT-SF-PEJM5,Connector_Card:microSD_HC_Hirose_DM3AT-SF-PEJM5,J4
+1,22R,Resistor_SMD:R_0402_1005Metric,R1
+17,100n,Capacitor_SMD:C_0402_1005Metric,C1 C3 C4 C5 C6 C7 C11 C21 C22 C23 C24 C25 C26 C31 C38 C46 C48
+2,10u,Capacitor_SMD:C_0603_1608Metric,C2 C42
+1,USB4105-GF-A,Connector_USB:USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal,J5
+2,10029449-x01xLF,Connector_Video:HDMI_A_Amphenol_10029449-x01xLF_Horizontal,J6 J7
+4,BSS138,Package_TO_SOT_SMD:SOT-23,Q5 Q6 Q7 Q8
+9,4k7,Resistor_SMD:R_0402_1005Metric,R20 R22 R26 R28 R10 R11 R50 R51 R52
+4,2k2,Resistor_SMD:R_0402_1005Metric,R21 R23 R27 R29
+22,10k,Resistor_SMD:R_0402_1005Metric,R24 R30 R4 R5 R13 R15 R16 R17 R18 R35 R37 R38 R39 R40 R41 R43 R44 R45 R46 R47 R48 R49
+2,18k,Resistor_SMD:R_0402_1005Metric,R25 R31
+2,100mA PTC,Fuse:Fuse_1206_3216Metric,F1 F2
+1,LPJM4938GENL,Quantz:LPJM4938GENL,J8
+2,560R,Resistor_SMD:R_0402_1005Metric,R2 R3
+1,M.2 M 2280,Quantz:M2_Key_M,J10
+1,M2 SSD,Quantz:M2_Boss,MH9
+1,M.2 E 2230,Quantz:M2_Key_E,J11
+1,M2 radio,Quantz:M2_Boss,MH10
+1,EVQPUJ PWR,Button_Switch_SMD:Panasonic_EVQPUJ_EVQPUA,SW1
+1,EVQPUJ RESET,Button_Switch_SMD:Panasonic_EVQPUJ_EVQPUA,SW2
+1,EVQPUJ MASK,Button_Switch_SMD:Panasonic_EVQPUJ_EVQPUA,SW3
+1,EVQPUJ REC,Button_Switch_SMD:Panasonic_EVQPUJ_EVQPUA,SW4
+1,Keystone 3000 CR1220,Battery:BatteryHolder_Keystone_3000_1x12mm,BT1
+1,BAT54J,Diode_SMD:D_SOD-323,D1
+1,Debug 3.3V,Connector_JST:JST_SH_BM03B-SRSS-TB_1x03-1MP_P1.00mm_Vertical,J12
+1,XIAO RP2040,Quantz:XIAO_RP2040,U1
+1,RP2040 USB,Connector_JST:JST_SH_BM04B-SRSS-TB_1x04-1MP_P1.00mm_Vertical,J13
+1,PWM fan,Connector_JST:JST_SH_BM04B-SRSS-TB_1x04-1MP_P1.00mm_Vertical,J14
+1,10k NTC B3950,Connector_JST:JST_SH_BM02B-SRSS-TB_1x02-1MP_P1.00mm_Vertical,J15
+1,Aux SPI PWM,Connector_JST:JST_SH_BM05B-SRSS-TB_1x05-1MP_P1.00mm_Vertical,J16
+2,2N7002,Package_TO_SOT_SMD:SOT-23,Q1 Q2
+2,100R,Resistor_SMD:R_0402_1005Metric,R6 R8
+5,100k,Resistor_SMD:R_0402_1005Metric,R7 R9 R33 R34 R53
+1,330R,Resistor_SMD:R_0402_1005Metric,R12
+1,Service,Connector_JST:JST_SH_BM02B-SRSS-TB_1x02-1MP_P1.00mm_Vertical,J17
+1,WSK2512 5m 1%,Resistor_SMD:R_Shunt_Vishay_WSK2512_6332Metric_T1.19mm,R14
+1,INA226AIDGS,Package_SO:VSSOP-10_3x3mm_P0.5mm,U6
+1,10n,Capacitor_SMD:C_0402_1005Metric,C8
+1,W25Q128JWIQ,Package_SO:SOIC-8_5.3x5.3mm_P1.27mm,U7
+1,TLV75518PDBV,Package_TO_SOT_SMD:SOT-23-5,U8
+11,1u,Capacitor_SMD:C_0402_1005Metric,C9 C10 C27 C28 C32 C33 C39 C41 C43 C47 C49
+1,STUSB4500QTR,Package_DFN_QFN:QFN-24-1EP_4x4mm_P0.5mm_EP2.7x2.7mm,U3
+3,1u 25V,Capacitor_SMD:C_0603_1608Metric,C12 C13 C14
+1,1k,Resistor_SMD:R_0402_1005Metric,R32
+1,BZT52C10,Diode_SMD:D_SOD-123,D2
+2,AO4407A,Package_SO:SOIC-8_3.9x4.9mm_P1.27mm,Q3 Q4
+2,GND,TestPoint:TestPoint_Pad_D1.0mm,TP1 TP11
+1,PD_SDA,TestPoint:TestPoint_Pad_D1.0mm,TP2
+1,PD_SCL,TestPoint:TestPoint_Pad_D1.0mm,TP3
+1,PD_RST,TestPoint:TestPoint_Pad_D1.0mm,TP4
+1,PDO2_N,TestPoint:TestPoint_Pad_D1.0mm,TP5
+1,RPM5.0-6.0,Converter_DCDC:Converter_DCDC_RECOM_RPMx.x-x.0,U4
+2,10u 25V,Capacitor_SMD:C_1206_3216Metric,C15 C18
+4,22u 10V,Capacitor_SMD:C_1206_3216Metric,C16 C17 C19 C20
+1,RPM3.3-6.0,Converter_DCDC:Converter_DCDC_RECOM_RPMx.x-x.0,U5
+1,USB2514B-I-M2,Package_DFN_QFN:QFN-36-1EP_6x6mm_P0.5mm_EP3.7x3.7mm,U2
+1,24MHz CL12p,Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm,Y1
+2,18p,Capacitor_SMD:C_0402_1005Metric,C29 C30
+1,12k 1%,Resistor_SMD:R_0402_1005Metric,R36
+1,15k,Resistor_SMD:R_0402_1005Metric,R42
+1,TPS2066D,Package_SO:SOIC-8_3.9x4.9mm_P1.27mm,U9
+4,47u 10V,Capacitor_SMD:C_1206_3216Metric,C34 C35 C36 C37
+1,TPS2052BD,Package_SO:SOIC-8_3.9x4.9mm_P1.27mm,U10
+1,FUSB302BMPX,Package_DFN_QFN:WQFN-14-1EP_2.5x2.5mm_P0.5mm_EP1.45x1.45mm,U11
+1,TPS2051BDBV,Package_TO_SOT_SMD:SOT-23-5,U12
+1,10u,Capacitor_SMD:C_0402_1005Metric,C40
+1,AP22811AW5,Package_TO_SOT_SMD:SOT-23-5,U13
+1,VBAT,TestPoint:TestPoint_Pad_D1.0mm,TP6
+1,VIN,TestPoint:TestPoint_Pad_D1.0mm,TP7
+1,3V3,TestPoint:TestPoint_Pad_D1.0mm,TP8
+1,5V,TestPoint:TestPoint_Pad_D1.0mm,TP9
+1,FLASH_1V8,TestPoint:TestPoint_Pad_D1.0mm,TP10
+1,RUN_EN,TestPoint:TestPoint_Pad_D1.0mm,TP12
+1,PWR3,TestPoint:TestPoint_Pad_D1.0mm,TP13
+1,PI6C557-05BLE,Package_SO:TSSOP-20_4.4x6.5mm_P0.65mm,U14
+1,25MHz CL8p,Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm,Y2
+2,12p,Capacitor_SMD:C_0402_1005Metric,C44 C45
+1,475R 1%,Resistor_SMD:R_0402_1005Metric,R54
+6,33R 1%,Resistor_SMD:R_0402_1005Metric,R55 R57 R59 R61 R63 R65
+6,49R9 1%,Resistor_SMD:R_0402_1005Metric,R56 R58 R60 R62 R64 R66
+1,TX0 mode,TestPoint:TestPoint_Pad_D1.0mm,TP14
+1,TX1 mode,TestPoint:TestPoint_Pad_D1.0mm,TP15

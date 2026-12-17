@@ -1,14 +1,12 @@
 # Quantz C1 · Rev A
 
-**[Hardware gallery](Quantz_C1/Hardware/gallery/)** · [Detailed GLB](Quantz_C1/Studio/C1-detail.glb)
+**[Download the KiCad project](https://github.com/Bobdahacker-official/FlintWS/raw/refs/heads/quantz-c1-rev-a/Quantz_C1/Hardware/Quantz-C1-KiCad.zip)** · [PCB](Quantz_C1/Hardware/C1.kicad_pcb) · [Schematic](Quantz_C1/Hardware/C1.pdf) · [Parts](Quantz_C1/Hardware/BOM.csv)
 
-**[C1 development files](Quantz_C1/)** · [Carrier schematic](Quantz_C1/Hardware/C1.pdf) · [Bare](Quantz_C1/Hardware/Bare.step) · [Case](Quantz_C1/Case/) · [Full](Quantz_C1/Full/) · [OS and recovery](Quantz_C1/Factory/)
+[![Quantz C1 bare carrier](Quantz_C1/Hardware/gallery/bare-photo.webp)](Quantz_C1/Hardware/)
 
-[![Quantz C1 bare carrier](Quantz_C1/Hardware/gallery/bare-photo.webp)](Quantz_C1/Hardware/gallery/)
+The 114 × 96 mm C1 carrier connects an eight-core CM3588 to PCIe x4 NVMe, AX210 wireless, 2.5 Gb Ethernet, dual HDMI and four USB-A ports. A separate USB-C data port handles recovery. The rear USB-C input supplies power.
 
-[Mechanical plan](Quantz_C1/Hardware/Plan.svg)
-
-This branch contains the C1 interface design, mechanical layout, thermal controller and Linux integration. PCB routing and board bring-up are still in progress.
+[Hardware](Quantz_C1/Hardware/) · [Case](Quantz_C1/Case/) · [Full assembly](Quantz_C1/Full/) · [Gallery](Quantz_C1/Hardware/gallery/) · [Offline 3D viewer](https://github.com/Bobdahacker-official/FlintWS/raw/refs/heads/quantz-c1-rev-a/Quantz_C1/Studio/Quantz-C1-Studio.html?download=1) · [Linux and firmware](Quantz_C1/)
 
 ---
 

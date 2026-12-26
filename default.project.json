@@ -1,0 +1,31 @@
+{
+  "name": "AtlanticRestaurant",
+  "tree": {
+    "$className": "DataModel",
+    "Workspace": {
+      "$className": "Workspace",
+      "$properties": {"Gravity":196.2,"FallenPartsDestroyHeight":-100,"StreamingEnabled":false}
+    },
+    "Lighting": {"$className":"Lighting"},
+    "SoundService": {"$className":"SoundService"},
+    "TextChatService": {
+      "$className":"TextChatService",
+      "$properties":{"ChatVersion":"TextChatService","CreateDefaultTextChannels":true,"CreateDefaultCommands":true}
+    },
+    "ReplicatedStorage": {
+      "$className":"ReplicatedStorage",
+      "Shared":{"$path":"src/Shared"}
+    },
+    "ServerScriptService":{"$className":"ServerScriptService","$path":"src/Server"},
+    "StarterPlayer":{
+      "$className":"StarterPlayer",
+      "$properties":{"CameraMaxZoomDistance":45,"CameraMinZoomDistance":0.5},
+      "StarterPlayerScripts":{
+        "$className":"StarterPlayerScripts",
+        "$path":"src/Client",
+        "Piano":{"$path":"src/Audio/Piano.client.luau"}
+      }
+    },
+    "StarterGui":{"$className":"StarterGui"}
+  }
+}

@@ -1,0 +1,219 @@
+local U = require(script.Parent:WaitForChild("HarborUI"))
+local labels = {
+	Prep = "Prep island",
+	Grill = "Grill",
+	Oven = "Ovens",
+	Drink = "Drinks bar",
+	Plate = "Plating counter",
+	Fryer = "Fryer",
+	Wash = "Dish pit",
+}
+local verbs = { Prep = "Prep", Grill = "Grill", Oven = "Bake", Drink = "Pour", Fryer = "Fry", Plate = "Plate order" }
+local function gauge(a, b, t)
+	local band = b:row(56, U.white, U.hair)
+	local label = U.label(band, 10, 3, b.w - 20, 28, "", 16, U.navy, U.bold, Enum.TextXAlignment.Center)
+	local length = b.w - 26
+	local strip = U.box(band, 13, 33, length, 12, U.gold, 5)
+	U.box(strip, length / 1.5, 0, length * 0.3 / 1.5, 12, U.sea)
+	U.box(strip, length * 1.3 / 1.5, 0, length * 0.2 / 1.5, 12, U.rose)
+	local cursor = U.box(strip, -3, -5, 6, 22, U.navy, 3, U.white)
+	local last
+	local function step(time)
+		local elapsed = math.max(0, time - t.started)
+		local ratio = elapsed / t.duration
+		cursor.Position = U.px(length * math.clamp(ratio / 1.5, 0, 1) - 3, -5)
+		local tenth = math.floor(elapsed * 10)
+		if tenth == last then
+			return
+		end
+		last = tenth
+		if ratio < 1 then
+			label.Text = string.format("%s     %.1fs to go", labels[t.stage], t.duration - elapsed)
+		elseif ratio <= 1.3 then
+			label.TextColor3 = U.sea
+			label.Text = string.format("Finish now     %.1fs", t.duration * 1.3 - elapsed)
+		else
+			label.TextColor3 = U.rose
+			label.Text = "Missed the window"
+		end
+		if t.targetTemp then
+			label.Text ..= string.format("   /   %d°C", math.floor(t.targetTemp * math.min(ratio, 1.5)))
+		end
+	end
+	step(workspace:GetServerTimeNow())
+	table.insert(a.timers, step)
+end
+return function(a)
+	local function ticket(b, t)
+		local me = a.state.me
+		local dishes = {}
+		for _, item in t.items do
+			table.insert(dishes, a.config.ById[item].name)
+		end
+		local subtitle = table.concat(dishes, ", ")
+		if t.note and t.note ~= "" then
+			subtitle ..= "\nKitchen note — " .. t.note
+		end
+		local label = if t.carrier then "With " .. t.carrier else t.stage .. "   /   " .. t.quality
+		b:card("#" .. t.id .. "    Table " .. t.tableId, subtitle, label, nil, t.quality == "Burnt" and U.rose or U.sea)
+		if t.stage == "Delivery" then
+			if t.id == me.tray then
+				b:primary("Serve at table " .. t.tableId, function()
+					a.send("Serve", { tableId = t.tableId }, a.close)
+				end)
+			end
+		elseif t.stage == "Ready" then
+			b:primary("Pick up at the counter", function()
+				a.send("Pickup", { ticketId = t.id }, function()
+					if a.route == "Station" or a.route == "KDS" then
+						a.close()
+					end
+				end)
+			end)
+		elseif labels[t.stage] then
+			if t.started and t.duration then
+				gauge(a, b, t)
+			end
+			local action = if t.started
+				then "Finish"
+				elseif t.stage == "Plate" then verbs.Plate
+				else "Start " .. verbs[t.stage]
+			if t.duration and not t.started and not (me.passes.Chef and t.stage == "Prep") then
+				action ..= "   /   " .. t.duration .. "s"
+			end
+			b:primary(action, function()
+				a.send("Cook", { ticketId = t.id, station = t.stage })
+			end, t.started and U.sea or U.gold)
+			b:copy(table.concat(t.stations, "  →  "), 15, U.slate)
+		end
+		b:row(1, U.hair)
+	end
+	local function display(b, f)
+		local station = if a.route == "Station" then a.station else nil
+		if a.state.me.shift == "Guest" then
+			b:copy("Clock in to start cooking and serving.")
+			f:primary("Go to staff room", function()
+				a.go("Shift")
+			end)
+			return
+		end
+		local count = 0
+		if station == "Wash" then
+			for _, d in a.state.tables do
+				if d.status == "Needs Cleaning" then
+					count += 1
+					b:card("Table " .. d.id, "Dishes to wash", "Wash", function()
+						a.send("Clean", { tableId = d.id })
+					end)
+				end
+			end
+			if count == 0 then
+				b:copy("All dishes are clean.")
+			end
+		else
+			for _, t in a.state.tickets do
+				if t.stage == "Served" then
+					continue
+				end
+				if station and t.stage ~= station and not (station == "Plate" and t.stage == "Ready") then
+					continue
+				end
+				count += 1
+				ticket(b, t)
+			end
+			if count == 0 then
+				b:copy(
+					station and "No orders at this station." or "No open tickets. Take an order beside a seated party."
+				)
+			elseif station ~= "Plate" then
+				b:copy("Work beside the station on the ticket. Press Finish when the marker reaches green.")
+			end
+		end
+		if station then
+			f:primary("All kitchen tickets", function()
+				a.go("KDS")
+			end, U.navy)
+			return labels[station]
+		else
+			f:actions({
+				{
+					"Staff room",
+					function()
+						a.go("Shift")
+					end,
+				},
+				{
+					"Table map",
+					function()
+						a.go("Host")
+					end,
+					U.gold,
+				},
+			})
+		end
+		return nil
+	end
+	a.pages.KDS = display
+	a.pages.Station = display
+
+	function a.pages.Shift(b, f)
+		local me = a.state.me
+		local status = if me.shift == "Guest" then "Off duty" else "On shift as " .. me.shift
+		b:card(me.role .. "   /   " .. status, "Tips earned   $" .. me.tips, me.points .. " points", nil, U.sea)
+		if me.nextPoints > 0 then
+			local target = "Next milestone"
+			for _, v in a.config.Promotions do
+				if v.points == me.nextPoints then
+					target = v.role
+				end
+			end
+			b:heading(target .. "    /    " .. (me.nextPoints - me.points) .. " points to go")
+			b:bar(me.points / me.nextPoints)
+		elseif me.points >= a.config.Promotions[#a.config.Promotions].points then
+			b:copy("You've earned every shift promotion.")
+		end
+		local jobDescriptions = {
+			Host = "Meet parties at the podium and assign tables.",
+			Server = "Take orders, carry trays and clear the tables.",
+			Chef = "Prep and cook each ticket, then plate it for pickup.",
+		}
+		if not me.eligible then
+			b:copy("Clocking in requires a staff rank in the restaurant group.")
+		end
+		for _, role in { "Host", "Server", "Chef" } do
+			if not me.eligible then
+				b:card(role, jobDescriptions[role], "Staff only", nil, U.slate)
+			elseif me.shift == role then
+				b:card(role, jobDescriptions[role], "On duty", nil, U.sea)
+			else
+				b:card(role, jobDescriptions[role], me.shift == "Guest" and "Clock in" or "Switch", function()
+					a.send("Shift", { role = role })
+				end)
+			end
+		end
+		if me.shift ~= "Guest" then
+			b:primary("End shift", function()
+				a.send("Shift", { role = "Guest" })
+			end, U.white)
+			f:actions({
+				{
+					"Host stand",
+					function()
+						a.go("Host")
+					end,
+				},
+				{
+					"Kitchen tickets",
+					function()
+						a.go("KDS")
+					end,
+					U.gold,
+				},
+			})
+		else
+			f:primary("Back to Atlantic", function()
+				a.go("Home")
+			end, U.navy)
+		end
+	end
+end

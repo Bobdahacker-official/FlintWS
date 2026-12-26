@@ -1,0 +1,5 @@
+require("./simulation")()
+local ui = require("./interface")
+ui(360, 730)
+ui(844, 360)
+ui(1920, 1080)

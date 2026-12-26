@@ -62,6 +62,10 @@ return function(a)
 					a.send("Serve", { tableId = t.tableId }, a.close)
 				end)
 			end
+		elseif t.stage == "Ready" and me.shift ~= "Server" then
+			b:primary("Switch to server for pickup", function()
+				a.go("Shift")
+			end, U.white)
 		elseif t.stage == "Ready" then
 			b:primary("Pick up at the counter", function()
 				a.send("Pickup", { ticketId = t.id }, function()
@@ -70,6 +74,13 @@ return function(a)
 					end
 				end)
 			end)
+		elseif labels[t.stage] and me.shift ~= "Chef" then
+			if t.started and t.duration then
+				gauge(a, b, t)
+			end
+			b:primary("Switch to chef to cook", function()
+				a.go("Shift")
+			end, U.white)
 		elseif labels[t.stage] then
 			if t.started and t.duration then
 				gauge(a, b, t)
@@ -98,7 +109,13 @@ return function(a)
 			return
 		end
 		local count = 0
-		if station == "Wash" then
+		if station == "Wash" and a.state.me.shift ~= "Server" then
+			b:copy("Servers clear tables and wash dishes.")
+			f:primary("Switch to server", function()
+				a.go("Shift")
+			end, U.gold)
+			return "Dish pit"
+		elseif station == "Wash" then
 			for _, d in a.state.tables do
 				if d.status == "Needs Cleaning" then
 					count += 1
@@ -158,19 +175,35 @@ return function(a)
 
 	function a.pages.Shift(b, f)
 		local me = a.state.me
-		local status = if me.shift == "Guest" then "Off duty" else "On shift as " .. me.shift
-		b:card(me.role .. "   /   " .. status, "Tips earned   $" .. me.tips, me.points .. " points", nil, U.sea)
-		if me.nextPoints > 0 then
-			local target = "Next milestone"
-			for _, v in a.config.Promotions do
-				if v.points == me.nextPoints then
-					target = v.role
-				end
-			end
-			b:heading(target .. "    /    " .. (me.nextPoints - me.points) .. " points to go")
-			b:bar(me.points / me.nextPoints)
-		elseif me.points >= a.config.Promotions[#a.config.Promotions].points then
-			b:copy("You've earned every shift promotion.")
+		local title = b:row(98, U.navy)
+		U.bookplate(title, b.w, 98)
+		local space = b.w - 153
+		U.fit(U.label(title, 15, 12, space, 20, (me.groupRole or me.role):upper(), 14, U.gold, U.bold), 11, 14)
+		U.fit(U.label(title, 15, 32, space, 31, me.badge, 28, U.paper, U.serif), 14, 28)
+		U.fit(
+			U.label(
+				title,
+				15,
+				65,
+				space,
+				22,
+				me.points .. " points     $" .. me.tips .. " in tips",
+				15,
+				U.white,
+				U.medium
+			),
+			11,
+			15
+		)
+		local target = a.config.ServiceGrades[me.career.grade + 1]
+		if target then
+			b:copy(
+				"Next title   " .. target.title .. "     " .. math.max(0, target.points - me.points) .. " points left",
+				15,
+				U.navy,
+				U.medium
+			)
+			b:bar(me.points / target.points)
 		end
 		local jobDescriptions = {
 			Host = "Meet parties at the podium and assign tables.",
@@ -181,8 +214,10 @@ return function(a)
 			b:copy("Clocking in requires a staff rank in the restaurant group.")
 		end
 		for _, role in { "Host", "Server", "Chef" } do
-			if not me.eligible then
-				b:card(role, jobDescriptions[role], "Staff only", nil, U.slate)
+			if not me.jobs[role] then
+				b:card(role, jobDescriptions[role], "Training", function()
+					a.go("Careers")
+				end, U.white)
 			elseif me.shift == role then
 				b:card(role, jobDescriptions[role], "On duty", nil, U.sea)
 			else
@@ -191,6 +226,9 @@ return function(a)
 				end)
 			end
 		end
+		b:primary("Training and promotions", function()
+			a.go("Careers")
+		end, U.navy)
 		if me.shift ~= "Guest" then
 			b:primary("End shift", function()
 				a.send("Shift", { role = "Guest" })

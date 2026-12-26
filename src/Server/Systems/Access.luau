@@ -33,7 +33,7 @@ Access.nodes = {
 }
 function Access.can(profile, node)
 	local required = Access.nodes[node]
-	return required ~= nil and profile ~= nil and ranks[profile.role] >= ranks[required]
+	return required ~= nil and profile ~= nil and ranks[profile.groupRole or profile.role] >= ranks[required]
 end
 function Access.resolve(onResolved)
 	for _, name in Config.Founders do
@@ -70,33 +70,37 @@ function Access.group(player, settings)
 	return oldOk and rank or 0
 end
 function Access.refresh(player, p, settings)
-	local role = "Guest"
-	local nextPoints = 0
+	local groupRole = "Guest"
+	if not p.career then
+		p.career = { applied = false, grade = 0, counts = { Host = 0, Server = 0, Chef = 0 }, certified = {} }
+	end
 	local eligible = p.owner or settings.groupId == 0 or p.rank >= settings.minRank
 	if eligible then
-		for _, title in Config.Promotions do
-			if title.points > p.points then
-				nextPoints = title.points
-				break
-			end
-			if p.shift ~= "Guest" or p.rank > 0 then
-				role = title.role
-			end
-		end
 		for _, title in Config.GroupRoles do
 			if title.rank > p.rank then
 				break
 			end
-			if ranks[title.role] > ranks[role] then
-				role = title.role
-			end
+			groupRole = title.role
 		end
 	end
-	p.nextPoints = nextPoints
-	p.role = p.owner and "Owner" or role
 	p.eligible = eligible
+	p.groupRole = p.owner and "Owner" or groupRole
+	p.role = if p.groupRole == "Guest" and p.shift ~= "Guest" and eligible then "Trainee" else p.groupRole
+	local nextGrade = Config.ServiceGrades[p.career.grade + 1]
+	p.nextPoints = nextGrade and nextGrade.points or 0
+	local grade = Config.ServiceGrades[p.career.grade]
+	p.badge = grade and grade.title or "Trainee"
+	p.jobs = {}
+	for _, roleName in { "Host", "Server", "Chef" } do
+		local threshold = roleName == "Chef" and ranks.Chef or ranks.Server
+		p.jobs[roleName] = eligible
+			and (settings.groupId == 0 or ranks[p.groupRole] >= threshold or p.career.certified[roleName] == true)
+	end
+	player:SetAttribute("StaffTitle", p.badge)
+	player:SetAttribute("GroupRank", p.rank)
+	player:SetAttribute("GroupRole", p.groupRole)
 	p.admin = Access.can(p, "admin.panel")
-	p.staff = p.owner or (p.rank >= settings.minRank) or (eligible and p.shift ~= "Guest")
+	p.staff = p.admin or (p.shift ~= "Guest" and p.jobs[p.shift] == true)
 	p.security = p.admin or p.passes.Security == true
 	p.access = {}
 	for node in Access.nodes do

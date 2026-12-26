@@ -6,6 +6,7 @@ local Access = require(script.Parent.Access)
 local Guard = require(script.Parent.Guard)
 local Moderation = require(script.Parent.Moderation)
 local Service = require(script.Parent.Service)
+local Staff = require(script.Parent.Staff)
 local Storage = require(script.Parent.Storage)
 local Main = {}
 local actions = {
@@ -104,7 +105,7 @@ local function assignRank(ctx, player, p)
 	end
 	p.rank = rank
 	ctx.refresh(player)
-	if not p.eligible and p.shift ~= "Guest" then
+	if p.shift ~= "Guest" and not p.jobs[p.shift] then
 		Service.Shift(ctx, player, p, { role = "Guest" })
 	end
 	ctx.extras.dress(player, p, s)
@@ -124,7 +125,7 @@ local function update(ctx, record)
 		if refreshGroup then
 			p.rank = 0
 			ctx.refresh(player)
-			if not p.eligible and p.shift ~= "Guest" then
+			if p.shift ~= "Guest" and not p.jobs[p.shift] then
 				Service.Shift(ctx, player, p, { role = "Guest" })
 			end
 		end
@@ -200,13 +201,24 @@ local function snapshot(ctx, p)
 			"muted",
 			"jailed",
 			"frozen",
+			"jobs",
+			"career",
+			"review",
+			"attending",
+			"lesson",
+			"rank",
+			"badge",
+			"groupRole",
 		}
 	do
 		me[key] = p[key]
 	end
+	Staff.summary(p, me)
 	local players, tickets = {}, {}
 	for player, other in ctx.profiles do
-		table.insert(players, { id = other.id, name = player.Name, role = other.role, shift = other.shift })
+		local row = Staff.row(ctx, other, p.admin)
+		row.name = player.Name
+		table.insert(players, row)
 	end
 	table.sort(players, function(a, b)
 		return a.name < b.name
@@ -227,6 +239,7 @@ local function snapshot(ctx, p)
 		tables = ctx.tables,
 		tickets = tickets,
 		queue = ctx.queue,
+		training = ctx.training,
 		stock = ctx.stock,
 		settings = ctx.settings,
 		audit = p.admin and ctx.history or {},
@@ -242,6 +255,9 @@ local function run(ctx, player, p, action, data)
 	end
 	if p.jailed then
 		return false, "Please wait until your time-out ends."
+	end
+	if action == "Career" then
+		return Staff.run(ctx, player, p, data)
 	end
 	if actions[action] then
 		return Service[action](ctx, player, p, data)
@@ -317,6 +333,7 @@ local function join(ctx, player)
 		muted = false,
 		session = session,
 		points = data.points or 0,
+		career = data.career,
 		tips = data.tips or 0,
 		preferences = { sound = pref.sound ~= false, motion = pref.motion ~= false, jar = pref.jar or "Brass" },
 		activity = workspace:GetServerTimeNow(),
@@ -367,6 +384,7 @@ local function leave(ctx, player)
 		return
 	end
 	ctx.saving += 1
+	Staff.sweep(ctx, p)
 	Service.leave(ctx, p)
 	ctx.profiles[player] = nil
 	Storage.save(p, true)
@@ -375,6 +393,7 @@ end
 local function jobs(ctx)
 	task.spawn(function()
 		while task.wait(1) and not ctx.closing do
+			Staff.sweep(ctx)
 			local ok, err = pcall(Service.sweep, ctx)
 			if not ok then
 				warn("Atlantic service", err)
@@ -429,6 +448,7 @@ function Main.start(extras)
 		version = 0,
 		filter = filter,
 		allow = allow,
+		assignRank = assignRank,
 	}
 	local folder = Instance.new("Folder")
 	folder.Name = "Atlantic"
@@ -459,12 +479,16 @@ function Main.start(extras)
 		if not p or p.shift == "Guest" then
 			return
 		end
-		local old = p.role
+		local before = {}
+		Staff.summary(p, before)
 		p.points += amount * (p.passes.Double and 2 or 1)
 		ctx.refresh(player)
-		if old ~= p.role then
-			ctx.notice(player, "Congratulations on your promotion to " .. p.role .. ".")
-			ctx.extras.dress(player, p, ctx.settings)
+		local after = {}
+		Staff.summary(p, after)
+		if after.independent and not before.independent then
+			ctx.notice(player, "Your next title is ready to collect under Progress.")
+		elseif after.ready and not before.ready then
+			ctx.notice(player, "You can request a promotion under Progress.")
 		end
 	end
 	local pending = false

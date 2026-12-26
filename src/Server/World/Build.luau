@@ -56,7 +56,7 @@ return function(workspace, lighting)
 		p.Color = color
 		p.Material = material or smooth
 		p.CanCollide = solid ~= false
-		p.CanTouch = solid ~= false or class == "Seat"
+		p.CanTouch = class == "Seat" or class == "SpawnLocation"
 		if alpha then
 			p.Transparency = alpha
 		end
@@ -565,7 +565,7 @@ return function(workspace, lighting)
 	local function diningTable(parent, base, id, booth, patio)
 		local t = model(parent, "Table " .. id)
 		local isVip = id >= 25
-		local cloth = isVip and sand or linen
+		local cloth = isVip and ivory or (patio and sand or linen)
 		local trim = patio and teal or (isVip and red or navy)
 		if not patio then
 			block(t, "Rug border", base * CF(0, 0.033, 0), 11, 0.066, 12.5, brass, fabric, false)
@@ -599,10 +599,16 @@ return function(workspace, lighting)
 				local plate = row * CF(x, 3.10, 1.10)
 				drum(t, "Charger", plate * CF(0, 0.025, 0), 1.72, 0.05, brass, metal)
 				drum(t, "Porcelain", plate * CF(0, 0.075, 0), 1.56, 0.05, ivory, smooth)
-				for _, j in { -1, 1 } do
-					block(t, "Silver", plate * CF(j * 1.04, 0.035, 0), 0.11, 0.07, 1.12, aluminum, metal, false)
-				end
-				drum(t, "Tumbler", plate * CF(0.83, 0.34, -0.87), 0.47, 0.68, pane, glass).Transparency = 0.52
+				block(t, "Fork", plate * CF(-1.04, 0.046, 0.17), 0.10, 0.071, 0.83, aluminum, metal, false)
+				block(t, "Tines", plate * CF(-1.04, 0.06, -0.37), 0.19, 0.066, 0.36, aluminum, metal, false)
+				block(t, "Knife blade", plate * CF(1.04, 0.045, -0.26), 0.13, 0.066, 0.61, aluminum, metal, false)
+				block(t, "Rosewood handle", plate * CF(1.04, 0.062, 0.32), 0.145, 0.10, 0.54, walnut, wood, false)
+				local linenRoll = plate * CF(-1.36, 0.166, 0.04) * angles(pi / 2, 0, 0)
+				drum(t, "Rolled napkin", linenRoll, 0.32, 1.25, isVip and red or teal, fabric)
+				drum(t, "Napkin ring", linenRoll, 0.36, 0.22, brass, metal)
+				local waterGlass = plate * CF(0.83, 0, -0.87)
+				drum(t, "Tumbler", waterGlass * CF(0, 0.36, 0), 0.47, 0.72, pane, glass).Transparency = 0.58
+				drum(t, "Still water", waterGlass * CF(0, 0.24, 0), 0.411, 0.40, lagoon, smooth).Transparency = 0.44
 			end
 		end
 		if patio then
@@ -684,43 +690,16 @@ return function(workspace, lighting)
 		local tank = model(lobby, "Reef")
 		local base = CF(-58, 0, 36)
 		block(tank, "Base", base * CF(0, 1.5, 0), 41, 3, 5.6, navy, wood)
-		block(tank, "Water", base * CF(0, 7, 0), 39.9, 7.9, 4.9, lagoon, smooth, false, 0.69)
+		block(tank, "Water", base * CF(0, 7, 0), 39.9, 7.9, 4.9, lagoon, smooth, false, 0.84)
 		for _, j in { -1, 1 } do
-			block(tank, "Glass", base * CF(0, 7, j * 2.56), 40, 8, 0.14, pane, glass, true, 0.69)
+			block(tank, "Glass", base * CF(0, 7, j * 2.56), 40, 8, 0.14, pane, glass, true, 0.81)
 			block(tank, "Pillar", base * CF(j * 20.25, 7, 0), 0.5, 8, 5.26, navy, metal)
 			block(tank, "Frame", base * CF(0, 7 + j * 4, 0), 41.3, 0.23, 5.81, brass, metal)
 			light(block(tank, "Strip", base * CF(j * 9.9, 10.79, 0), 19.71, 0.29, 1.3, pane, neon, false), pane, 1.6, 16, true)
 		end
 		block(tank, "Coping", base * CF(0, 11.6, 0), 41, 0.94, 5.6, navy, wood)
 		block(tank, "Reef bed", base * CF(0, 3.29, 0), 39.98, 0.57, 4.79, sand, slate, false)
-		for i = 1, 19 do
-			local p = base * CF(-20 + 2 * i, 3.6, math.sin(i) * 1.03)
-			ball(tank, "Rock", p, 2.78, 1.15 + i % 3 * 0.55, 2.02, stone, slate)
-			for j = -1, 1 do
-				ball(
-					tank,
-					"Kelp",
-					p * CF(j * 0.42, 1.1, 0.13) * angles(0, 0, -j * 0.31),
-					0.46,
-					1.3 + (i + j) % 4 * 0.62,
-					0.42,
-					i % 3 == 0 and coral or mint,
-					smooth
-				)
-			end
-		end
-		for i = 1, 13 do
-			local fish = model(tank, "Tang")
-			local color = ({ coral, gold, navy, ivory })[i % 4 + 1]
-			local s = i % 2 == 0 and 1 or -1
-			local body = base * CF(((i * 7) % 26 - 13) * 0.75, 6.46 + i % 5 * 0.75, math.cos(i) * 1.45)
-			fish:SetAttribute("Swim", s * (4 + i % 4))
-			ball(fish, "Body", body, 2.09, 1.23, 0.57, color, smooth)
-			ball(fish, "Fin", body * CF(-s * 1.12, 0, 0), 0.64, 0.98, 0.21, ivory, smooth)
-			for _, z in { -0.219, 0.219 } do
-				ball(fish, "Eye", body * CF(s * 0.61, 0.11, z), 0.17, 0.17, 0.16, ink, smooth)
-			end
-		end
+		require(script.Parent.Fish)(tank, base * CF(0, 7.18, 0), V(39.6, 7.0, 4.64))
 	end
 	local function reception()
 		local desk = model(lobby, "Host desk")
@@ -1094,5 +1073,18 @@ return function(workspace, lighting)
 	backOfHouse()
 	management()
 	boundaries()
+	require(script.Parent.Details)(root, {
+		model = model,
+		block = block,
+		ball = ball,
+		drum = drum,
+		rod = rod,
+		light = light,
+		sign = sign,
+		face = face,
+		typeLine = typeLine,
+		planter = planter,
+		object = object,
+	})
 	return root
 end

@@ -125,7 +125,10 @@ function Service.Shift(ctx, player, p, data)
 	if role ~= "Guest" and not p.eligible then
 		return false, "A staff rank is required to clock in."
 	end
-	if role == "Guest" then
+	if role ~= "Guest" and not p.jobs[role] then
+		return false, "Complete " .. role .. " training in the staff office."
+	end
+	if role ~= "Server" then
 		returnTray(ctx, p)
 	end
 	p.shift = role
@@ -176,8 +179,8 @@ function Service.Seat(ctx, player, p, data)
 	end
 	local _, entry = findQueue(ctx, id)
 	if id ~= p.id then
-		if not onDuty(p) or not entry then
-			return false, "Choose a waiting party while on shift."
+		if p.shift ~= "Host" or not entry then
+			return false, "Clock in as Host to seat a waiting party."
 		end
 	elseif not byTable(ctx, player, desk.id) then
 		return false, "Walk over to that table to take a seat."
@@ -204,7 +207,7 @@ local function orderAllowed(ctx, player, p, desk)
 		and not p.jailed
 		and desk
 		and desk.status == "Seated"
-		and (desk.userId == p.id or onDuty(p))
+		and (desk.userId == p.id or p.shift == "Server")
 		and byTable(ctx, player, desk.id)
 end
 function Service.Order(ctx, player, p, data)
@@ -274,8 +277,8 @@ local function advance(ctx, t, player)
 end
 function Service.Cook(ctx, player, p, data)
 	local t = ctx.tickets[data.ticketId]
-	if not onDuty(p) or not t then
-		return false, "Clock in and choose an active ticket."
+	if p.shift ~= "Chef" or not t then
+		return false, "Clock in as Chef and choose an active ticket."
 	end
 	local station = data.station
 	if station ~= t.stage or t.stations[t.step] ~= station then
@@ -286,6 +289,7 @@ function Service.Cook(ctx, player, p, data)
 	end
 	local desk = ctx.tables[t.tableId]
 	if station == "Plate" then
+		p.career.counts.Chef += 1
 		return advance(ctx, t, player)
 	end
 	if not t.started then
@@ -310,8 +314,8 @@ function Service.Cook(ctx, player, p, data)
 end
 function Service.Pickup(ctx, player, p, data)
 	local t = ctx.tickets[data.ticketId]
-	if not onDuty(p) or not t or t.stage ~= "Ready" then
-		return false, "Choose a plated ticket while on shift."
+	if p.shift ~= "Server" or not t or t.stage ~= "Ready" then
+		return false, "Clock in as Server to carry a plated order."
 	end
 	if p.tray then
 		return false, "Deliver your tray first."
@@ -326,7 +330,7 @@ function Service.Pickup(ctx, player, p, data)
 end
 function Service.Serve(ctx, player, p, data)
 	local t = ctx.tickets[p.tray]
-	if not t or t.tableId ~= data.tableId or t.stage ~= "Delivery" or t.carrierId ~= p.id then
+	if p.shift ~= "Server" or not t or t.tableId ~= data.tableId or t.stage ~= "Delivery" or t.carrierId ~= p.id then
 		return false, "Check the table number on your tray."
 	end
 	if not byTable(ctx, player, t.tableId) then
@@ -338,9 +342,12 @@ function Service.Serve(ctx, player, p, data)
 	returnTray(ctx, p)
 	desk.status, desk.updated = "Served", now()
 	ctx.extras.plate(t.tableId, t.items)
+	p.career.counts.Server += 1
 	ctx.award(player, 6)
 	local host = member(desk.hostId)
 	if host and ctx.profiles[host] then
+		local hostProfile = ctx.profiles[host]
+		hostProfile.career.counts.Host += 1
 		ctx.award(host, 3)
 	end
 	local guest = member(desk.userId)
@@ -363,7 +370,7 @@ function Service.Bill(ctx, player, p, data)
 	if not integer(tip, 0, 100) then
 		return false, "Choose a whole tip from 0 to 100."
 	end
-	if desk.userId ~= p.id and (not onDuty(p) or tip ~= 0) then
+	if desk.userId ~= p.id and (p.shift ~= "Server" or tip ~= 0) then
 		return false, "Only the seated guest may add a tip."
 	end
 	local server = member(t.serverId)
@@ -380,8 +387,8 @@ function Service.Bill(ctx, player, p, data)
 end
 function Service.Clean(ctx, player, p, data)
 	local desk = ctx.tables[data.tableId]
-	if not onDuty(p) or not desk or desk.status ~= "Needs Cleaning" then
-		return false, "Choose a table that needs cleaning while on shift."
+	if p.shift ~= "Server" or not desk or desk.status ~= "Needs Cleaning" then
+		return false, "Clock in as Server to clear a used table."
 	end
 	if not byTable(ctx, player, desk.id) and not ctx.station(player, "Wash") then
 		return false, "Clean at the table or dish pit."

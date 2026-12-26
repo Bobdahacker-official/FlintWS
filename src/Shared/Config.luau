@@ -1,5 +1,10 @@
 -- Settings saved at the host desk take precedence over these opening values.
 local Config = {}
+Config.ServiceGrades = {
+	{ title = "Colleague", points = 20, count = 1, jobs = 1 },
+	{ title = "Senior", points = 80, count = 3, jobs = 2 },
+	{ title = "Shift Lead", points = 160, count = 6, jobs = 2 },
+}
 Config.Founders = { "abgreplicationerr", "miaplayzzofficial_yt", "thatrblxscripter_yt" }
 Config.Defaults = {
 	groupId = 0,
@@ -16,11 +21,6 @@ Config.GroupRoles = {
 	{ rank = 100, role = "Supervisor" },
 	{ rank = 180, role = "Manager" },
 	{ rank = 230, role = "Executive" },
-}
-Config.Promotions = {
-	{ points = 0, role = "Trainee" },
-	{ points = 60, role = "Server" },
-	{ points = 180, role = "Chef" },
 }
 Config.Passes = {
 	VIP = { id = 0, name = "VIP Lounge & Gold Tag", description = "Dine on the mezzanine and wear a gold chat tag." },

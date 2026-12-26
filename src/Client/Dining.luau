@@ -1,5 +1,6 @@
 local U = require(script.Parent:WaitForChild("HarborUI"))
-local zones = { { "Dining room", 1, 18 }, { "Terrace", 19, 24 }, { "VIP balcony", 25, 28 } }
+-- Match the builder's rows as seen from the host stand facing the kitchen.
+local zones = { { "Dining room", 1, 18, 6 }, { "Terrace", 19, 24, 2 }, { "VIP balcony", 25, 28, 1 } }
 local statusColors = {
 	Available = U.sea,
 	Seated = U.navy,
@@ -68,7 +69,7 @@ return function(a)
 			end
 			b:actions(actions)
 		elseif me.tableId then
-			b:primary("My table   /   " .. me.tableId, function()
+			b:primary("My table   " .. me.tableId, function()
 				openTable(me.tableId)
 			end)
 		elseif me.queued then
@@ -80,9 +81,14 @@ return function(a)
 		if #a.state.queue == 0 then
 			b:copy("No one is waiting. Guests can also walk up to an open table and take a seat.")
 		end
+		if #a.state.queue > 0 and me.shift ~= "Host" and me.eligible then
+			b:primary("Start a host shift", function()
+				a.go("Shift")
+			end, U.white)
+		end
 		local selected
 		for i, entry in a.state.queue do
-			local canAssign = me.shift ~= "Guest" and entry.id ~= a.player.UserId
+			local canAssign = me.shift == "Host" and entry.id ~= a.player.UserId
 			local active = canAssign and entry.id == a.party
 			if active then
 				selected = entry
@@ -111,7 +117,18 @@ return function(a)
 					continue
 				end
 				local free = desk.status == "Available"
+				local compact = zone[4] == 6 and b.w < 468
 				local status = if free then desk.capacity .. " seats" else desk.status
+				if compact then
+					status = ({
+						Available = "Open",
+						Seated = "Sat",
+						Ordering = "Sent",
+						Preparing = "Prep",
+						Served = "Served",
+						["Needs Cleaning"] = "Clear",
+					})[desk.status]
+				end
 				local color = statusColors[desk.status]
 				if selected and free and selected.size > desk.capacity then
 					color = U.slate
@@ -137,7 +154,23 @@ return function(a)
 			end
 			if #rows > 0 then
 				b:heading(zone[1])
-				b:actions(rows, b.w < 460 and 3 or 6, 59)
+				local columns = zone[4]
+				local gutter = if columns == 6 then 12 else 0
+				local gap = if columns == 6 then 4 else 8
+				local cell = math.floor((b.w - gutter - gap * (columns - 1)) / columns)
+				local row
+				for i, entry in rows do
+					local col = (i - 1) % columns
+					if col == 0 then
+						row = b:row(56)
+					end
+					local x = col * (cell + gap) + (if col >= 3 then gutter else 0)
+					U.button(row, x, 0, cell, 56, entry[1], entry[2], entry[3], U.white, 6)
+				end
+				if columns == 6 then
+					local line = b:row(14)
+					U.label(line, 0, 0, b.w, 14, "HOST STAND", 11, U.brass, U.bold, Enum.TextXAlignment.Center)
+				end
 			end
 		end
 		f:primary(selected and ("Cancel seating " .. selected.name) or "Back to Atlantic", function()
@@ -152,24 +185,33 @@ return function(a)
 
 	function pages.Menu(b, f)
 		local desk = current()
-		local categories = {}
-		for _, name in { "Starters", "Seafood", "Steaks", "Sides", "Drinks", "Desserts" } do
-			table.insert(categories, {
-				name,
-				function()
-					a.category = name
-					a.redraw(true)
-				end,
-				name == a.category and U.navy or U.white,
-			})
+		local categories = { "Starters", "Seafood", "Steaks", "Sides", "Drinks", "Desserts" }
+		local cols = b.w < 512 and 3 or 6
+		local tab
+		local step = b.w / cols
+		for i, name in categories do
+			local position = (i - 1) % cols
+			if position == 0 then
+				tab = b:row(42)
+			end
+			local active = a.category == name
+			U.button(tab, position * step, 0, step - 2, 41, name, function()
+				a.category = name
+				a.redraw(true)
+			end, active and U.navy or U.paper, active and U.white or U.slate, 3)
+			U.box(tab, position * step, 40, step - 2, active and 3 or 1, active and U.gold or U.hair)
 		end
-		b:actions(categories, if b.w < 525 then 3 else 6)
-		b:heading(
-			if a.category == "Seafood"
-				then "Atlantic seafood"
-				elseif a.category == "Drinks" then "House drinks"
-				else a.category
-		)
+		local feature = b:row(71)
+		local scale = b.w < 440 and 0.77 or 1
+		local course = table.find(categories, a.category)
+		local names =
+			{ "For the table", "Atlantic seafood", "From the grill", "On the side", "House drinks", "Something sweet" }
+		local indent = 110 * scale + 14
+		U.cut(feature, a.category, 1, (70 - 64 * scale) / 2, scale)
+		U.label(feature, indent, 7, b.w - indent, 16, string.format("COURSE   %02d", course), 12, U.brass, U.bold)
+		U.fit(U.label(feature, indent, 24, b.w - indent, 40, names[course], 32, U.navy, U.serif), 16, 32)
+		U.box(feature, 0, 69, b.w, 1, U.brass)
+		U.box(feature, 0, 72, b.w, 1, U.hair)
 		for _, item in a.config.Menu do
 			if item.category ~= a.category then
 				continue
@@ -186,27 +228,55 @@ return function(a)
 			if stock and stock <= 5 then
 				detail ..= if stock == 0 then "  Awaiting a fresh batch." else "  " .. stock .. " left."
 			end
-			b:card(
-				item.name .. "   $" .. item.price,
-				detail,
-				if sold
-					then (stock == 0 and "Sold out" or "All chosen")
-					elseif count > 0 then "Add (" .. count .. ")"
-					else "+ Add",
-				not sold
-						and function()
-							if #a.cart >= 6 then
-								a.toast("The kitchen takes up to six dishes per ticket.", "Error")
-								return
-							end
-							table.insert(a.cart, item.id)
-							a.redraw()
-						end
-					or nil,
-				if sold then U.slate elseif count > 0 then U.sea else U.navy
+			local bw = if b.w < 440 then 78 else 106
+			local priceWidth = if b.w < 440 then 40 else 62
+			local textWidth = b.w - bw - 15
+			local nameWidth = textWidth - priceWidth
+			local measure = game:GetService("TextService")
+				:GetTextSize(detail, 16, U.regular, Vector2.new(textWidth - 3, 1000))
+			local height = math.max(77, measure.Y + 48)
+			local row = b:row(height)
+			U.fit(U.label(row, 0, 3, nameWidth, 32, item.name, 24, U.navy, U.serif), 14, 24)
+			U.label(
+				row,
+				nameWidth,
+				5,
+				priceWidth,
+				28,
+				"$" .. item.price,
+				17,
+				U.brass,
+				U.medium,
+				Enum.TextXAlignment.Right
 			)
+			U.label(row, 0, 35, textWidth, height - 41, detail, 16, U.slate)
+			U.box(row, 0, height - 1, b.w, 1, U.hair)
+			local top = (height - 44) / 2
+			if sold then
+				U.label(
+					row,
+					b.w - bw,
+					top,
+					bw,
+					44,
+					stock == 0 and "Sold out" or "All chosen",
+					14,
+					U.slate,
+					U.medium,
+					Enum.TextXAlignment.Center
+				)
+			else
+				U.button(row, b.w - bw, top, bw, 44, count > 0 and "Add (" .. count .. ")" or "+ Add", function()
+					if #a.cart >= 6 then
+						a.toast("The kitchen takes up to six dishes per ticket.", "Error")
+						return
+					end
+					table.insert(a.cart, item.id)
+					a.redraw()
+				end, count > 0 and U.sea or U.white)
+			end
 		end
-		b:copy("Tell us about allergies or substitutions on the order pad.", 16)
+		b:copy("Tell us about allergies or substitutions on the order pad.", 15)
 		f:actions({
 			{
 				desk and "Table " .. desk.id or "Find a table",
@@ -227,12 +297,11 @@ return function(a)
 			},
 		})
 	end
-
 	function pages.Order(b, f)
 		local desk = current()
 		local permitted = desk
 			and desk.status == "Seated"
-			and (desk.userId == a.player.UserId or a.state.me.shift ~= "Guest")
+			and (desk.userId == a.player.UserId or a.state.me.shift == "Server")
 		b:heading(desk and ("Table " .. desk.id .. "    /    " .. (desk.guest or desk.status)) or "Your selections")
 		if #a.cart == 0 then
 			b:copy("Pick a dish from the menu to start a ticket.")
@@ -249,7 +318,12 @@ return function(a)
 			a.note = v
 		end)
 		if not permitted then
-			b:copy("Take a seat or visit a seated party to send this order.")
+			b:copy("Take a seat to send your order. To order for another party, start a server shift.")
+			if a.state.me.shift ~= "Server" then
+				b:primary("Visit staff room", function()
+					a.go("Shift")
+				end, U.white)
+			end
 		end
 		local actions = { {
 			"Add dishes",
@@ -309,7 +383,7 @@ return function(a)
 		end
 		local me = a.state.me
 		local own = d.userId == a.player.UserId
-		local staff = me.shift ~= "Guest"
+		local staff = me.shift == "Server"
 		local t = a.ticket(d.ticket)
 		b:card(
 			d.guest or (d.vip and "VIP balcony" or "Walk-in table"),
@@ -400,6 +474,17 @@ return function(a)
 					b:copy("We'll bring your order to the table when it's ready.")
 				end
 			end
+		end
+		if
+			not staff and (d.status == "Needs Cleaning" or (not own and (d.status == "Seated" or d.status == "Served")))
+		then
+			table.insert(actions, {
+				"Staff room",
+				function()
+					a.go("Shift")
+				end,
+				U.gold,
+			})
 		end
 		f:actions(actions)
 		return "Table " .. d.id

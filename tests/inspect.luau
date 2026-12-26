@@ -14,6 +14,10 @@ return function(game)
 		assert(client:FindFirstChild(name), "Missing client " .. name)
 	end
 	assert(game.StarterGui and game.ReplicatedStorage.Shared.Config)
+	assert(game.ReplicatedStorage.Shared.Careers:IsA("ModuleScript"))
+	for _, name in { "Service", "Storage", "Staff", "Access", "Guard", "Moderation" } do
+		assert(server.Systems:FindFirstChild(name), "Missing server module " .. name)
+	end
 	for _, name in { "Atmosphere", "BloomEffect", "SunRaysEffect", "DepthOfFieldEffect", "ColorCorrectionEffect" } do
 		assert(game.Lighting:FindFirstChildOfClass(name), name)
 	end

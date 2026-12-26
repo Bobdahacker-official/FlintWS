@@ -80,6 +80,7 @@ return function(env, services, load)
 			ctx.moderationBound = true
 		end,
 	}
+	modules.Staff = load("Server/Systems/Staff")
 	local main = load("Server/Systems/Main")
 	local extras = {
 		bind = function(ctx)
@@ -116,6 +117,7 @@ return function(env, services, load)
 	assert(again.owner and again.admin and not again.setup)
 	assert(not send(founder, "Sync", {}).ok)
 	assert(not send(founder, "Queue", { size = math.huge }).ok)
+	require("./careers")(ctx, services, send, user, guest, modules.Staff)
 	env.game.shutdown()
 	assert(next(ctx.profiles) == nil)
 	print("Join, founder setup, rank refresh, preferences, remote cooldown and shutdown passed")

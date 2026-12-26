@@ -196,18 +196,24 @@ return function()
 	local order = { tableId = 1, items = { "salmon", "cake", "tea", "fries", "chowder", "lime" }, note = "No ice" }
 	assert(not call("Order", server, order))
 	server.near, guest.near = top, top
+	assert(not call("Order", server, order)) -- Host cannot take a server's order.
+	assert(call("Shift", server, { role = "Server" }))
 	assert(not call("Order", guest, { tableId = 1, items = { "fries", [3] = "tea" } }))
 	assert(not call("Order", server, { tableId = 1, items = { "unknown" } }))
 	assert(call("Order", guest, order))
 	local t = ctx.tickets[1]
 	assert(desk.status == "Ordering" and t.note == "No ice" and t.total == 63)
+	server.station = "Prep"
+	assert(not call("Cook", server, { station = "Prep", ticketId = 1 }))
+	server.station = nil
 	assert(call("Shift", server, { role = "Chef" }))
 	local function cook()
 		return call("Cook", server, { station = t.stage, ticketId = 1 })
 	end
 	assert(not cook())
 	server.station = "Prep"
-	assert(cook() and cook() and t.quality == "Raw")
+	assert(cook() and t.quality == "Cooking")
+	assert(cook() and t.quality == "Raw")
 	assert(cook())
 	time += 5
 	service.sweep(ctx)
@@ -223,6 +229,7 @@ return function()
 		assert(t.quality == "Perfect")
 	end
 	assert(t.stage == "Ready")
+	assert(not call("Pickup", server, { ticketId = 1 }))
 	local pass = r.Instance.new("Part")
 	ware.display(pass, ctx.tickets)
 	assert(pass["Lamp 1"]:GetAttribute("Ticket") == 1)
@@ -242,6 +249,7 @@ return function()
 	assert(not call("Serve", server, { tableId = 2 }))
 	assert(call("Serve", server, { tableId = 1 }))
 	assert(desk.status == "Served" and top.Supper and not s.tray)
+	assert(s.career.counts.Server == 1 and s.career.counts.Host == 1 and s.career.counts.Chef == 1)
 	assert(not call("Bill", server, { tableId = 1, tip = 10 }))
 	assert(call("Bill", guest, { tableId = 1, tip = 10 }))
 	assert(s.tips == 10 and desk.status == "Needs Cleaning")

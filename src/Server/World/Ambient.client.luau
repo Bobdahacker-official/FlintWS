@@ -42,35 +42,88 @@ for _, p in venue:GetDescendants() do
 end
 
 local reef = venue:WaitForChild("Reception"):WaitForChild("Reef")
--- Pivot the whole school locally, avoiding replicated position changes to static scenery.
-local function swim(fish)
-	local distance = fish:GetAttribute("Swim")
-	if not distance then
+local Fish = require(game:GetService("ReplicatedStorage"):WaitForChild("Fish"))
+local school = {}
+local queue = {}
+local seen = {}
+local function enlist(model)
+	if not model:GetAttribute("Swim") or seen[model] then
 		return
 	end
-	for _, name in { "Body", "Fin", "Eye" } do
-		fish:WaitForChild(name)
+	seen[model] = true
+	task.spawn(function()
+		while
+			model.Parent
+			and (
+				#model:GetDescendants() < model:GetAttribute("PartCount")
+				or not model.PrimaryPart
+				or not model.Tail.PrimaryPart
+			)
+		do
+			task.wait(0.12)
+		end
+		if not model.Parent then
+			return
+		end
+		table.insert(school, {
+			model = model,
+			tail = model.Tail,
+			lane = model:GetAttribute("Lane"),
+			radius = model:GetAttribute("Swim"),
+			phase = model:GetAttribute("Phase"),
+			speed = model:GetAttribute("Speed"),
+			length = model:GetAttribute("Length"),
+			nextMove = 0,
+		})
+		table.insert(queue, model)
+	end)
+end
+reef.ChildAdded:Connect(enlist)
+for _, model in reef:GetChildren() do
+	enlist(model)
+end
+-- Serialize editable requests so all instances of a species reuse one skin.
+task.spawn(function()
+	while reef.Parent do
+		local model = table.remove(queue, 1)
+		if model and model.Parent then
+			pcall(Fish.refine, model)
+		end
+		task.wait(if model then 0.15 else 1)
 	end
-	local cf = fish:GetPivot()
-	local elapsed = 0
-	local duration = 3.8 + math.abs(distance) * 0.41
-	while fish.Parent do
-		local camera = workspace.CurrentCamera
-		if camera and (camera.CFrame.Position - cf.Position).Magnitude < 92 then
-			elapsed += task.wait(1 / 30)
-			local t = elapsed * math.pi / duration
-			local dx = distance * (0.5 - 0.5 * math.cos(t))
-			local heading = if math.sin(t) < 0 then math.pi else 0
-			fish:PivotTo((cf + Vector3.new(dx, 0.35 * math.sin(t * 2), 0)) * CFrame.Angles(0, heading, 0))
-		else
-			task.wait(1)
+end)
+
+-- Spread fallback geometry work across frames. Never update obscured or distant
+-- schools at full frequency. Static placements remain visible in Studio.
+local cursor = 0
+local mobile = game:GetService("UserInputService").TouchEnabled
+game:GetService("RunService").Heartbeat:Connect(function()
+	local camera = workspace.CurrentCamera
+	if not camera or #school == 0 then
+		return
+	end
+	local time = workspace:GetServerTimeNow()
+	local remaining = if mobile then 2 else 4
+	for _ = 1, #school do
+		cursor = cursor % #school + 1
+		local f = school[cursor]
+		if f.nextMove > time or not f.model.Parent then
+			continue
+		end
+		local distance = (f.lane.Position - camera.CFrame.Position).Magnitude
+		if distance > 94 or camera.CFrame:PointToObjectSpace(f.lane.Position).Z > 7 then
+			f.nextMove = time + 0.4
+			continue
+		end
+		local fine = not f.model:FindFirstChild("Facets")
+		local frequency = if distance > 52 then 6 elseif fine then 26 elseif mobile then 10 else 17
+		f.nextMove = time + 1 / frequency
+		local pose = Fish.pose(f.lane, f.radius, f.phase, time, f.speed)
+		f.model:PivotTo(pose)
+		f.tail:PivotTo(pose * CFrame.new(-f.length, 0, 0) * CFrame.Angles(0, 0.37 * math.sin(time * 6.5 + f.phase), 0))
+		remaining -= if fine then 0.34 else 1
+		if remaining <= 0 then
+			break
 		end
 	end
-end
-
-reef.ChildAdded:Connect(function(child)
-	task.spawn(swim, child)
 end)
-for _, child in reef:GetChildren() do
-	task.spawn(swim, child)
-end

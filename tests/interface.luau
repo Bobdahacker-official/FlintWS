@@ -58,6 +58,7 @@ return function(w, h)
 					return v
 				end
 			end
+			return nil
 		end
 		function obj:WaitForChild(name)
 			return assert(self[name], name)
@@ -94,6 +95,11 @@ return function(w, h)
 	local me = {
 		id = 42,
 		shift = "Chef",
+		rank = 0,
+		badge = "Trainee",
+		groupRole = "Owner",
+		jobs = { Host = true, Server = true, Chef = true },
+		career = { applied = false, certified = {}, counts = { Host = 0, Server = 0, Chef = 0 }, grade = 0 },
 		role = "Owner",
 		owner = true,
 		admin = true,
@@ -105,7 +111,7 @@ return function(w, h)
 		preferences = { motion = false, sound = false, jar = "Brass" },
 		passes = {},
 		points = 14,
-		nextPoints = 60,
+		nextPoints = 20,
 		tips = 75,
 	}
 	for n in config.Passes do
@@ -140,6 +146,7 @@ return function(w, h)
 	rs.Atlantic = net
 	rs.Shared = node("Folder")
 	rs.Shared.Config = config
+	rs.Shared.Careers = require("../src/Shared/Careers")
 	local run, input = node("RunService"), node("UserInputService")
 	function input:GetFocusedTextBox()
 		return nil
@@ -219,6 +226,32 @@ return function(w, h)
 		a.go(route)
 		assert(a.route == route, route)
 	end
+	a.go("Shift")
+	click("Training and promotions")
+	assert(a.route == "Careers")
+	click("Start interview")
+	assert(calls[#calls] == "Career")
+	me.lesson = {
+		course = "Application",
+		index = 1,
+		total = 3,
+		token = 1,
+		question = "A guest has an allergy. How do you help?",
+		options = { "Check with the kitchen", "Guess", "Ignore" },
+	}
+	a.redraw(true)
+	click("Choose")
+	assert(calls[#calls] == "Career")
+	me.lesson = nil
+	me.career.applied = true
+	a.redraw(true)
+	click("Train")
+	assert(calls[#calls] == "Career")
+	click("Progress")
+	click("Team")
+	click("Host")
+	assert(calls[#calls] == "Career")
+	click("Training")
 	a.go("Menu")
 	click("+ Add")
 	assert(#a.cart == 1)
@@ -252,5 +285,5 @@ return function(w, h)
 	me.admin = false
 	f2()
 	assert(not a.route)
-	print(string.format("Client %dx%d: founder setup, F2, management, orders, timer and tips passed", w, h))
+	print(string.format("Client %dx%d: founder setup, management, careers, orders, timer and tips passed", w, h))
 end

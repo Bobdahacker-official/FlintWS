@@ -11,16 +11,21 @@ return function(a)
 	function a.pages.Home(b, f)
 		local me = a.state.me
 		local desk = a.tableById(me.tableId)
-		b:card(
-			"Welcome, " .. a.player.DisplayName,
-			a.state.settings.open and "We're seating parties now." or "We're closed for new parties.",
-			desk and ("Table " .. desk.id) or (me.queued and "Waiting list" or "Host stand"),
-			function()
-				a.tableId = me.tableId
-				a.go(desk and "Table" or "Host")
-			end,
-			U.gold
+		local cover = b:row(98, U.navy)
+		U.bookplate(cover, b.w, 98)
+		local space = b.w - 151
+		U.label(
+			cover,
+			15,
+			10,
+			space,
+			19,
+			a.state.settings.open and "OPEN FOR DINNER" or "CLOSED FOR SEATING",
+			12,
+			U.gold,
+			U.bold
 		)
+		U.fit(U.label(cover, 15, 31, space, 53, "Welcome, " .. a.player.DisplayName, 27, U.paper, U.serif), 15, 29)
 		if me.tray then
 			local t = a.ticket(me.tray)
 			if t then
@@ -30,16 +35,47 @@ return function(a)
 				end, U.sea)
 			end
 		end
-		b:heading("Dining")
+		local function myTable()
+			a.tableId = me.tableId
+			a.go(desk and "Table" or "Host")
+		end
+		local function menu()
+			a.tableId = me.tableId
+			a.go("Menu")
+		end
 		b:actions({
+			{ desk and ("Table " .. desk.id) or (me.queued and "Waiting list" or "Find a table"), myTable, U.gold },
+			{ "Read the menu", menu, U.navy },
+		}, 2, 47)
+		local function directory(title, links)
+			local line = b:row(30)
+			U.label(line, 2, 0, b.w - 4, 28, title, 21, U.navy, U.serif)
+			U.box(line, 0, 30, b.w, 1, U.brass)
+			local columns = if b.w >= 470 then 3 else 2
+			local width = b.w / columns
+			local row
+			for i, item in links do
+				local col = (i - 1) % columns
+				if col == 0 then
+					row = b:row(43)
+					U.box(row, 0, 44, b.w, 1, U.hair)
+				end
+				local x = col * width
+				local name = item[1]
+				local go = item[2]
+				local button = U.button(row, x, 0, width - 2, 43, name, go, U.paper, U.navy, 2)
+				button.TextXAlignment = Enum.TextXAlignment.Left
+				U.label(row, x + width - 21, 4, 16, 31, "›", 23, U.brass, U.serif)
+			end
+		end
+		directory("At your table", {
 			{
-				"Menu",
+				"Order pad",
 				function()
 					a.tableId = me.tableId
-					a.go("Menu")
+					a.go("Order")
 				end,
 			},
-			{ "Order pad", route("Order") },
 			{ "Table map", route("Host") },
 			{
 				"Tip jar",
@@ -49,22 +85,24 @@ return function(a)
 					a.go("Tip")
 				end,
 			},
+			{ "Greetings", route("Emotes") },
+			{ "Piano lounge", route("Jukebox") },
+			{ "Passes", route("Store") },
 		})
-		b:heading("Around the restaurant")
-		local list =
-			{ { "Staff room", route("Shift") }, { "Greetings", route("Emotes") }, { "Piano", route("Jukebox") } }
-		if me.shift ~= "Guest" then
-			table.insert(list, { "Kitchen", route("KDS") })
+		local staff =
+			{ { "Staff room", route("Shift") }, { "Training", route("Careers") }, { "Kitchen", route("KDS") } }
+		if me.admin then
+			table.insert(staff, { "Management", route("Admin") })
 		end
 		if me.passes.Segway then
-			table.insert(list, {
+			table.insert(staff, {
 				"Segway",
 				function()
 					a.send("Segway", {}, a.close)
 				end,
 			})
 		end
-		b:actions(list)
+		directory("Behind the scenes", staff)
 		b:heading("Preferences")
 		b:actions({
 			{
@@ -96,7 +134,7 @@ return function(a)
 			end
 			b:actions(choices, 3)
 		end
-		f:primary("View passes", route("Store"))
+		f:primary("Return to the restaurant", a.close, U.navy)
 	end
 	function a.pages.Emotes(b, f)
 		local social = a.state.me.passes.Social

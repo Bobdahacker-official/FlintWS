@@ -54,7 +54,10 @@ function Extras.dress(player, profile, settings)
 	if not head then
 		return
 	end
-	local title = if profile.shift ~= "Guest" then profile.shift elseif profile.role ~= "Guest" then profile.role else ""
+	local title = if profile.admin then profile.role else ""
+	if profile.shift ~= "Guest" then
+		title = profile.shift .. "   /   " .. (profile.admin and profile.role or profile.badge)
+	end
 	if vip then
 		title = if title == "" then "VIP" else "VIP   /   " .. title
 	end
@@ -71,14 +74,22 @@ function Extras.dress(player, profile, settings)
 	local tag = Instance.new("BillboardGui")
 	tag.Name = "House badge"
 	tag.MaxDistance = 40
-	tag.Size = UDim2.fromOffset(136, 22)
+	tag.Size = UDim2.fromOffset(math.clamp(#title * 8 + 36, 116, 220), 23)
 	tag.StudsOffsetWorldSpace = Vector3.new(0, 2.65, 0)
 	local text = Instance.new("TextLabel")
 	text.BackgroundColor3 = Color3.fromRGB(13, 38, 56)
 	text.BackgroundTransparency = 0.12
 	text.Size = UDim2.fromScale(1, 1)
 	text.Font = Enum.Font.GothamBold
-	text.TextSize = 12
+	text.TextScaled = true
+	local bounds = Instance.new("UITextSizeConstraint")
+	bounds.MinTextSize = 9
+	bounds.MaxTextSize = 12
+	bounds.Parent = text
+	local padding = Instance.new("UIPadding")
+	padding.PaddingLeft = UDim.new(0, logo ~= "" and 26 or 7)
+	padding.PaddingRight = UDim.new(0, 7)
+	padding.Parent = text
 	text.TextColor3 = Color3.fromRGB(252, 219, 143)
 	text.Text = string.upper(title)
 	text.Parent = tag
@@ -87,6 +98,7 @@ function Extras.dress(player, profile, settings)
 		local mark = Instance.new("ImageLabel")
 		mark.Size = UDim2.fromOffset(16, 16)
 		mark.Position = UDim2.fromOffset(6, 3)
+		mark.ZIndex = 2
 		mark.BackgroundTransparency = 1
 		mark.Image = logo
 		mark.Parent = tag

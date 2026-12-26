@@ -28,12 +28,18 @@ shade.Size = UDim2.fromScale(1, 1)
 shade.Active = true
 shade.BackgroundTransparency = 0.52
 shade.Visible = false
-local panel = U.box(shade, 0, 0, 0, 0, U.paper, 18, U.gold)
+local panel = U.box(shade, 0, 0, 0, 0, U.paper, 9, U.gold)
 panel.Active = true
-local header = U.box(panel, 0, 0, 0, 0, U.navy, 18)
+local header = U.box(panel, 0, 0, 0, 0, U.navy, 9)
 U.shine(header, U.navy, U.blue)
-local title = U.label(header, 66, 0, 0, 62, "", 22, U.paper, U.bold)
-U.fit(title, 14, 22)
+local masthead = U.label(header, 67, 8, 0, 16, "A T L A N T I C", 12, U.gold, U.bold)
+local title = U.label(header, 66, 22, 0, 36, "", 29, U.paper, U.serif)
+U.fit(title, 17, 29)
+U.box(header, 0, 62, 1, 2, U.gold).Size = UDim2.new(1, 0, 0, 2)
+U.box(panel, 8, 66, 1, 1, U.hair).Size = UDim2.new(1, -16, 0, 1)
+local bottomRule = U.box(panel, 11, 0, 0, 0, U.hair)
+bottomRule.Position = UDim2.new(0, 11, 1, -68)
+bottomRule.Size = UDim2.new(1, -22, 0, 1)
 local scroll = U.make("ScrollingFrame", panel, {
 	Name = "Pages",
 	BorderSizePixel = 0,
@@ -67,14 +73,15 @@ local app = {
 	route = nil,
 }
 local titles = {
-	Home = "Atlantic Restaurant",
-	Menu = "The menu",
+	Home = "Guest book",
+	Menu = "Dining menu",
 	Order = "Order pad",
 	Host = "Host stand",
 	Table = "Your table",
 	KDS = "Kitchen tickets",
 	Station = "Kitchen",
 	Shift = "Staff room",
+	Careers = "Staff office",
 	Store = "Passes",
 	Tip = "Tip jar",
 	Emotes = "Greetings",
@@ -91,14 +98,15 @@ local function dimensions()
 	if size.X < 1 or size.Y < 1 then
 		return
 	end
-	scale.Scale = math.clamp(math.min(size.X / 390, size.Y / 426), 0.65, 1.18)
+	scale.Scale = math.clamp(math.min(size.X / 374, size.Y / 364), 0.76, 1.12)
 	W, H = math.floor(size.X / scale.Scale), math.floor(size.Y / scale.Scale)
-	width, height = math.min(W - 20, 690), math.min(H - 24, 680)
+	width, height = math.min(W - 20, 664), math.min(H - 24, 702)
 	stage.Size = U.px(W, H)
 	panel.Size = U.px(width, height)
 	panel.Position = U.px((W - width) / 2, (H - height) / 2)
 	header.Size = U.px(width, 64)
-	title.Size = U.px(width - 143, 62)
+	title.Size = U.px(width - 135, 36)
+	masthead.Size = U.px(width - 135, 16)
 	scroll.Position = U.px(15, 76)
 	footer.Position = U.px(17, height - 61)
 	footer.Size = U.px(width - 34, 49)
@@ -151,10 +159,12 @@ local function topBar()
 	top:ClearAllChildren()
 	local me = app.state.me
 	local barWidth = if W < 520 then W - 22 else (me.admin and 412 or 319)
-	local bar = U.box(top, W - barWidth - 11, 10, barWidth, 52, U.navy, 26, U.gold)
+	local bar = U.box(top, W - barWidth - 11, 10, barWidth, 54, U.navy, 8, U.gold)
+	U.brand(bar, app.state.settings.images.Logo, 9, 10, 34)
+	U.box(bar, 48, 45, barWidth - 61, 1, U.brass)
 	local actions = {
-		{ "Atlantic", "Home", U.gold },
-		{ "Menu", "Menu", U.blue },
+		{ "Atlantic", "Home", U.navy },
+		{ "Menu", "Menu", U.navy },
 		{
 			me.tray and "Tray" or me.shift == "Guest" and "Shift" or "Tickets",
 			me.tray and "Table" or me.shift == "Guest" and "Shift" or "KDS",
@@ -164,19 +174,34 @@ local function topBar()
 	if me.admin then
 		table.insert(actions, { "Admin", "Admin", U.white })
 	end
-	local step = (barWidth - 12) / #actions
+	local step = (barWidth - 53) / #actions
 	for i, entry in actions do
-		U.button(bar, 8 + (i - 1) * step, 7, step - 4, 38, entry[1], function()
-			if entry[1] == "Tray" then
-				local ticket = app.ticket(me.tray)
-				if ticket then
-					app.tableId = ticket.tableId
+		local item = U.button(
+			bar,
+			46 + (i - 1) * step,
+			6,
+			step - 2,
+			42,
+			entry[1],
+			function()
+				if entry[1] == "Tray" then
+					local ticket = app.ticket(me.tray)
+					if ticket then
+						app.tableId = ticket.tableId
+					end
+				elseif entry[2] == "Menu" then
+					app.tableId = me.tableId
 				end
-			elseif entry[2] == "Menu" then
-				app.tableId = me.tableId
-			end
-			app.go(entry[2])
-		end, entry[3], nil, 19)
+				app.go(entry[2])
+			end,
+			entry[2] == "Admin" and U.gold or U.navy,
+			entry[2] == "Home" and U.gold or nil,
+			entry[2] == "Admin" and 20 or 3
+		)
+		if entry[2] == "Home" then
+			item.Font = U.serif
+			item:FindFirstChild("UITextSizeConstraint").MaxTextSize = 22
+		end
 	end
 end
 
@@ -216,12 +241,19 @@ function app.redraw(reset)
 	U.brand(mark, route == "Menu" and images.Menu ~= "" and images.Menu or images.Logo, 0, 0, 42)
 	local b = U.body(scroll, width - 36)
 	local f = U.body(footer, width - 38)
+	masthead.Text = if route == "Admin"
+			or route == "Shift"
+			or route == "Careers"
+			or route == "KDS"
+		then "A T L A N T I C    /    S T A F F"
+		else "A T L A N T I C"
 	title.Text = titles[route]
 	local newTitle = pages[route](b, f)
 	if newTitle then
 		title.Text = newTitle
 	end
 	local viewHeight = height - (f.y > 0 and 147 or 89)
+	bottomRule.Visible = f.y > 0
 	scroll.Size = U.px(width - 25, viewHeight)
 	scroll.CanvasSize = U.px(0, b.y)
 	scroll.CanvasPosition = Vector2.new(0, math.clamp(offset, 0, math.max(0, b.y - viewHeight)))
@@ -263,6 +295,7 @@ U.button(header, 0, 11, 42, 42, "×", app.close, U.blue, U.paper, 21).Position =
 for _, name in { "Dining", "Kitchen", "Desk", "Leisure" } do
 	require(script.Parent:WaitForChild(name))(app)
 end
+require(ReplicatedStorage.Shared:WaitForChild("Careers"))(app, U)
 dimensions()
 canvas:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
 	dimensions()
@@ -271,6 +304,8 @@ end)
 
 local subscriptions = {
 	Host = { "tables", "queue" },
+	Careers = { "players", "training", "queue", "tickets", "tables" },
+	Shift = { "players", "training" },
 	Menu = { "tables", "stock" },
 	Table = { "tables", "tickets" },
 	Order = { "tables" },

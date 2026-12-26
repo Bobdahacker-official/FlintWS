@@ -113,6 +113,12 @@ function Storage.save(profile, release)
 		points = profile.points,
 		tips = profile.tips,
 		preferences = table.clone(profile.preferences),
+		career = profile.career and {
+			applied = profile.career.applied,
+			grade = profile.career.grade,
+			certified = table.clone(profile.career.certified),
+			counts = table.clone(profile.career.counts),
+		},
 		updated = os.time(),
 	}
 	local ok, result = request("Profiles", tostring(profile.id), function(old)

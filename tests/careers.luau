@@ -28,6 +28,7 @@ return function(ctx, services, send, user, manager)
 	for _, person in roster do
 		person.location = 1
 	end
+	require("./schedule")(ctx, send, act, manager, top, trainee, worker, customer)
 	assert(not act(worker, "Open") and not act(trainee, "Open"))
 	assert(not act(manager, "Open"))
 	manager.location = 1

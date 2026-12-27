@@ -13,6 +13,12 @@ The first person through the doors should be able to finish a visit. A full serv
 
 The handbooks describe published policies at the time of writing. They do not establish which features caused those games to attract players.
 
+## First visit and kitchen view
+
+Roblox’s [UI and UX guidance](https://create.roblox.com/docs/production/game-design/ui-ux-design) and [onboarding techniques](https://create.roblox.com/docs/production/game-design/onboarding-techniques) informed the moving arrows and single booking action. The table remains visible while guests walk. Players can skip the guide, and staff controls appear according to rank.
+
+The chef and server use custom [character rigs](https://create.roblox.com/docs/characters/appearance) with joint-driven motion. Their appearance travels with the place. The station camera gives guests a view of their order even when they cannot enter the kitchen.
+
 ## Measuring a release
 
 [Roblox's discovery guide](https://create.roblox.com/docs/discovery) highlights early exits, repeat play days and intentional play with friends. Compare new players from the same acquisition source over equal periods. Keep solo arrivals separate from arrivals into occupied servers.

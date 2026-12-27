@@ -12,6 +12,7 @@ local Logbook = require(script.Parent.Logbook)
 local Visits = require(script.Parent.Visits)
 local Social = require(script.Parent.Social)
 local RankSync = require(script.Parent.RankSync)
+local Preview = require(script.Parent.Preview)
 local Main = {}
 local actions = {
 	Shift = true,
@@ -87,6 +88,9 @@ local function assignRole(ctx, player, p)
 	end
 	p.roleId = id
 	ctx.refresh(player)
+	if not Preview.allowed(p) then
+		p.room = nil
+	end
 	if wasOnDuty and (not p.eligible or p.basic and p.tray) then
 		Service.Shift(ctx, player, p, { onDuty = false })
 	else
@@ -105,16 +109,34 @@ local function preferences(player, p, data)
 		end
 		p.preferences.jar = jar
 	end
-	for _, key in { "motion", "sound", "music" } do
+	for _, key in { "motion", "sound", "music", "tutorialDone" } do
 		if type(data[key]) == "boolean" then
 			p.preferences[key] = data[key]
 		end
 	end
 	player:SetAttribute("AtlanticAudio", p.preferences.sound)
-	return true, "Preferences saved."
+	return true, ""
 end
 local function snapshot(ctx, p)
-	local me = {}
+	local preview
+	if p.room and Preview.allowed(p) then
+		local room = p.room
+		local actor = room.cast[room.index]
+		preview = {
+			mode = room.mode,
+			index = room.index,
+			name = actor.Name,
+			other = room.cast[3 - room.index] and room.cast[3 - room.index].Name,
+		}
+		local tableId = room.profiles[actor].tableId
+		local desk = room.tables[tableId]
+		if desk and desk.ticket and desk.status == "Served" then
+			preview.dinner = { id = desk.id, ticket = desk.ticket, items = room.props.plates[desk.id] }
+		end
+		preview.tray = room.props.trays[actor.Name]
+		ctx, p = room, room.profiles[actor]
+	end
+	local me = { canPreview = not preview and Preview.allowed(p) }
 	for _, key in
 		{
 			"id",
@@ -176,6 +198,7 @@ local function snapshot(ctx, p)
 	end)
 	return {
 		me = me,
+		preview = preview,
 
 		players = players,
 		tables = ctx.tables,
@@ -273,6 +296,25 @@ local function run(ctx, player, p, action, data)
 	if action == "Sync" then
 		return true, ""
 	end
+	if not ctx.mode then
+		if action == "Preview" then
+			if data.verb == "Act" then
+				if
+					not p.room
+					or not Preview.allowed(p)
+					or data.index ~= p.room.index
+					or type(data.payload) ~= "table"
+				then
+					return false, "This view changed."
+				end
+				return Preview.act(p.room, data.action, data.payload, run, actions)
+			end
+			return Preview.control(ctx, player, p, data)
+		end
+		if p.room then
+			return false, "Leave the preview first."
+		end
+	end
 	if action == "Preferences" then
 		return preferences(player, p, data)
 	end
@@ -355,7 +397,14 @@ local function dispatch(ctx, player, action, data)
 		warn("Atlantic request", action, ok)
 		return { ok = false, message = "That request couldn't be completed." }
 	end
-	if ok and action ~= "Sync" and action ~= "Preferences" and action ~= "Emote" and action ~= "Segway" then
+	if
+		ok
+		and action ~= "Preview"
+		and action ~= "Sync"
+		and action ~= "Preferences"
+		and action ~= "Emote"
+		and action ~= "Segway"
+	then
 		ctx.changed()
 	end
 	return { ok = ok, message = message, state = ok and snapshot(ctx, p) or nil }
@@ -401,6 +450,7 @@ local function join(ctx, player)
 			-- Respect the previous sound setting until this player chooses a music preference.
 			music = if type(pref.music) == "boolean" then pref.music else pref.sound ~= false,
 			motion = pref.motion ~= false,
+			tutorialDone = pref.tutorialDone == true,
 			jar = pref.jar or "Brass",
 		},
 		activity = workspace:GetServerTimeNow(),
@@ -461,6 +511,16 @@ local function jobs(ctx)
 		while task.wait(1) and not ctx.closing do
 			Staff.sweep(ctx)
 			Social.sweep(ctx)
+			for host, p in ctx.profiles do
+				if p.room then
+					local worked, reason = pcall(Preview.sweep, ctx, host, p)
+					if not worked then
+						warn("Atlantic preview", reason)
+						p.room = nil
+						ctx.changed()
+					end
+				end
+			end
 			local ok, err = pcall(Service.sweep, ctx)
 			if not ok then
 				warn("Atlantic service", err)
@@ -528,6 +588,9 @@ function Main.start(extras)
 	event.Name = "Event"
 	event.Parent = folder
 	ctx.event = event
+	ctx.view = function(p)
+		return snapshot(ctx, p)
+	end
 	local request = Instance.new("RemoteFunction")
 	request.Name = "Request"
 	request.Parent = folder
@@ -612,6 +675,18 @@ function Main.start(extras)
 	Access.bind(ctx)
 	Moderation.bind(ctx)
 	extras.bind(ctx)
+	if extras.cloneChef then
+		local chefs = Instance.new("Folder")
+		chefs.Name = "PreviewChefs"
+		for station, item in
+			{ Prep = "salmon", Grill = "salmon", Oven = "lobster", Drink = "tea", Fryer = "cod", Plate = "filet" }
+		do
+			local model = extras.cloneChef(station, item)
+			model.Name = station
+			model.Parent = chefs
+		end
+		chefs.Parent = folder
+	end
 	request.OnServerInvoke = ctx.dispatch
 	folder.Parent = ReplicatedStorage
 	Players.PlayerAdded:Connect(function(player)

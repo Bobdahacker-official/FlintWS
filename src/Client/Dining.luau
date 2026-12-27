@@ -1,3 +1,4 @@
+local Arrival = require(script.Parent:WaitForChild("Arrival"))
 local U = require(script.Parent:WaitForChild("HarborUI"))
 -- Match the builder's rows as seen from the host stand facing the kitchen.
 local zones = { { "Dining room", 1, 18, 6 }, { "Terrace", 19, 24, 2 }, { "VIP balcony", 25, 28, 1 } }
@@ -27,40 +28,18 @@ return function(a)
 	local function current()
 		return a.tableById(a.tableId or a.state.me.tableId)
 	end
-	-- A local marker points the way without reserving a table across the room.
-	local marker, destination, assigned
-	local dismissed, afterDinner = false, false
-	local function tableTop(id)
-		local restaurant = workspace:FindFirstChild("Atlantic")
-		local section = restaurant
-			and restaurant:FindFirstChild(if id >= 25 then "Mezzanine" elseif id >= 19 then "Promenade" else "Dining")
-		local model = section and section:FindFirstChild("Table " .. id)
-		return model and model:FindFirstChild("Linen")
-	end
-	local function unmark()
-		if marker then
-			marker:Destroy()
+	local guide = Arrival.bind(a, U)
+	local skipped, replay, afterDinner = false, false, false
+	local hiddenAssignment, nextCheck
+	function a.resetArrival(force)
+		guide.stop()
+		skipped, replay, afterDinner = false, force == true, false
+		hiddenAssignment, nextCheck = nil, nil
+		if replay and a.state then
+			a.diningUpdate(nil, a.state.me)
 		end
-		marker, destination, assigned = nil, nil, nil
 	end
-	local function mark(id, mine)
-		unmark()
-		destination, assigned = id, mine
-		local top = tableTop(id)
-		if not top then
-			return
-		end
-		marker = U.make("BillboardGui", top, {
-			Name = "Directions",
-			Size = U.px(118, 42),
-			StudsOffsetWorldSpace = Vector3.new(0, 5, 0),
-			AlwaysOnTop = true,
-			LightInfluence = 0,
-		})
-		local sign = U.box(marker, 1, 1, 116, 32, U.navy, 6, U.gold)
-		U.label(sign, 3, 0, 110, 32, "Table " .. id, 16, U.paper, U.medium, Enum.TextXAlignment.Center)
-		U.box(marker, 55, 30, 8, 8, U.gold).Rotation = 45
-	end
+
 	function a.follower()
 		local me = a.state.me
 		return me.social and me.social.leaderId and me.social.leaderId ~= me.id
@@ -75,158 +54,217 @@ return function(a)
 			and me.book.meals > 0
 			and not me.book.applied
 	end
+	local function tutorial(me)
+		return not skipped
+			and (replay or (not me.preferences.tutorialDone and me.book and me.book.meals == 0 and not me.eligible))
+	end
+	local function available(me)
+		return me.shift == "Guest"
+			and not me.queued
+			and not me.practice
+			and not me.jailed
+			and not a.follower()
+			and a.state.settings.open
+	end
 	function a.diningUpdate(old, me)
+		local prior = guide.id
 		if old and old.book and a.canApply() and old.book.meals == 0 then
 			afterDinner = true
 		end
-		if me.tableId and (not old or old.tableId ~= me.tableId) then
-			mark(me.tableId, true)
-		elseif destination then
-			local desk = a.tableById(destination)
+		if not me.tableId then
+			hiddenAssignment = nil
+		end
+		if me.tableId then
+			local desk = a.tableById(me.tableId)
+			if desk and desk.status == "Seated" and me.tableId ~= hiddenAssignment then
+				if not guide.assigned or guide.id ~= me.tableId or not guide.top or not guide.top.Parent then
+					guide.mark(me.tableId, true)
+				end
+			else
+				guide.stop()
+				replay = false
+			end
+		elseif not available(me) then
+			guide.stop()
+		else
+			local target = guide.id and a.tableById(guide.id)
 			if
-				not desk
-				or (assigned and (me.tableId ~= destination or desk.status ~= "Seated"))
-				or (not assigned and (desk.status ~= "Available" or a.follower() or not a.state.settings.open))
+				guide.id
+				and (
+					guide.assigned
+					or not target
+					or target.status ~= "Available"
+					or not guide.top
+					or not guide.top.Parent
+				)
 			then
-				unmark()
-				return true
-			elseif not marker or not marker.Parent then
-				mark(destination, assigned)
+				guide.stop()
+			end
+			if not guide.id and tutorial(me) then
+				local id = guide.nearest()
+				if id then
+					guide.mark(id, false)
+				end
 			end
 		end
+		return guide.id ~= prior
+	end
+	function a.arrivalTick()
+		if not a.state then
+			return
+		end
+		local me = a.state.me
+		-- Allow for late-replicating tables or a character respawn.
+		if (not guide.top or not guide.top.Parent) and (guide.id or tutorial(me) and available(me)) then
+			local now = os.clock()
+			if not nextCheck or now >= nextCheck then
+				nextCheck = now + 1
+				local previous = guide.top
+				local changed = a.diningUpdate(nil, me)
+				if not a.route and (changed or previous ~= guide.top) then
+					a.redraw()
+				end
+			end
+		end
+		guide.tick()
 	end
 	function a.findTable()
 		local me = a.state.me
 		if me.tableId then
 			openTable(me.tableId)
-			return
 		elseif a.follower() then
 			a.go("Social")
-			return
-		elseif not a.state.settings.open or me.queued then
-			a.go("Host")
-			return
-		end
-		local character = a.player.Character
-		local root = character and character:FindFirstChild("HumanoidRootPart")
-		local target, best = nil, math.huge
-		local size = if me.social and me.social.leaderId then #me.social.members else 1
-		for _, desk in a.state.tables do
-			if desk.status == "Available" and not desk.vip and desk.capacity >= size then
-				local top = tableTop(desk.id)
-				if top then
-					local distance = if root then (top.Position - root.Position).Magnitude else math.abs(desk.id - 15)
-					if distance < best then
-						target, best = desk.id, distance
-					end
-				end
-			end
-		end
-		if target then
-			mark(target, false)
-			a.close()
 		else
-			a.go("Host")
+			local id = available(me) and guide.nearest()
+			if id then
+				guide.mark(id, false)
+				a.close()
+			else
+				a.go("Host")
+			end
 		end
 	end
-	function a.greeting(parent, x, w)
+	local function book(id)
+		a.send("Seat", { tableId = id, userId = a.state.me.id }, function()
+			a.tableId = id
+			a.category = "Seafood"
+			a.go("Menu")
+		end)
+	end
+	local function dismiss()
+		local active = tutorial(a.state.me)
+		hiddenAssignment = a.state.me.tableId
+		skipped, replay, afterDinner = true, false, false
+		guide.stop()
+		a.redraw()
+		if active and not a.preview then
+			a.send("Preferences", { tutorialDone = true })
+		end
+	end
+	function a.greeting(parent, x, w, y)
+		y = y or 10
 		local me = a.state.me
-		if me.shift ~= "Guest" or me.practice then
-			local line = U.box(parent, x, 69, w, 31, U.blue, 7)
-			local summary = me.role .. (me.practice and "    /    In training" or "    /    On duty")
-			if me.progress then
-				summary ..= "      " .. me.progress.tasks .. " of " .. me.progress.goal .. " tasks"
+		local function card(title, detail, label, press, wid, other)
+			local bw = wid or 115
+			local row = U.box(parent, x, y, w, 66, U.navy, 18)
+			local area = w - bw - 34 - (other or 0)
+			U.fit(U.label(row, 16, detail and 8 or 10, area, detail and 25 or 46, title, 19, U.white, U.bold), 13, 19)
+			if detail then
+				U.fit(U.label(row, 16, 33, area, 24, detail, 15, U.paper, U.medium), 12, 15)
 			end
-			U.fit(U.label(line, 10, 0, w - 94, 31, summary, 14, U.paper, U.medium), 11, 14)
-			U.button(line, w - 80, 0, 80, 31, "My shift", function()
-				a.go("Shift")
-			end, U.blue, U.gold)
+			U.button(row, w - bw - 9, 10, bw, 46, label, press, U.gold, U.navy, 13)
+			return row
+		end
+		if me.shift ~= "Guest" or me.practice then
+			local tasks = me.progress and (me.progress.tasks .. " of " .. me.progress.goal .. " tasks")
+			card(me.practice and "In training" or me.role, tasks or "On duty", "My shift", function()
+				a.go(me.practice and "Careers" or "Shift")
+			end, 101)
 			return
 		end
 		local desk = a.tableById(me.tableId)
-		if desk and desk.ticket then
-			local line = U.box(parent, x, 70, w, 44, U.paper, 7, U.gold)
-			local status = if desk.status == "Served"
-				then "Dinner is served"
-				elseif desk.status == "Ordering" then "Order received"
-				else "In the kitchen"
-			local group = me.social and me.social.leaderId
-			local prompt = if group
-				then (if me.social.raised
-					then "Table party"
-					elseif me.social.deadline or me.social.toast then "Join the toast"
-					else "Raise a glass")
-				elseif desk.status == "Served" then "View check"
-				else "View order"
-			U.fit(U.label(line, 11, 0, w - 152, 44, status, 17, U.navy, U.medium), 12, 17)
-			U.button(line, w - 136, 1, 135, 42, prompt, function()
-				if group and not me.social.raised then
-					a.send("Social", { verb = "Toast" }, function()
-						if not a.route then
-							a.go("Social")
-						end
-					end)
-				elseif group then
-					a.go("Social")
-				elseif desk.status == "Served" then
+		local ticket = desk and a.ticket(desk.ticket)
+		if ticket then
+			local served = desk.status == "Served"
+			local ready = ticket.stage == "Delivery" or ticket.stage == "Ready"
+			local title = if served then "Dinner is served" elseif ready then "On the way" else "Cooking your order"
+			local detail = "Table " .. desk.id
+			local social = me.social
+			if social and social.leaderId and not social.raised and not served then
+				card(
+					title,
+					detail,
+					(social.deadline or social.toast) and "Join the toast" or "Raise a glass",
+					function()
+						a.send("Social", { verb = "Toast" }, function()
+							if not a.route then
+								a.go("Social")
+							end
+						end)
+					end
+				)
+			elseif served and not a.follower() then
+				card(title, detail, "View check", function()
 					a.tableId, a.tip = desk.id, 0
 					a.go("Tip")
-				else
+				end)
+			elseif not ready and not served then
+				card(title, detail, "Watch chef", function()
+					a.watchChef(ticket)
+				end)
+			else
+				card(title, detail, "View table", function()
 					openTable(desk.id)
-				end
-			end, U.navy, U.gold)
+				end)
+			end
 			return
 		end
-		local heading, detail, action, press
-		if destination then
-			local id = destination
-			heading = (assigned and "Your table   " or "Open table   ") .. id
-			detail = if assigned and a.follower()
-				then "Join your party by the gold marker."
-				elseif assigned then "Order from the menu beside your table."
-				else "Walk to the marker, then take the table."
-			action, press =
-				if assigned and not a.follower() then "Order here" else "Table " .. id, function()
-					if assigned and not a.follower() then
+		if guide.id then
+			local id = guide.id
+			local title = "Table " .. id
+			if not guide.near then
+				local detail = if guide.top and id < 25 then "Follow the arrows" else "Follow the marker"
+				card(title, detail, tutorial(me) and "Skip tutorial" or "Hide guide", dismiss)
+			elseif guide.assigned then
+				if a.follower() then
+					card(title, "Your host will order", "Browse menu", function()
+						a.go("Menu")
+					end)
+				else
+					card(title, "What would you like?", "Menu", function()
 						a.tableId = id
 						a.go("Menu")
-					else
-						openTable(id)
-					end
+					end, 94)
 				end
-		elseif afterDinner and a.canApply() then
-			heading, detail = "Thanks for dining with us", "Enjoyed dinner? Try a shift as a Trainee."
-			action, press = "Staff application", function()
-				a.go("Shift")
+			else
+				local row = card(title, nil, "Book", function()
+					book(id)
+				end, 90, tutorial(me) and 108 or 0)
+				if tutorial(me) then
+					local skip = U.button(row, w - 207, 11, 103, 44, "Skip tutorial", dismiss, U.blue, U.white, 11)
+					skip.Name = "Skip"
+				end
 			end
-		elseif
-			not dismissed
-			and not me.eligible
-			and me.book
-			and me.book.meals == 0
-			and not me.tableId
-			and not me.queued
-			and not a.follower()
-			and a.state.settings.open
-		then
-			heading, detail = "Welcome to Atlantic", "We’ll mark a free table. Bring friends along."
-			action, press = "Find a table", a.findTable
-		else
-			return
+		elseif afterDinner and a.canApply() then
+			local row = card("Join the team?", nil, "Staff application", function()
+				afterDinner = false
+				a.go("Shift")
+			end, 137, 43)
+			local button = U.button(row, w - 192, 11, 40, 44, "×", function()
+				afterDinner = false
+				a.redraw()
+			end, U.navy, U.paper)
+			button.Name = "Dismiss application"
+		elseif me.queued then
+			card("You're on the list", "We'll call your table.", "View list", function()
+				a.go("Host")
+			end)
+		elseif tutorial(me) and available(me) then
+			local row = card("All tables taken", nil, "Wait list", function()
+				a.go("Host")
+			end, 90, 108)
+			U.button(row, w - 207, 11, 103, 44, "Skip tutorial", dismiss, U.blue, U.white, 11)
 		end
-		local note = U.box(parent, x, 72, w, 126, U.paper, 8, U.gold)
-		U.fit(U.label(note, 13, 7, w - 65, 31, heading, 24, U.navy, U.serif), 16, 24)
-		U.label(note, 13, 36, w - 25, 33, detail, 15, U.slate)
-		U.button(note, w - 43, 2, 41, 41, "×", function()
-			dismissed, afterDinner = true, false
-			unmark()
-			a.redraw()
-		end, U.paper, U.navy)
-		U.button(note, 10, 73, w / 2 - 14, 43, action, press, U.gold)
-		local showParty = me.tableId or me.eligible
-		U.button(note, w / 2 + 4, 73, w / 2 - 14, 43, if showParty then "Table party" else "Table map", function()
-			a.go(if showParty then "Social" else "Host")
-		end)
 	end
 	function pages.Host(b, f)
 		local me = a.state.me
@@ -238,7 +276,7 @@ return function(a)
 			b:copy("We're closed for new parties. Please check back later.", 17, U.rose)
 		end
 		if a.follower() then
-			b:copy("Your party leader will choose a table, place the order and settle the check.")
+			b:copy("Your host will book and order for everyone.")
 			f:primary("Table party", function()
 				a.go("Social")
 			end)
@@ -301,9 +339,8 @@ return function(a)
 				a.send("Queue", { size = 0 })
 			end)
 		end
-		b:heading("Waiting list  (" .. #a.state.queue .. ")")
-		if #a.state.queue == 0 then
-			b:copy("No one is waiting. Guests can also walk up to an open table and take a seat.")
+		if #a.state.queue > 0 then
+			b:heading("Waiting list (" .. #a.state.queue .. ")")
 		end
 		if #a.state.queue > 0 and me.shift == "Guest" and me.eligible then
 			b:primary("Clock in to seat parties", function()
@@ -312,14 +349,14 @@ return function(a)
 		end
 		local selected
 		for i, entry in a.state.queue do
-			local canAssign = me.shift ~= "Guest" and entry.id ~= a.player.UserId
+			local canAssign = me.shift ~= "Guest" and entry.id ~= a.state.me.id
 			local active = canAssign and entry.id == a.party
 			if active then
 				selected = entry
 			end
 			local label = if canAssign
 				then (active and "Cancel" or "Seat party")
-				elseif entry.id == a.player.UserId then "Your party"
+				elseif entry.id == a.state.me.id then "Your party"
 				else nil
 			b:card(i .. "    " .. entry.name, "Party of " .. entry.size, label, canAssign and function()
 				a.party = if active then nil else entry.id
@@ -329,11 +366,7 @@ return function(a)
 		if not selected then
 			a.party = nil
 		end
-		b:copy(
-			if selected
-				then "Choose an open table for " .. selected.name .. "."
-				else "Green tables are open. Select a table to see its check."
-		)
+		b:copy(if selected then "Choose an open table for " .. selected.name .. "." else "Green tables are open.")
 		for _, zone in zones do
 			local rows = {}
 			for _, desk in a.state.tables do
@@ -393,49 +426,64 @@ return function(a)
 				end
 				if columns == 6 then
 					local line = b:row(14)
-					U.label(line, 0, 0, b.w, 14, "HOST STAND", 11, U.brass, U.bold, Enum.TextXAlignment.Center)
+					U.label(line, 0, 0, b.w, 14, "Host stand", 11, U.brass, U.bold, Enum.TextXAlignment.Center)
 				end
 			end
 		end
-		f:primary(selected and ("Cancel seating " .. selected.name) or "Back to Atlantic", function()
+		f:primary(selected and ("Cancel seating " .. selected.name) or "Done", function()
 			if selected then
 				a.party = nil
 				a.redraw()
 			else
-				a.go("Home")
+				a.close()
 			end
 		end, U.navy)
 	end
 
+	local function placeOrder(desk)
+		local sent = a.cart
+		a.send("Order", { tableId = desk.id, items = sent, note = a.note }, function()
+			if a.cart == sent then
+				a.cart = {}
+				a.note = ""
+			end
+			if a.route ~= "Menu" and a.route ~= "Order" then
+				return
+			end
+			if desk.userId == a.state.me.id then
+				local currentDesk = a.tableById(desk.id)
+				local ticket = currentDesk and a.ticket(currentDesk.ticket)
+				a.close()
+				if ticket then
+					a.watchChef(ticket)
+				end
+			else
+				openTable(desk.id)
+			end
+		end)
+	end
+
 	function pages.Menu(b, f)
-		local desk = current()
-		local categories = { "Starters", "Seafood", "Steaks", "Sides", "Drinks", "Desserts" }
+		local me = a.state.me
+		local desk = if me.shift == "Guest" then a.tableById(me.tableId) else current()
+		if me.shift == "Guest" then
+			a.tableId = me.tableId
+		end
+		local categories = { "Seafood", "Steaks", "Starters", "Sides", "Drinks", "Desserts" }
 		local cols = b.w < 512 and 3 or 6
 		local tab
 		local step = b.w / cols
 		for i, name in categories do
 			local position = (i - 1) % cols
 			if position == 0 then
-				tab = b:row(42)
+				tab = b:row(43)
 			end
 			local active = a.category == name
-			U.button(tab, position * step, 0, step - 2, 41, name, function()
+			U.button(tab, position * step, 0, step - 5, 43, name, function()
 				a.category = name
 				a.redraw(true)
-			end, active and U.navy or U.paper, active and U.white or U.slate, 3)
-			U.box(tab, position * step, 40, step - 2, active and 3 or 1, active and U.gold or U.hair)
+			end, active and U.sea or U.white, active and U.white or U.navy, 13)
 		end
-		local feature = b:row(71)
-		local scale = b.w < 440 and 0.77 or 1
-		local course = table.find(categories, a.category)
-		local names =
-			{ "For the table", "Atlantic seafood", "From the grill", "On the side", "House drinks", "Something sweet" }
-		local indent = 110 * scale + 14
-		U.cut(feature, a.category, 1, (70 - 64 * scale) / 2, scale)
-		U.label(feature, indent, 7, b.w - indent, 16, string.format("COURSE   %02d", course), 12, U.brass, U.bold)
-		U.fit(U.label(feature, indent, 24, b.w - indent, 40, names[course], 32, U.navy, U.serif), 16, 32)
-		U.box(feature, 0, 69, b.w, 1, U.brass)
-		U.box(feature, 0, 72, b.w, 1, U.hair)
 		for _, item in a.config.Menu do
 			if item.category ~= a.category then
 				continue
@@ -452,19 +500,23 @@ return function(a)
 			if stock and stock <= 5 then
 				detail ..= if stock == 0 then "  Awaiting a fresh batch." else "  " .. stock .. " left."
 			end
-			local bw = if b.w < 440 then 78 else 106
+			local bw = if desk and desk.ticket then 0 elseif b.w < 440 then 78 else 106
 			local priceWidth = if b.w < 440 then 40 else 62
-			local textWidth = b.w - bw - 15
+			local art = if b.w > 495 then 85 else 0
+			local textWidth = b.w - bw - 30 - art
 			local nameWidth = textWidth - priceWidth
 			local measure = game:GetService("TextService")
 				:GetTextSize(detail, 16, U.regular, Vector2.new(textWidth - 3, 1000))
 			local height = math.max(77, measure.Y + 48)
-			local row = b:row(height)
-			U.fit(U.label(row, 0, 3, nameWidth, 32, item.name, 24, U.navy, U.serif), 14, 24)
+			local row = b:row(height, count > 0 and U.mist or U.white, count > 0 and U.sea or U.hair)
+			if art > 0 then
+				U.cut(row, a.category, 10, (height - 43) / 2, 0.68)
+			end
+			U.fit(U.label(row, 12 + art, 5, nameWidth, 32, item.name, 19, U.navy, U.bold), 14, 19)
 			U.label(
 				row,
-				nameWidth,
-				5,
+				12 + art + nameWidth,
+				6,
 				priceWidth,
 				28,
 				"$" .. item.price,
@@ -473,17 +525,19 @@ return function(a)
 				U.medium,
 				Enum.TextXAlignment.Right
 			)
-			U.label(row, 0, 35, textWidth, height - 41, detail, 16, U.slate)
-			U.box(row, 0, height - 1, b.w, 1, U.hair)
+			U.label(row, 12 + art, 35, textWidth, height - 41, detail, 16, U.slate)
 			local top = (height - 44) / 2
+			if desk and desk.ticket then
+				continue
+			end
 			if a.follower() then
 				U.label(
 					row,
-					b.w - bw,
+					b.w - bw - 9,
 					top,
 					bw,
 					44,
-					"Ask your leader",
+					"Ask your host",
 					14,
 					U.slate,
 					U.medium,
@@ -492,7 +546,7 @@ return function(a)
 			elseif sold then
 				U.label(
 					row,
-					b.w - bw,
+					b.w - bw - 9,
 					top,
 					bw,
 					44,
@@ -503,24 +557,64 @@ return function(a)
 					Enum.TextXAlignment.Center
 				)
 			else
-				U.button(row, b.w - bw, top, bw, 44, count > 0 and "Add (" .. count .. ")" or "+ Add", function()
+				U.button(row, b.w - bw - 9, top, bw, 44, count > 0 and "Add (" .. count .. ")" or "+ Add", function()
 					if #a.cart >= 6 then
 						a.toast("The kitchen takes up to six dishes per ticket.", "Error")
 						return
 					end
 					table.insert(a.cart, item.id)
 					a.redraw()
-				end, count > 0 and U.sea or U.white)
+				end, count > 0 and U.sea or U.gold, nil, 13)
 			end
 		end
 		if a.follower() then
-			b:copy("Tell your party leader what you’d like. They’ll send one ticket for the table.")
+			b:copy("Tell your host what you’d like.")
 			f:primary("Table party", function()
 				a.go("Social")
 			end)
 			return
 		end
-		b:copy("Tell us about allergies or substitutions on the order pad.", 15)
+		if me.shift == "Guest" then
+			if not desk then
+				f:primary("Find a table", a.findTable)
+			elseif desk.status ~= "Seated" then
+				f:primary("View order", function()
+					openTable(desk.id)
+				end)
+			elseif #a.cart > 0 then
+				f:actions({
+					{
+						"Review (" .. #a.cart .. ")",
+						function()
+							a.go("Order")
+						end,
+						U.white,
+					},
+					{
+						"Place order  $" .. total(),
+						function()
+							placeOrder(desk)
+						end,
+						U.gold,
+					},
+				})
+			else
+				local row = f:row(44, U.mist)
+				U.label(
+					row,
+					8,
+					0,
+					f.w - 16,
+					44,
+					"Tap + Add to choose a dish.",
+					16,
+					U.navy,
+					U.medium,
+					Enum.TextXAlignment.Center
+				)
+			end
+			return desk and "Menu for table " .. desk.id or "Menu"
+		end
 		f:actions({
 			{
 				desk and "Table " .. desk.id or "Find a table",
@@ -543,7 +637,7 @@ return function(a)
 	end
 	function pages.Order(b, f)
 		if a.follower() then
-			b:copy("Your party leader will send a single order for everyone at the table.")
+			b:copy("Your host will place the order.")
 			f:primary("Table party", function()
 				a.go("Social")
 			end)
@@ -553,8 +647,8 @@ return function(a)
 		local permitted = desk
 			and desk.status == "Seated"
 			and not desk.regular
-			and (desk.userId == a.player.UserId or a.state.me.shift ~= "Guest")
-		b:heading(desk and ("Table " .. desk.id .. "    /    " .. (desk.guest or desk.status)) or "Your selections")
+			and (desk.userId == a.state.me.id or a.state.me.shift ~= "Guest")
+		b:heading(desk and ("Table " .. desk.id) or "Your selections")
 		if #a.cart == 0 then
 			b:copy("Pick a dish from the menu to start a ticket.")
 		end
@@ -565,7 +659,7 @@ return function(a)
 				a.redraw()
 			end, U.white)
 		end
-		b:heading("Kitchen note")
+		b:heading("Kitchen note (optional)")
 		b:field(a.note, "Allergies or substitutions", function(v)
 			a.note = v
 		end)
@@ -589,18 +683,9 @@ return function(a)
 		} }
 		if permitted and #a.cart > 0 then
 			table.insert(actions, {
-				"Send ticket   $" .. total(),
+				(if desk.userId == a.state.me.id then "Place order  $" else "Send ticket   $") .. total(),
 				function()
-					local sent = a.cart
-					a.send("Order", { tableId = desk.id, items = sent, note = a.note }, function()
-						if a.cart == sent then
-							a.cart = {}
-							a.note = ""
-						end
-						if a.route == "Order" then
-							openTable(desk.id)
-						end
-					end)
+					placeOrder(desk)
 				end,
 				U.gold,
 			})
@@ -638,7 +723,7 @@ return function(a)
 			return
 		end
 		local me = a.state.me
-		local own = d.userId == a.player.UserId
+		local own = d.userId == a.state.me.id
 		local staff = me.shift ~= "Guest"
 		local t = a.ticket(d.ticket)
 		b:card(
@@ -649,7 +734,7 @@ return function(a)
 			statusColors[d.status]
 		)
 		if t then
-			b:heading("Check #" .. t.id .. "    /    " .. t.stage)
+			b:heading("Order #" .. t.id)
 			check(b, t)
 		end
 		local actions = { {
@@ -659,26 +744,27 @@ return function(a)
 			end,
 		} }
 		if a.follower() then
-			b:copy("Your party leader handles seating, orders and the check.")
+			if t and t.stage ~= "Served" and t.stage ~= "Delivery" and t.stage ~= "Ready" then
+				b:primary("Watch chef", function()
+					a.watchChef(t)
+				end)
+			end
+			b:copy("Your host looks after the order and check.")
 			f:primary("Table party", function()
 				a.go("Social")
 			end)
 			return "Table " .. d.id
 		end
 		if d.status == "Available" and not me.tableId and a.state.settings.open then
-			b:copy("Stand beside the table to reserve it for your party.")
+			b:copy("Book this table when you arrive.")
 			b:primary("Show me the way", function()
-				mark(d.id, false)
+				guide.mark(d.id, false)
 				a.close()
 			end, U.white)
 			table.insert(actions, {
-				"Take this table",
+				"Book",
 				function()
-					a.send("Seat", { tableId = d.id, userId = a.player.UserId }, function()
-						if a.route == "Table" then
-							a.go("Menu")
-						end
-					end)
+					book(d.id)
 				end,
 				U.gold,
 			})
@@ -689,7 +775,7 @@ return function(a)
 			end
 			b:heading("Requested at this table")
 			b:copy(table.concat(names, ", "))
-			b:copy("Stand by the table to send this order to the kitchen.", 15)
+			b:copy("Take this order beside the table.", 15)
 			table.insert(actions, {
 				"Take order",
 				function()
@@ -699,7 +785,7 @@ return function(a)
 			})
 		elseif d.status == "Seated" and not d.regular and (staff or own) then
 			table.insert(actions, {
-				"Take order",
+				if own then "Menu" else "Take order",
 				function()
 					a.go("Menu")
 				end,
@@ -744,19 +830,14 @@ return function(a)
 					end,
 					U.gold,
 				})
-			elseif own then
-				if me.eligible and not me.basic and not (me.social and me.social.leaderId) then
-					b:copy("Waiting on the kitchen? You can clock in to prepare your own order.")
-					table.insert(actions, {
-						"Staff room",
-						function()
-							a.go("Shift")
-						end,
-						U.gold,
-					})
-				else
-					b:copy("We'll bring your order to the table when it's ready.")
-				end
+			elseif own and t.stage ~= "Delivery" and t.stage ~= "Ready" then
+				table.insert(actions, {
+					"Watch chef",
+					function()
+						a.watchChef(t)
+					end,
+					U.gold,
+				})
 			end
 		end
 		if
@@ -772,10 +853,8 @@ return function(a)
 				U.gold,
 			})
 		end
-		if own or not staff then
-			b:primary("Table party", function()
-				a.go("Social")
-			end, U.white)
+		if own and not staff and #actions > 1 then
+			table.remove(actions, 1)
 		end
 		f:actions(actions)
 		return "Table " .. d.id
@@ -800,8 +879,8 @@ return function(a)
 			end)
 			return
 		end
-		local tipping = t.server and t.server ~= a.player.Name and d.userId == a.player.UserId
-		b:heading("Table " .. d.id .. "   /   Check #" .. t.id)
+		local tipping = t.server and t.serverId ~= me.id and t.server ~= a.player.Name and d.userId == me.id
+		b:heading("Table " .. d.id)
 		check(b, t)
 		if tipping then
 			local jar = b:row(76, U.navy)

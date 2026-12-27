@@ -3,6 +3,7 @@ local Chat = game:GetService("TextChatService")
 local Access = require(script.Parent.Access)
 local Storage = require(script.Parent.Storage)
 local Service = require(script.Parent.Service)
+local Config = require(game:GetService("ReplicatedStorage").Shared.Config)
 local Moderation = {}
 local intervals = { announce = 12, ban = 3, tempban = 3, unban = 3, restock = 10, respawn = 3, kick = 2 }
 local function resolve(ctx, actor, q)
@@ -158,20 +159,43 @@ function Moderation.run(ctx, actor, p, data)
 	if (p.commands[command] or 0) > now then
 		return false, "Please wait before using that command again."
 	end
-	p.commands[command] = now + (intervals[command] or 0.8)
+	if command ~= "announce" then
+		p.commands[command] = now + (intervals[command] or 0.8)
+	end
 	local value, target = data.value or "", data.target or ""
 	if type(value) ~= "string" or type(target) ~= "string" or #target > 32 or #value > 180 then
 		return false, "Check the command and its length."
 	end
 	target = target:lower():match("^%s*@?([%w_%-]+)%s*$") or ""
 	if command == "announce" then
-		local text = ctx.filter(actor, value, 180)
-		if not text or text == "" or not ctx.can(actor, "admin.announce") then
-			return false, "Enter a short announcement we can check."
+		if p.muted or p.announcing or p.jailed then
+			return false, "Announcements are unavailable right now."
 		end
+		local text
+		if data.preset ~= nil then
+			text = Config.Announcements[data.preset]
+			if not text then
+				return false, "Choose an announcement."
+			end
+		else
+			if not value:find("%S") then
+				return false, "Write a message first."
+			end
+			p.announcing = true
+			local checked, result = pcall(ctx.filter, actor, value, 180)
+			p.announcing = nil
+			if not checked or not result or not result:find("[^%s#]") then
+				return false, "Roblox couldn't filter that message. Try a quick announcement."
+			end
+			text = result
+		end
+		if ctx.profiles[actor] ~= p or p.muted or p.jailed or p.room or not ctx.can(actor, "admin.announce") then
+			return false, "Check your permissions."
+		end
+		p.commands.announce = os.clock() + intervals.announce
 		ctx.event:FireAllClients("Announcement", text)
 		ctx.audit(actor, "announce", text)
-		return true, "Announcement sent."
+		return true, ""
 	elseif command == "restock" then
 		Service.restock(ctx)
 		ctx.audit(actor, "restock", "Kitchen")

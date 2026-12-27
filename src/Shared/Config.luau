@@ -1,5 +1,7 @@
 -- House policy ships with this place. Player preferences are stored separately.
 local Config = {}
+Config.Announcements =
+	table.freeze({ "Training is open at the west pier.", "Dinner service is open. Come find a table!" })
 Config.Founders = {
 	"abgreplicationerr",
 	"miaplayzzofficial_yt",

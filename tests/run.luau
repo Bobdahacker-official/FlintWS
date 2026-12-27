@@ -1,4 +1,5 @@
 require("./simulation")()
+require("./chef")()
 local ui = require("./interface")
 ui(360, 730)
 ui(844, 360)

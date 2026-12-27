@@ -92,6 +92,7 @@ return function(env, services, load)
 	modules.Guard = {
 		bind = function(ctx)
 			ctx.maxParty = 4
+			ctx.tops = {}
 		end,
 	}
 	modules.Moderation = {
@@ -103,6 +104,7 @@ return function(env, services, load)
 	modules.Social = load("Server/Systems/Social")
 	modules.Logbook = load("Server/Systems/Logbook")
 	modules.Staff = load("Server/Systems/Staff")
+	modules.Preview = load("Server/Systems/Preview")
 	local main = load("Server/Systems/Main")
 	local extras = {
 		bind = function(ctx)
@@ -172,6 +174,7 @@ return function(env, services, load)
 	assert(revoked.ok and revoked.state.me.role == "Guest" and revoked.state.me.shift == "Guest")
 	players.PlayerRemoving.fire(applicant)
 	require("./careers")(ctx, services, send, user, guest)
+	require("./preview")(ctx, send, founder, guest, modules.Preview)
 	env.game.shutdown()
 	assert(next(ctx.profiles) == nil)
 	print(

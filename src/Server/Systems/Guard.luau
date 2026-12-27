@@ -52,6 +52,11 @@ function Guard.character(ctx, player, character)
 		local id = seat:GetAttribute("TableId")
 		local desk = ctx.tables[id]
 		if desk then
+			if p.room then
+				stand(character)
+				ctx.event:FireClient(player, "Prompt", { action = "Table", id = id })
+				return
+			end
 			if desk.vip and not (p.passes.VIP or p.admin) then
 				stand(character)
 				return

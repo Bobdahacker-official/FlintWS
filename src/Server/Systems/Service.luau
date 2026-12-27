@@ -47,7 +47,10 @@ local function menu(items)
 	table.insert(stations, "Plate")
 	return stations, times, total
 end
-local function member(id)
+local function member(ctx, id)
+	if ctx.users then
+		return ctx.users[id]
+	end
 	if id then
 		return Players:GetPlayerByUserId(id)
 	end
@@ -83,7 +86,7 @@ local function returnTray(ctx, p)
 	end
 	t.carrier, t.carrierId, t.carried = nil, nil, nil
 	p.tray = nil
-	local player = member(p.id)
+	local player = member(ctx, p.id)
 	if player then
 		ctx.extras.carry(player, nil)
 	end
@@ -98,13 +101,13 @@ local function release(ctx, desk, dirty)
 	end
 	local t = ctx.tickets[desk.ticket]
 	if t then
-		local carrier = ctx.profiles[member(t.carrierId)]
+		local carrier = ctx.profiles[member(ctx, t.carrierId)]
 		if carrier then
 			returnTray(ctx, carrier)
 		end
 		ctx.tickets[t.id] = nil
 	end
-	local p = ctx.profiles[member(desk.userId)]
+	local p = ctx.profiles[member(ctx, desk.userId)]
 	if p then
 		p.tableId = nil
 	end
@@ -186,7 +189,7 @@ function Service.Seat(ctx, player, p, data, automatic)
 	if not integer(id, -1e6, 9e15) then
 		return false, "Choose a party."
 	end
-	local guest = member(id)
+	local guest = member(ctx, id)
 	local gp = ctx.profiles[guest]
 	if not gp or gp.tableId or gp.jailed then
 		return false, "That guest is unavailable."
@@ -221,7 +224,7 @@ function Service.Seat(ctx, player, p, data, automatic)
 		desk.hostId = p.id
 		ctx.notice(guest, "Your party has table " .. desk.id .. ".")
 	end
-	return true, "Table " .. desk.id .. " is yours for service."
+	return true, if guest == player then "" else "Party seated at table " .. desk.id .. "."
 end
 local function orderAllowed(ctx, player, p, desk)
 	return ctx.profiles[player] == p
@@ -267,7 +270,7 @@ local function placeOrder(ctx, desk, items, stations, times, total, note, player
 		ticket.serverId = p.id
 	end
 	ctx.tickets[ticket.id] = ticket
-	ctx.step(member(desk.userId), "Meal", 2)
+	ctx.step(member(ctx, desk.userId), "Meal", 2)
 	desk.ticket, desk.status, desk.updated = ticket.id, "Ordering", now()
 	return true, "Ticket " .. ticket.id .. " sent to the kitchen."
 end
@@ -392,12 +395,12 @@ function Service.Serve(ctx, player, p, data)
 	ctx.award(player, 6)
 	ctx.step(player, "Shift", 3)
 	ctx.credit(player, t, true)
-	ctx.step(member(desk.userId), "Meal", 3)
-	local host = member(desk.hostId)
+	ctx.step(member(ctx, desk.userId), "Meal", 3)
+	local host = member(ctx, desk.hostId)
 	if host and ctx.profiles[host] then
 		ctx.award(host, 3)
 	end
-	local guest = member(desk.userId)
+	local guest = member(ctx, desk.userId)
 	if guest then
 		ctx.notice(guest, "Dinner is served at table " .. desk.id .. ".")
 	end
@@ -425,7 +428,7 @@ function Service.Bill(ctx, player, p, data)
 	if desk.userId ~= p.id and (not onDuty(p) or tip ~= 0) then
 		return false, "Only the seated guest may add a tip."
 	end
-	local server = member(t.serverId)
+	local server = member(ctx, t.serverId)
 	local recipient = ctx.profiles[server]
 	if tip > 0 and (not recipient or t.serverId == p.id) then
 		return false, "Choose zero to close a self-service or unattended bill."
@@ -434,8 +437,8 @@ function Service.Bill(ctx, player, p, data)
 		recipient.tips += tip
 		ctx.notice(server, "Table " .. desk.id .. " left you a tip of " .. tip .. ".")
 	end
-	ctx.step(member(desk.userId), "Meal", 4)
-	ctx.credit(member(desk.userId), t, false)
+	ctx.step(member(ctx, desk.userId), "Meal", 4)
+	ctx.credit(member(ctx, desk.userId), t, false)
 	ctx.social.billed(ctx, desk)
 	release(ctx, desk, true)
 	return true, "Bill settled for " .. (t.total + tip) .. ". Thank you for dining with us."
@@ -489,7 +492,7 @@ end
 local function arrivals(ctx, stamp, floor)
 	local first = ctx.queue[1]
 	if first then
-		local guest = member(first.id)
+		local guest = member(ctx, first.id)
 		local gp = ctx.profiles[guest]
 		if gp and stamp - first.since >= (floor and 25 or 4) then
 			for _, desk in ctx.tables do
@@ -536,7 +539,8 @@ local function assist(ctx, desk, t, age, kitchen)
 	if not t or t.started or t.stage == "Delivery" or t.stage == "Served" then
 		return
 	end
-	if age < (if kitchen and not t.assisted then 40 else t.duration or 3) then
+	local grace = if desk.regular then 40 else math.max(8, t.duration or 3)
+	if age < (if kitchen and not t.assisted then grace else t.duration or 3) then
 		return
 	end
 	if t.stage == "Ready" then
@@ -544,12 +548,12 @@ local function assist(ctx, desk, t, age, kitchen)
 		desk.status, desk.updated = "Served", now()
 		ctx.extras.plate(desk.id, t.items)
 		ctx.extras.runner(desk.id)
-		local guest = member(desk.userId)
+		local guest = member(ctx, desk.userId)
 		if guest then
 			ctx.step(guest, "Meal", 3)
 			ctx.notice(guest, "Your meal is ready at table " .. desk.id .. ". Enjoy!")
 		end
-		local host = member(desk.hostId)
+		local host = member(ctx, desk.hostId)
 		if host then
 			ctx.award(host, 3)
 		end
@@ -595,7 +599,7 @@ function Service.sweep(ctx)
 			ctx.changed()
 		end
 		if t and t.carried and stamp - t.carried > 90 then
-			local p = ctx.profiles[member(t.carrierId)]
+			local p = ctx.profiles[member(ctx, t.carrierId)]
 			if p then
 				Service.drop(ctx, p)
 			end
@@ -623,7 +627,7 @@ function Service.sweep(ctx)
 				assist(ctx, desk, t, age, kitchen)
 			end
 		elseif desk.status ~= "Available" then
-			local guest = member(desk.userId)
+			local guest = member(ctx, desk.userId)
 			local gp = ctx.profiles[guest]
 			local age = stamp - desk.updated
 			local absent = guest and not byTable(ctx, guest, desk.id) and (not gp or not onDuty(gp))

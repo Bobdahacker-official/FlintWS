@@ -3,23 +3,23 @@ local TweenService = game:GetService("TweenService")
 local SoundService = game:GetService("SoundService")
 local TextService = game:GetService("TextService")
 local U = {
-	navy = Color3.fromHex("0E2A39"),
-	blue = Color3.fromHex("17465B"),
-	gold = Color3.fromHex("EBBE73"),
-	brass = Color3.fromHex("945528"),
-	slate = Color3.fromHex("415864"),
-	paper = Color3.fromHex("FCF5E5"),
-	white = Color3.fromHex("FFFEFA"),
-	hair = Color3.fromHex("CCBFA4"),
-	sea = Color3.fromHex("17605B"),
-	rose = Color3.fromHex("A7463A"),
-	mist = Color3.fromHex("E7EFEA"),
+	navy = Color3.fromHex("0A2D4F"),
+	blue = Color3.fromHex("1161A8"),
+	gold = Color3.fromHex("FFD052"),
+	brass = Color3.fromHex("904812"),
+	slate = Color3.fromHex("385773"),
+	paper = Color3.fromHex("F2F9FF"),
+	white = Color3.fromHex("FFFFFF"),
+	hair = Color3.fromHex("BCD4E5"),
+	sea = Color3.fromHex("007B71"),
+	rose = Color3.fromHex("C23651"),
+	mist = Color3.fromHex("D0F5F1"),
 	motion = true,
 	sound = true,
 	regular = Enum.Font.BuilderSans,
 	medium = Enum.Font.GothamMedium,
 	bold = Enum.Font.GothamBold,
-	serif = Enum.Font.Garamond,
+	serif = Enum.Font.BuilderSansBold,
 	px = UDim2.fromOffset,
 }
 function U.make(class, parent, props)
@@ -110,10 +110,10 @@ function U.button(p, x, y, w, h, text, press, bg, fg, r)
 			BorderSizePixel = 0,
 			Selectable = true,
 		}),
-		r or 5,
+		r or 12,
 		bg == U.white and U.hair or nil
 	)
-	U.fit(item, 11, 15)
+	U.fit(item, 12, 16)
 	U.make("UIPadding", item, {
 		PaddingLeft = UDim.new(0, 5),
 		PaddingRight = UDim.new(0, 5),
@@ -324,6 +324,84 @@ local function segment(p, x1, y1, x2, y2, weight, ink)
 	local stroke = U.box(p, (x1 + x2 - length) * 0.5, (y1 + y2 - weight) * 0.5, length, weight, ink)
 	stroke.Rotation = math.deg(math.atan2(dy, dx))
 end
+-- A 32-unit grid keeps the silhouettes crisp at every touch target size.
+function U.icon(parent, kind, x, y, size, ink, ground)
+	local s = size / 32
+	local function box(a, b, w, h, r, col)
+		return U.box(parent, x + a * s, y + b * s, w * s, h * s, col or ink, r and r * s)
+	end
+	local function stroke(a, b, c, d)
+		segment(parent, x + s * a, y + s * b, x + s * c, y + s * d, 2.7 * s, ink)
+	end
+	if kind == "Settings" then
+		for i = 0, 7 do
+			local rad = math.pi * i / 4
+			box(13.5 + 12 * math.cos(rad), 13.5 + 12 * math.sin(rad), 5, 5, 1).Rotation = i * 45
+		end
+		box(4, 4, 24, 24, 12)
+		box(10.5, 10.5, 11, 11, 6, ground)
+	elseif kind == "Staff" then
+		box(2, 7, 28, 23, 5)
+		box(10, 2, 12, 9, 3)
+		box(13, 4, 6, 5, 1, ground)
+		box(6.5, 11, 8, 8, 4, ground)
+		box(4.5, 20, 12, 6, 3, ground)
+		box(17, 14, 10, 3, 1, ground)
+		box(17, 20, 8, 3, 1, ground)
+	elseif kind == "Management" then
+		box(5, 5, 22, 17, 6)
+		box(7.5, 10, 17, 17, 4).Rotation = 45
+		box(12, 13, 4, 8, 2, ground).Rotation = -45
+		box(17, 9, 4, 13, 2, ground).Rotation = 42
+	elseif kind == "Party" then
+		box(15, 5, 11, 11, 6)
+		box(13, 17, 18, 10, 5)
+		box(3, 2, 15, 16, 8, ground)
+		box(0, 14, 22, 16, 7, ground)
+		box(5, 4, 11, 11, 6)
+		box(1, 17, 19, 11, 5)
+	elseif kind == "Menu" then
+		for i = 0, 2 do
+			box(3 + i * 4.7, 2, 2.9, 10, 1.4)
+		end
+		box(3, 9, 12.3, 6, 3)
+		box(7, 12, 4.3, 18, 2)
+		box(20, 2, 8, 17, 4)
+		box(23, 5, 5, 25, 2)
+	elseif kind == "Training" then
+		stroke(2, 12, 16, 5)
+		stroke(16, 5, 30, 12)
+		stroke(2, 12, 16, 19)
+		stroke(16, 19, 30, 12)
+		stroke(6, 16, 6, 23)
+		stroke(6, 23, 16, 27)
+		stroke(16, 27, 25, 23)
+		stroke(25, 23, 25, 16)
+		stroke(29, 13, 29, 23)
+	else
+		for i = 0, 3 do
+			box(3 + (i % 2) * 15, 3 + math.floor(i / 2) * 15, 11, 11, 3)
+		end
+	end
+end
+function U.shortcut(parent, name, kind, x, y, w, h, bg, press)
+	local plate = U.box(parent, x, y + 3, w, h, U.navy, 16)
+	local button = U.button(plate, 0, -3, w, h, name, press, bg, U.white, 16)
+	button.Name = kind
+	button.TextYAlignment = Enum.TextYAlignment.Bottom
+	button.Font = U.bold
+	local padding = button:FindFirstChild("UIPadding")
+	padding.PaddingLeft, padding.PaddingRight = UDim.new(0, 2), UDim.new(0, 2)
+	padding.PaddingBottom = UDim.new(0, 5)
+	local size = math.min(32, h - 25)
+	local bounds = button:FindFirstChild("UITextSizeConstraint")
+	bounds.MaxTextSize = if #name > 8 then 12 else 14
+	bounds.MinTextSize = 10
+	U.make("UIStroke", button, { Color = U.white, Thickness = 2, ApplyStrokeMode = Enum.ApplyStrokeMode.Border })
+	U.icon(button, kind, (w - size) * 0.5 - 2, 1, size, U.white, bg)
+	return plate
+end
+
 function U.cut(p, course, x, y, scale)
 	for layer, paths in cuts[course] do
 		for _, line in paths do
@@ -382,37 +460,13 @@ function U.brand(p, source, x, y, size)
 	end
 end
 
-function U.bookplate(p, w, h)
-	U.shine(p, U.navy, U.blue)
-	local edge = w - 79
-	U.box(p, edge - 19, 11, 52, 52, U.gold, 26)
-	for i = 0, 4 do
-		local y = 48 + i * 6
-		local length = 84 + i * 7
-		U.box(p, edge - length * 0.5, y, length, 4, U.blue)
-	end
-	U.box(p, edge - 9, 27, 10, 41, U.paper)
-	U.box(p, edge - 9, 43, 10, 7, U.rose)
-	U.box(p, edge - 12, 34, 16, 3, U.navy)
-	U.box(p, edge - 11, 25, 14, 4, U.navy)
-	U.box(p, edge - 6, 17, 4, 9, U.navy)
-	for i = 1, 3 do
-		local x, y = edge - 54 - i * 9, 10 + i * 10
-		segment(p, x, y, x + 6, y + 3, 1.6, U.white)
-		segment(p, x + 6, y + 3, x + 12, y - 1, 1.6, U.white)
-	end
-	for i = 1, 4 do
-		local x = edge - 70 + i * 7
-		segment(p, x, h - 13 + i, x + 77, h - 13 + i, 1, i % 2 == 0 and U.blue or U.gold)
-	end
-end
 local Body = {}
 Body.__index = Body
 function U.body(frame, w)
 	return setmetatable({ frame = frame, w = w, y = 0 }, Body)
 end
 function Body:row(h, col, stroke)
-	local out = U.box(self.frame, 2, self.y, self.w, h, col, col and 5, stroke)
+	local out = U.box(self.frame, 2, self.y, self.w, h, col, col and 12, stroke)
 	self.y += h + 10
 	return out
 end
@@ -426,7 +480,7 @@ function Body:heading(text)
 	if self.y > 0 then
 		self.y += 6
 	end
-	return self:copy(text, 23, U.navy, U.serif)
+	return self:copy(text, 20, U.navy, U.serif)
 end
 function Body:field(value, hint, changed)
 	return U.field(self:row(44), 0, 0, self.w, 44, value, hint, changed)
@@ -456,8 +510,7 @@ function Body:card(title, sub, buttonText, press, color)
 	local titleHeight = TextService:GetTextSize(title, 17, U.bold, Vector2.new(width - 4, 1000)).Y + 4
 	local subHeight = TextService:GetTextSize(sub, 16, U.regular, Vector2.new(width - 4, 2000)).Y + 5
 	local h = math.max(68, titleHeight + subHeight + 22)
-	local card = self:row(h)
-	U.box(card, 0, h - 1, self.w, 1, U.hair)
+	local card = self:row(h, U.white, U.hair)
 	U.label(card, 14, 10, width, titleHeight, title, 17, U.navy, U.bold)
 	U.label(card, 14, 12 + titleHeight, width, subHeight, sub, 16, U.slate)
 	if press then

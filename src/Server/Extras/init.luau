@@ -1,5 +1,6 @@
 local TweenService = game:GetService("TweenService")
 local ware = require(script.Serviceware)
+local config = require(game:GetService("ReplicatedStorage").Shared.Config)
 local venue = require(script.Parent.World.Runtime)
 local Extras = { carry = ware.carry }
 local tops, context, piano = {}, nil, nil
@@ -26,16 +27,63 @@ function Extras.bind(ctx)
 	Extras.settings(ctx.settings)
 end
 local helpers = {}
+local function animate(body)
+	local motion = {}
+	for _, joint in body:GetDescendants() do
+		if not joint:IsA("Motor6D") then
+			continue
+		end
+		local pose = joint:GetAttribute("Travel")
+		if pose then
+			local timing =
+				TweenInfo.new(joint:GetAttribute("Period"), Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true)
+			local tween = TweenService:Create(joint, timing, { C0 = pose })
+			tween:Play()
+			table.insert(motion, tween)
+		end
+	end
+	body.Destroying:Once(function()
+		for _, tween in motion do
+			tween:Cancel()
+		end
+	end)
+end
+function Extras.cloneChef(station, item)
+	local top = context.stations[station][1]
+	local model = ware.crew(top, station, item)
+	-- A private preview can reuse the live cook without searching the restaurant.
+	local location = Instance.new("ObjectValue")
+	location.Name = "Worktop"
+	location.Value = top
+	location.Parent = model
+	return model
+end
+local function cookingItem(ticket)
+	for _, item in ticket.items do
+		if config.ById[item].station == ticket.stage then
+			return item
+		end
+	end
+	return ticket.items[1]
+end
 local function kitchenStaff()
+	-- Share one cook per station. A human taking the ticket releases the rig.
 	local active = {}
 	for _, t in context.tickets do
 		local stations = context.stations[t.stage]
-		if stations and not t.started and (not context.kitchenCovered or t.assisted) then
+		local desk = context.tables[t.tableId]
+		if stations and desk and not t.started and (not desk.regular or not context.kitchenCovered or t.assisted) then
 			local top = stations[1]
-			active[top] = true
-			if not helpers[top] then
-				helpers[top] = ware.person(top, "Remy", t.stage)
+			if not active[top] or t.id < active[top].id then
+				active[top] = t
 			end
+		end
+	end
+	for top, ticket in active do
+		local item = cookingItem(ticket)
+		if not helpers[top] or helpers[top]:GetAttribute("Dish") ~= item then
+			helpers[top] = ware.person(top, "Remy", ticket.stage, item)
+			animate(helpers[top])
 		end
 	end
 	for top, helper in helpers do
@@ -64,7 +112,8 @@ function Extras.regular(id, name)
 end
 function Extras.runner(id)
 	local server = ware.person(tops[id], "Jules")
-	game:GetService("Debris"):AddItem(server, 4)
+	animate(server)
+	game:GetService("Debris"):AddItem(server, 5)
 end
 function Extras.clear(id)
 	Extras.plate(id, nil)

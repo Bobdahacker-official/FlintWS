@@ -12,8 +12,8 @@ for _, role in Config.GroupRoles do
 	end
 end
 local RankSync = {}
-local function credentials()
-	if run:IsStudio() or not http.HttpEnabled then
+local function credentials(checkOnly)
+	if (run:IsStudio() and not checkOnly) or not http.HttpEnabled then
 		return nil
 	end
 	local url = script:GetAttribute("BridgeUrl")
@@ -30,11 +30,25 @@ local function credentials()
 end
 
 function RankSync.status()
-	local key, url = credentials()
-	if not key then
-		return "Atlantic ranks only. Group sync is off."
+	if not http.HttpEnabled then
+		return "HTTP requests are off. Secret check unavailable."
 	end
-	return (if url then "Automatic group ranking via bridge." else "Automatic group ranking via Open Cloud."), true
+	local key, url = credentials(true)
+	local bridge = script:GetAttribute("BridgeUrl")
+	if bridge and (type(bridge) ~= "string" or not bridge:match("^https://[%w%-%.]+/promote$")) then
+		return "Bridge address is invalid. Check BridgeUrl."
+	end
+	local name = bridge and "AtlanticRankBridge" or "AtlanticGroupRoles"
+	if run:IsStudio() then
+		return (if key then "Studio secret found" else "No Studio secret found")
+			.. " for "
+			.. name
+			.. ". Live sync is off in Studio."
+	end
+	if not key then
+		return name .. " secret missing. In-game ranks only."
+	end
+	return name .. " secret found. " .. (url and "Bridge enabled." or "Open Cloud enabled."), true
 end
 
 local function send(options, stillApproved)

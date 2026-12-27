@@ -70,7 +70,7 @@ return function(ctx, services, send, trainee, worker, manager, top, customer, ac
 	local ready = status()
 	assert(ready.ready and ready.tasks == 8 and ready.days == 1 and ready.counts.cook == 2 and p.book.deliveries == 2)
 	trainee.location = 1
-	assert(act(top, "Open") and act(trainee, "Join") and not p.practice.early)
+	assert(act(top, "Open", { scope = "Worker" }) and act(trainee, "Join") and not p.practice.early)
 	local attempt = exercise(top)
 	assert(act(top, "Pass", attempt))
 	assert(review(top, "Recommend", status()))

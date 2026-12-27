@@ -4,11 +4,13 @@
 
 Open [AtlanticRestaurant.rbxl](AtlanticRestaurant.rbxl) with **File → Open from File** in Roblox Studio. The building, waterfront and lighting are already in the place. Press **Play** to arrive at the valet entrance.
 
-## A dinner shift
+## Your first visit
 
-Guests can choose a seat or join the waiting list at reception. The host stand has a map of 18 dining room tables, six terrace tables and four VIP tables. Each seats four. Press **M** for the menu or open **Atlantic** for the staff room, order pad and settings.
+Follow the gold arrows through the front doors. Tap **Book** beside your table, pick a dish and press **Place order**. The camera follows the kitchen until your order is ready. **Back to table** ends the camera view early. The chef cooks for returning guests too. When a player takes over a station, the view follows their work.
 
-**Atlantic → Settings → Background music** lets each player mute or resume “Expedition” by Hyper Potions & Nokae. The track loops from the [Roblox Creator Store](https://create.roblox.com/store/asset/7023887630). Your choice carries over between visits. **Effects** controls the desk bell and piano separately from the background track.
+**Skip tutorial** hides the guide. **Settings → Replay tutorial** brings it back. Press **M** for the menu. **More → Table map** shows the dining room, terrace and VIP balcony.
+
+**Settings → Background music** lets each player mute or resume “Expedition” by Hyper Potions & Nokae. The track loops from the [Roblox Creator Store](https://create.roblox.com/store/asset/7023887630). Your choice carries over between visits. **Effects** controls the desk bell and piano separately from the background track.
 
 A ticket holds up to six dishes. Follow its stations from the prep island to the heated pass. At each timed station, press **Finish** in the green band. Carry the plated order back to its table. Guests settle the check at the table or the host stand. Tips are in-game points. Staff can clear the table in person or at the dish pit.
 
@@ -16,13 +18,13 @@ A ticket holds up to six dishes. Follow its stations from the prep island to the
 
 **Find a table** marks a free table. On a quiet server the house seats waiting parties and completes unclaimed kitchen tickets. When players clock in, the station work goes to them first. Four regulars rotate through the dining room so a lone employee can still take orders.
 
-Open **Table party** to invite up to three others. One person places the order and settles the check. During dinner, raise a glass with another guest within 30 seconds. Stay together through checkout to collect the event postcard. Harbor regatta, Lighthouse supper and Moonlight on the pier rotate every 15 minutes.
+Open **Party** to invite up to three others. One person places the order and settles the check. During dinner, raise a glass with another guest within 30 seconds. Stay together through checkout to collect the event postcard. Harbor regatta, Lighthouse supper and Moonlight on the pier rotate every 15 minutes.
 
 After a first dinner, Members and Customers can apply as Trainees in the staff room. Guests can join the Roblox group there. Dining and events remain open to everyone.
 
 ## Working at Atlantic
 
-Atlantic uses [Roblox group 247504929](https://www.roblox.com/communities/247504929). Open **Atlantic → Staff room** to see your role, check who is working or clock in. A single shift covers the whole restaurant. Trainees seat guests, take orders and clear tables. Passing service practice unlocks the kitchen, delivery and settling other tables’ checks.
+Atlantic uses [Roblox group 247504929](https://www.roblox.com/communities/247504929). Open **Staff** to see your role, check training times or clock in. A single shift covers the whole restaurant. Trainees seat guests, take orders and clear tables. Passing service practice unlocks the kitchen, delivery and settling other tables’ checks.
 
 | Group role | Role ID | Access |
 | --- | ---: | --- |
@@ -32,8 +34,8 @@ Atlantic uses [Roblox group 247504929](https://www.roblox.com/communities/247504
 | Trainee | 932468405 | Begin floor work and attend service practice |
 | Worker | 932316293 | Work the floor and kitchen and attend practice |
 | Senior Worker | 932510357 | Work the floor and kitchen and attend practice |
-| Management | 932402335 | Lead training, use the management desk and moderate the floor |
-| Top Management | 932046319 | All management tools, including bans, kicks, announcements and group selectors |
+| Management | 932402335 | Lead training, announce to this server and moderate the floor |
+| Top Management | 932046319 | All management tools, including bans, kicks, private tests and group selectors |
 
 The server reads [public roles](https://create.roblox.com/docs/reference/engine/classes/GroupService#GetRolesInGroupAsync) at join, every minute and when you select **Check role**. Roblox may briefly cache membership changes. The server uses the highest recognized role in the table, even when multiple roles have the same numeric rank. A member with no public role receives Member access.
 
@@ -41,7 +43,9 @@ The owner accounts are `abgreplicationerr`, `miaplayzzofficial_yt`, `thatrblxscr
 
 ## Service practice
 
-The training pavilion sits at the north end of the west pier, beyond the terrace. Management, Top Management and owners can open a 30-minute session at the trainer’s desk. Trainees check in and wait for the trainer to call them.
+The training pavilion sits at the north end of the west pier, beyond the terrace. Use **Management → Training** to choose all staff, Trainees training for Worker, or Workers training for Senior Worker. Start immediately at the trainer’s desk or schedule 5, 10 or 15 minutes ahead from anywhere. Sessions last 30 minutes on the current server. They close if the trainer leaves.
+
+**Staff → Training** shows the countdown and offers a reminder. Once the class opens, check in at the west pier desk and wait for your trainer to call you.
 
 1. Meet the trainer at the welcome bell and greet them as a guest.
 2. Enter their chosen main course and drink at the practice register.
@@ -53,9 +57,15 @@ The trainer who passed a session can recommend the employee. Management can appr
 
 [Automatic Roblox promotions](docs/ranking.md) covers owner-managed credentials, the optional management-operated bridge and retry controls. Only Worker and Senior Worker can be assigned through this path.
 
+## Testing with one account
+
+Top Management and owners can open **Management → Test as a player** when off duty and free of table and training commitments. Choose a new visit, two diners or one of the two promotion paths. **Use Player2** and **Use Player1** switch perspectives. In paired tests, station actions work from anywhere. **End test** restores your usual controls.
+
+Each preview uses private tables and temporary staff records for up to 20 minutes. It cannot change real ranks, save practice progress, make purchases or send announcements. **Management → Group ranking** reports whether the server found the configured secret. Studio reports local availability separately from the published experience.
+
 ## Moderation
 
-Open **Admin** or press **F2** to manage players and check the audit history. Management can warn, mute, freeze, escort, move, respawn and send players to time-out. They can also clear tools and restock the kitchen.
+Open **Management** or press **F2** to manage players and check the audit history. Management can warn, mute, freeze, escort, move, respawn and send players to time-out. They can also clear tools and restock the kitchen. **Announcements** sends a filtered message or one of the built-in notices. The banner stays visible for ten seconds unless dismissed.
 
 Chat commands accept `/` and `:`. Examples include `:warn Alex Please leave the aisle clear`, `/tempban Alex 15 Repeated disruption` and `/restock`. Use a username, a unique partial name, a user ID or `me`. Group selectors are `all`, `others` and `random`. Personal chat controls use `/localmute` and `/localunmute`.
 

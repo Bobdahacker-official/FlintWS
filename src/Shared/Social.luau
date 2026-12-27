@@ -2,6 +2,10 @@
 return function(a, U)
 	local prompting = false
 	local function inviteFriends()
+		if a.preview then
+			a.toast("Use Two diners to practice invitations.")
+			return
+		end
 		if prompting then
 			return
 		end
@@ -231,7 +235,7 @@ return function(a, U)
 				a.go("Menu")
 			end)
 		elseif s.canInvite and not s.leaderId then
-			f:primary("Guest book", function()
+			f:primary("More", function()
 				a.go("Home")
 			end)
 		else

@@ -10,126 +10,25 @@ return function(a)
 	end
 	function a.pages.Home(b, f)
 		local me = a.state.me
-		local desk = a.tableById(me.tableId)
-		local cover = b:row(98, U.navy)
-		U.bookplate(cover, b.w, 98)
-		local space = b.w - 151
-		U.label(
-			cover,
-			15,
-			10,
-			space,
-			19,
-			a.state.settings.open and "OPEN FOR DINNER" or "CLOSED FOR SEATING",
-			12,
-			U.gold,
-			U.bold
-		)
-		U.fit(U.label(cover, 15, 31, space, 53, "Welcome, " .. a.player.DisplayName, 27, U.paper, U.serif), 15, 29)
-		if me.tray then
-			local t = a.ticket(me.tray)
-			if t then
-				b:primary("Deliver to table " .. t.tableId, function()
-					a.tableId = t.tableId
-					a.go("Table")
-				end, U.sea)
-			end
-		end
-		local function myTable()
-			a.tableId = me.tableId
-			a.findTable()
-		end
-		local function menu()
-			a.tableId = me.tableId
-			a.go("Menu")
-		end
+		b:primary(me.tableId and ("Table " .. me.tableId) or "Find a table", a.findTable)
 		b:actions({
-			{
-				desk and ("Table " .. desk.id)
-					or (a.follower() and "My party" or me.queued and "Waiting list" or "Find a table"),
-				myTable,
-				U.gold,
-			},
-			{ "Read the menu", menu, U.navy },
-		}, 2, 47)
-		if a.canApply() then
-			b:card("Work at Atlantic", "Join us for a shift as a Trainee.", "Staff application", route("Shift"), U.sea)
-		end
-		local social = me.social
-		if social then
-			local event = social.event
-			local count = #social.invites
-			local prompt = if count > 0 then "Invites (" .. count .. ")" else "Table party"
-			b:card(event.title, event.description, prompt, route("Social"), U.navy)
-		end
-		local function directory(title, links)
-			local line = b:row(30)
-			U.label(line, 2, 0, b.w - 4, 28, title, 21, U.navy, U.serif)
-			U.box(line, 0, 30, b.w, 1, U.brass)
-			local columns = if b.w >= 470 then 3 else 2
-			local width = b.w / columns
-			local row
-			for i, item in links do
-				local col = (i - 1) % columns
-				if col == 0 then
-					row = b:row(43)
-					U.box(row, 0, 44, b.w, 1, U.hair)
-				end
-				local x = col * width
-				local name = item[1]
-				local go = item[2]
-				local button = U.button(row, x, 0, width - 2, 43, name, go, U.paper, U.navy, 2)
-				button.TextXAlignment = Enum.TextXAlignment.Left
-				U.label(row, x + width - 21, 4, 16, 31, "›", 23, U.brass, U.serif)
-			end
-		end
-		local links = {
-			{
-				"Order pad",
-				function()
-					a.tableId = me.tableId
-					a.go("Order")
-				end,
-			},
-			{ "Table map", route("Host") },
-			{
-				"Tip jar",
-				function()
-					a.tableId = me.tableId
-					a.tip = 0
-					a.go("Tip")
-				end,
-			},
-			{ "Greetings", route("Emotes") },
-			{ "Piano lounge", route("Jukebox") },
-			{ "Passes", route("Store") },
-		}
-		if a.follower() then
-			links[1] = { "My party", route("Social") }
-			table.remove(links, 3)
-		end
-		directory("At your table", links)
-		local staff = {}
-		if me.eligible then
-			table.insert(staff, { "Staff room", route("Shift") })
-			table.insert(staff, { "Training", route("Careers") })
-			table.insert(staff, { me.basic and "Dining floor" or "Kitchen", route("KDS") })
-		end
-		if me.admin then
-			table.insert(staff, { "Management", route("Admin") })
-		end
+			{ "Table map", route("Host"), U.white },
+			{ "Dining party", route("Social"), U.white },
+			{ "Greetings", route("Emotes"), U.white },
+			{ "Piano lounge", route("Jukebox"), U.white },
+		}, 2)
 		if me.passes.Segway then
-			table.insert(staff, {
-				"Segway",
-				function()
-					a.send("Segway", {}, a.close)
-				end,
-			})
+			b:primary("Segway", function()
+				a.send("Segway", {}, a.close)
+			end, U.blue)
 		end
-		if #staff > 0 then
-			directory("Staff and benefits", staff)
+		if me.security then
+			b:primary("Security cameras", route("Camera"), U.blue)
 		end
-		b:heading("Settings")
+		f:primary("Passes", route("Store"), U.navy)
+	end
+	function a.pages.Settings(b, f)
+		local me = a.state.me
 		local musicOn = me.preferences.music == true
 		b:card("Background music", "Expedition by Hyper Potions & Nokae", musicOn and "Mute" or "Unmute", function()
 			preferences("music", not musicOn)
@@ -164,7 +63,14 @@ return function(a)
 			end
 			b:actions(choices, 3)
 		end
-		f:primary("Return to the restaurant", a.close, U.navy)
+		if not me.tableId and me.shift == "Guest" and not me.practice and not me.queued and not a.follower() then
+			b:primary("Replay tutorial", function()
+				a.resetArrival(true)
+				a.diningUpdate(nil, me)
+				a.close()
+			end, U.blue)
+		end
+		f:primary("Done", a.close, U.navy)
 	end
 	function a.pages.Emotes(b, f)
 		local social = a.state.me.passes.Social
@@ -190,7 +96,7 @@ return function(a)
 				U.gold
 			)
 		end
-		f:primary("Back to Atlantic", route("Home"), U.white)
+		f:primary("More", route("Home"), U.white)
 	end
 	function a.pages.Store(b, f)
 		for _, key in { "VIP", "Chef", "Double", "Segway", "Social", "Jukebox", "Security" } do
@@ -209,7 +115,7 @@ return function(a)
 				if owned then U.sea elseif enabled then U.navy else U.slate
 			)
 		end
-		f:primary("Back to Atlantic", route("Home"), U.white)
+		f:primary("More", route("Home"), U.white)
 	end
 	function a.pages.Jukebox(b, f)
 		local playing = false
@@ -237,7 +143,7 @@ return function(a)
 				route("Store")
 			)
 		end
-		f:primary("Back to Atlantic", route("Home"), U.white)
+		f:primary("More", route("Home"), U.white)
 	end
 
 	function a.pages.Camera(_, f)

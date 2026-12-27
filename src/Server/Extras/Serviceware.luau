@@ -252,18 +252,309 @@ function Serviceware.carry(player, items)
 	char:SetAttribute("AtlanticTray", true)
 end
 Serviceware.piece = piece
--- Floor-relative poses for the four regulars and the relief server.
+-- Articulated house rigs. A single anchored root carries the uniform.
+-- Motor poses rotate about the shoulders, elbows and neck in local space.
+local navy, linen, teal, brass, iron, steel = "143047", "fff8e5", "12786f", "ffc567", "273442", "d8e4e4"
+local heights = { Prep = 4.12, Grill = 4.68, Fryer = 4.68, Drink = 4.04, Oven = 4.18, Plate = 4.11 }
+
+local function crew(top, station, item)
+	local chef = station ~= nil
+	local base = top.CFrame * cf(5.75, -2.88, 0) * rot(0, math.pi / 2, 0)
+	local body = Instance.new("Model")
+	body.Name = "Table service"
+	local level = heights[station]
+	if chef then
+		local facing = if station == "Plate" then -1 else 1
+		local offset = if station == "Drink" then 2.6 elseif station == "Fryer" then 1.22 else 0
+		base = top.CFrame
+			* cf(offset, -3.81, facing * (top.Size.Z / 2 + (if station == "Oven" then 3.15 else 1.43)))
+			* rot(0, if facing < 0 then math.pi else 0, 0)
+		local eye = if station == "Drink" or station == "Oven"
+			then size(5.65, 6.55, -2.23)
+			elseif station == "Grill" or station == "Fryer" then size(2.12, 6.93, -6.19)
+			else size(3.48, 6.97, -5.49)
+		local focus = size(0, (level + 5.38) * 0.5, -1.16)
+		body:SetAttribute("ChefCamera", CFrame.lookAt(base * eye, base * focus))
+		body:SetAttribute("ChefStation", station)
+		if item then
+			body:SetAttribute("Dish", item)
+		end
+	end
+	local function part(title, pose, w, h, d, c, shape, anchor, mat)
+		return piece(body, title, base * pose, size(w, h, d), c, shape, anchor, mat)
+	end
+	local function disk(title, x, y, z, d, h, c, anchor)
+		return part(title, cf(x, y, z) * rot(0, 0, math.pi / 2), h, d, d, c, cylinder, anchor)
+	end
+	local function rod(title, start, finish, thickness, c, anchor)
+		return part(
+			title,
+			CFrame.lookAt((start + finish) / 2, finish),
+			thickness,
+			thickness,
+			(finish - start).Magnitude,
+			c,
+			nil,
+			anchor
+		)
+	end
+	local function joint(title, parent, child, pivot, turn, seconds)
+		local motor = Instance.new("Motor6D")
+		motor.Name = title
+		motor.Part0, motor.Part1 = parent, child
+		local connection = base * cf(pivot)
+		motor.C0 = parent.CFrame:ToObjectSpace(connection)
+		motor.C1 = child.CFrame:ToObjectSpace(connection)
+		if turn then
+			motor:SetAttribute("Travel", motor.C0 * turn)
+			motor:SetAttribute("Period", seconds)
+		end
+		child.Anchored = false
+		motor.Parent = parent
+	end
+	local root = part("HumanoidRootPart", cf(0, 3.23, 0), 1.9, 1.9, 0.8, navy)
+	root.Transparency = 1
+	body.PrimaryPart = root
+	if chef then
+		local mount = Instance.new("Attachment")
+		mount.Name = "Task light"
+		mount.CFrame = cf(0.6, 3.15, -2.57)
+		mount.Parent = root
+		local light = Instance.new("PointLight")
+		light.Color = Color3.fromHex("ffe5ca")
+		light.Range = 6
+		light.Brightness = 1.58
+		light.Parent = mount
+	end
+	local skin, hair = if chef then "b6714e" else "d1996f", if chef then "341e1b" else "492519"
+	local shirt = if chef then linen else teal
+	local torso = part("Torso", cf(0, 3.27, 0), 1.98, 2.02, 1.03, shirt)
+	joint("RootJoint", root, torso, size(0, 3.23, 0))
+	part("High collar", cf(0, 4.29, 0), 1.42, 0.24, 0.96, linen, nil, torso)
+	part("Apron", cf(0, 2.33, -0.55), 1.94, 1.42, 0.09, navy, nil, torso)
+	part("Waistband", cf(0, 2.97, -0.56), 2.04, 0.23, 0.13, teal, nil, torso)
+	part("Apron rim", cf(0, 1.75, -0.61), 1.94, 0.045, 0.04, brass, nil, torso)
+	part("Pocket", cf(0.34, 2.4, -0.613), 0.8, 0.56, 0.07, "204761", nil, torso)
+	part("Pocket trim", cf(0.34, 2.62, -0.659), 0.77, 0.035, 0.035, brass, nil, torso)
+	part("Jacket piping", cf(0.35, 3.68, -0.524), 0.037, 1.15, 0.032, navy, nil, torso)
+	for _, side in { -1, 1 } do
+		local title = if side < 0 then "Left" else "Right"
+		part(title .. " Leg", cf(side * 0.51, 1.35, 0), 0.96, 2.02, 0.99, navy, nil, root)
+		part("Clog", cf(side * 0.51, 0.26, -0.13), 1, 0.52, 1.29, "282b32", nil, root)
+		part("Sole", cf(side * 0.51, 0.062, -0.13), 1.01, 0.124, 1.3, "191e24", nil, root)
+		part(
+			"Kerchief",
+			cf(side * 0.38, 4.14, -0.565) * rot(0, 0, side * 0.35),
+			0.85,
+			0.21,
+			0.13,
+			if chef then teal else linen,
+			nil,
+			torso
+		)
+		for j = 1, 3 do
+			part("Brass button", cf(side * 0.48, 2.96 + j * 0.29, -0.553), 0.115, 0.115, 0.082, brass, ball, torso)
+		end
+	end
+	part(
+		"Neckerchief knot",
+		cf(0, 3.98, -0.65) * rot(0, 0, math.pi / 4),
+		0.26,
+		0.26,
+		0.18,
+		if chef then teal else linen,
+		nil,
+		torso
+	)
+	part("Neckline", cf(0, 4.45, 0), 0.79, 0.37, 0.71, skin, nil, torso)
+	local head = part("Head", cf(0, 5.12, -0.05), 1.66, 1.64, 1.58, skin, ball)
+	joint(
+		"Neck",
+		torso,
+		head,
+		size(0, 4.4, 0),
+		if chef then rot(-0.14, 0.19, -0.035) else rot(-0.19, 0.15, 0.025),
+		if chef then 1.22 else 0.86
+	)
+	part("Hair", cf(0, 5.56, 0.09), 1.79, 0.98, 1.68, hair, ball, head)
+	part("Nape", cf(0, 5.23, 0.37), 1.71, 1.35, 1.03, hair, ball, head)
+	for _, side in { -1, 1 } do
+		part("Ear", cf(side * 0.78, 5.01, 0), 0.27, 0.42, 0.29, skin, ball, head)
+		part("Eye", cf(side * 0.255, 5.09, -0.8), 0.147, 0.235, 0.1, "211b20", ball, head)
+		part("Catchlight", cf(side * 0.255 + 0.019, 5.14, -0.842), 0.051, 0.057, 0.032, linen, ball, head)
+		part(
+			"Brow",
+			cf(side * 0.27, 5.34, -0.764) * rot(0, -side * 0.28, -0.1 * side),
+			0.31,
+			0.064,
+			0.058,
+			hair,
+			ball,
+			head
+		)
+		part("Smile", cf(side * 0.096, 4.85, -0.794) * rot(0, 0, side * 0.33), 0.222, 0.057, 0.042, hair, nil, head)
+		part("Sideburn", cf(side * 0.702, 5.39, -0.28), 0.239, 0.63, 0.46, hair, ball, head)
+	end
+	for i = -2, 2 do
+		part(
+			"Curl",
+			cf(i * 0.281, 5.58 + 0.08 * math.sin(i), -0.621 + i * i * 0.045),
+			0.55,
+			0.45,
+			0.47,
+			hair,
+			ball,
+			head
+		)
+	end
+	if chef then
+		disk("Band", 0, 5.93, 0, 1.84, 0.46, linen, head)
+		disk("Ribbon", 0, 5.76, 0, 1.855, 0.09, teal, head)
+		part("Badge", cf(0, 5.82, -0.93) * rot(0, 0, math.pi / 4), 0.19, 0.19, 0.05, brass, nil, head)
+		part("Toque", cf(0, 6.39, 0), 2.08, 1.12, 1.99, linen, ball, head)
+		for i = 1, 8 do
+			local angle = i * math.pi / 4
+			part(
+				"Pleat",
+				cf(math.cos(angle) * 0.728, 6.36, math.sin(angle) * 0.728),
+				0.99,
+				0.97,
+				0.99,
+				linen,
+				ball,
+				head
+			)
+		end
+	else
+		part("Bun", cf(0, 5.68, 0.72), 0.94, 0.94, 0.94, hair, ball, head)
+		disk("Hair tie", 0, 5.68, 0.72, 0.959, 0.08, teal, head)
+	end
+	local hands = {}
+	local target = level and level + (if level > 4.6 then 0.353 else 0.48) or 3.57
+	for _, side in { -1, 1 } do
+		local right = side == 1
+		local title = if right then "Right" else "Left"
+		local shoulder = size(side * 1.21, 3.93, 0)
+		local elbow = size(side * 1.45, if chef then 3.83 + (level - 4) * 0.53 else 3.13, -0.86)
+		local grip = size(side * (if chef then 0.848 else 1.15), target, if chef then -1.78 else -1.68)
+		local function segment(a, b)
+			return CFrame.lookAt((a + b) / 2, b)
+		end
+		local arm =
+			part(title .. " Arm", segment(shoulder, elbow), 0.72, 0.7, (elbow - shoulder).Magnitude + 0.34, shirt)
+		joint(title .. " Shoulder", torso, arm, shoulder, if chef then rot(0.05, -side * 0.045, 0) else nil, 0.8)
+		part("Upper seam", cf(shoulder), 0.733, 0.733, 0.727, shirt, ball, arm)
+		part("Cuff", segment(shoulder:Lerp(elbow, 0.83), elbow), 0.77, 0.744, 0.227, navy, nil, arm)
+		local lower = part(title .. " Forearm", segment(elbow, grip), 0.56, 0.553, (grip - elbow).Magnitude, skin)
+		if chef then
+			local chopping = station == "Prep" and right
+			joint(
+				title .. " Elbow",
+				arm,
+				lower,
+				elbow,
+				rot(if chopping then 0.31 else 0.096, if chopping then 0 else side * 0.166, 0),
+				if chopping then 0.26 elseif right then 0.54 else 0.79
+			)
+		else
+			joint(title .. " Elbow", arm, lower, elbow)
+		end
+		part("Elbow", cf(elbow), 0.58, 0.58, 0.58, skin, ball, lower)
+		part(title .. " Hand", cf(grip), 0.602, 0.58, 0.61, skin, ball, lower)
+		part("Thumb", cf(grip + size(-side * 0.188, 0.13, -0.115)), 0.274, 0.312, 0.253, skin, ball, lower)
+		hands[side] = lower
+	end
+	if chef then
+		local z = -2.588
+		if station == "Prep" then
+			part("Chopping board", cf(0, 4.06, z), 1.554, 0.12, 1.973, "bf794c")
+			for i = 0, 4 do
+				part("Cucumber", cf(-0.53 + 0.237 * i, 4.31, z), 0.2, 0.38, 0.38, basil, cylinder)
+				part("Slice", cf(-0.424 + 0.237 * i, 4.31, z), 0.014, 0.288, 0.288, "d3e58b", cylinder)
+			end
+			local knife = cf(0.526, level + 0.266, z) * rot(0, 0.44, 0)
+			part("Knife", knife, 0.069, 0.48, 1.062, steel, nil, hands[1], Enum.Material.Metal)
+			part("Grip", knife * cf(0, 0.164, 0.873), 0.14, 0.169, 0.938, iron, nil, hands[1])
+		else
+			if station == "Grill" then
+				disk("Skillet", 0, level - 0.072, z, 2.1, 0.144, iron)
+				disk("Steel rim", 0, level + 0.027, z, 2.14, 0.064, steel)
+				disk("Pan interior", 0, level + 0.053, z, 2.025, 0.037, iron)
+				part("Spoon", cf(-1.61, 4.616, z), 0.36, 0.152, 0.483, steel, ball)
+				part("Spoon handle", cf(-1.61, 4.614, z - 0.744), 0.11, 0.079, 1.146, steel)
+			elseif station == "Plate" then
+				disk("Dinner plate", 0, 4.058, z, 2.09, 0.116, linen)
+			elseif station == "Oven" then
+				z = -2.1
+				part("Pullout shelf", cf(0, 4.016, z), 2.9, 0.088, 2.046, steel)
+				part("Baking sheet", cf(0, 4.12, z), 2.53, 0.12, 1.91, iron)
+			elseif station == "Fryer" then
+				z = -2.89
+			else
+				z = -2.077
+				disk("Coaster", 0, 4.02, z, 0.92, 0.04, teal)
+			end
+			if item then
+				dish(
+					body,
+					base * cf(0, level + (if station == "Grill" then 0.08 else 0.018), z),
+					item,
+					nil,
+					if station == "Drink" then 1.06 else 1.26
+				)
+			end
+			for _, side in { -1, 1 } do
+				local hold = hands[side]
+				local start = size(side * 0.955, target + 0.135, -1.52)
+				local tip = size(side * 0.416, level + 0.14, z)
+				if station == "Drink" then
+					tip = size(side * 0.19, level + 0.788, z)
+					start = size(side * 1.105, target - 0.08, -1.68)
+				end
+				rod("Handle", start, start:Lerp(tip, 0.45), 0.133, navy, hold)
+				rod("Shaft", start:Lerp(tip, 0.45), tip, 0.084, steel, hold)
+				if station == "Drink" then
+					part("Stirrer", cf(tip), 0.103, 0.44, 0.1, steel, ball, hold)
+				elseif side == 1 then
+					part("Spatula", cf(tip) * rot(0, 0.45, 0), 0.59, 0.08, 0.513, steel, nil, hold)
+				else
+					part("Basting spoon", cf(tip), 0.381, 0.168, 0.512, steel, ball, hold)
+				end
+			end
+		end
+	else
+		part("Tray", cf(0, 3.91, -1.68), 3.13, 0.117, 1.55, brass)
+		part("Liner", cf(0, 3.985, -1.68), 3.01, 0.047, 1.46, navy)
+		for i = -1, 1 do
+			disk("Glass", i * 0.858, 4.34, -1.64, 0.565, 0.664, "c7e2eb").Transparency = 0.49
+			disk("Water", i * 0.858, 4.286, -1.64, 0.507, 0.5, "79cdd1")
+			part("Lemon", cf(i * 0.858 + 0.23, 4.69, -1.64), 0.09, 0.336, 0.336, lemon, cylinder)
+		end
+	end
+	local human = Instance.new("Humanoid")
+	human.DisplayName = if chef then "Chef Remy" else "Jules"
+	human.RequiresNeck = false
+	human.EvaluateStateMachine = false
+	human.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
+	human.Parent = body
+	return body
+end
+Serviceware.crew = crew
+
 local wardrobe = {
 	Maya = { "be7c54", "4b2c29", "31837b" },
 	Hugo = { "efb888", "844326", "a04837" },
 	Nia = { "8e513d", "271d22", "dc9d48" },
 	Finn = { "dfa173", "613923", "40688c" },
-	Remy = { "a66949", "291f1a", "fff4d8" },
-	Jules = { "c58a60", "2c2220", "f9eed8" },
 }
-function Serviceware.person(top, name, station)
-	local staff = name == "Jules" or station ~= nil
-	local label = if staff then "Table service" else "Regular"
+function Serviceware.person(top, name, station, item)
+	if name == "Jules" or station then
+		clear(top, "Table service")
+		local person = crew(top, station, item)
+		person.Parent = top
+		return person
+	end
+	local label = "Regular"
 	clear(top, label)
 	if not name then
 		return
@@ -272,14 +563,8 @@ function Serviceware.person(top, name, station)
 	local skin, hair, shirt = palette[1], palette[2], palette[3]
 	local body = Instance.new("Model")
 	body.Name = label
-	local base = top.CFrame * (if staff then cf(5.75, -2.88, 0) * rot(0, math.pi / 2, 0) else cf(-1.86, -2.88, 3.77))
-	if station then
-		local reverse = station == "Plate"
-		base = top.CFrame
-			* cf(0, -3.81, (reverse and -1 or 1) * (top.Size.Z / 2 + 1.97))
-			* rot(0, reverse and math.pi or 0, 0)
-	end
-	local y = if staff then 3 else 2.95
+	local base = top.CFrame * cf(-1.86, -2.88, 3.77)
+	local y = 2.95
 	local function part(title, x, h, z, w, t, d, color, shape, pitch, roll)
 		return piece(body, title, base * cf(x, y + h, z) * rot(pitch or 0, 0, roll or 0), size(w, t, d), color, shape)
 	end
@@ -303,29 +588,9 @@ function Serviceware.person(top, name, station)
 		part("Forearm", sign * 1.18, -0.11, -0.86, 0.52, 0.53, 1.05, skin, nil, 0.21)
 		part("Hand", sign * 1.18, 0.03, -1.47, 0.56, 0.55, 0.55, skin, ball)
 		local x = sign * 0.46
-		if staff then
-			part("Trousers", x, -1.8, 0, 0.82, 1.86, 0.85, navy)
-		else
-			part("Lap", x, -1.1, -0.47, 0.82, 0.68, 1.76, navy)
-			part("Knee", x, -1.86, -1.07, 0.82, 1.6, 0.66, navy)
-		end
-		part("Shoe", x, -y + 0.2, staff and -0.12 or -1.18, 0.85, 0.4, 1.09, "322730")
-	end
-	if staff then
-		part("Apron", 0, -0.36, -0.49, 1.68, 1.96, 0.09, navy)
-		part("Sash", 0, -0.38, -0.55, 1.75, 0.12, 0.05, gold)
-		part("Pin", 0.54, 0.41, -0.555, 0.43, 0.18, 0.04, gold)
-		if station then
-			part("Toque band", 0, 2.24, 0, 1.62, 0.35, 1.49, cream)
-			part("Toque", 0, 2.58, 0, 1.97, 0.87, 1.77, cream, ball)
-			for _, hand in { -1, 1 } do
-				part("Utensil", hand * 1.18, 0.64, -1.46, 0.09, 1.54, 0.09, "b1bfc4", nil, -0.22)
-				part("Spoon", hand * 1.18, 1.5, -1.65, 0.32, 0.56, 0.13, "dbe5e4", ball, -0.22)
-			end
-		else
-			part("Tray", 0, 0.34, -1.58, 3.1, 0.1, 1.48, gold)
-			part("Liner", 0, 0.4, -1.58, 3, 0.04, 1.4, navy)
-		end
+		part("Lap", x, -1.1, -0.47, 0.82, 0.68, 1.76, navy)
+		part("Knee", x, -1.86, -1.07, 0.82, 1.6, 0.66, navy)
+		part("Shoe", x, -y + 0.2, -1.18, 0.85, 0.4, 1.09, "322730")
 	end
 	body.Parent = top
 	return body

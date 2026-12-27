@@ -26,13 +26,13 @@ local function bindDoor(pair)
 	local opened = false
 	local moving = false
 	local serial = 0
-	local function occupied()
+	local function occupied(range)
 		for _, player in Players:GetPlayers() do
 			local char = player.Character
 			local root = char and char:FindFirstChild("HumanoidRootPart")
 			if root then
 				local pos = anchor.CFrame:PointToObjectSpace(root.Position)
-				if math.abs(pos.X) < width + 1 and math.abs(pos.Y) < 6 and math.abs(pos.Z) < 2.75 then
+				if math.abs(pos.X) < width + 1 and math.abs(pos.Y) < 6 and math.abs(pos.Z) < (range or 2.75) then
 					return true
 				end
 			end
@@ -85,6 +85,15 @@ local function bindDoor(pair)
 		end)
 	end
 
+	if pair.Name == "Main entrance" then
+		task.spawn(function()
+			while pair.Parent and task.wait(0.2) do
+				if not opened and not moving and occupied(10) then
+					slide(true)
+				end
+			end
+		end)
+	end
 	prompt.Triggered:Connect(function(player)
 		local char = player.Character
 		local root = char and char:FindFirstChild("HumanoidRootPart")

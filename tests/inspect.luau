@@ -7,6 +7,7 @@ return function(game)
 	assert(music.Looped and math.abs(music.Volume - 0.2) < 0.001)
 	local venue = game.Workspace.Atlantic
 	require("./walk")(venue)
+	require("./arrival")(venue)
 	require("./doors")(game)
 	assert(venue and game.Workspace.CurrentCamera)
 	local server = game.ServerScriptService
@@ -14,14 +15,26 @@ return function(game)
 		server.Bootstrap:IsA("Script") and server.World.Runtime and server.Systems.Main and server.Extras.Serviceware
 	)
 	local client = game.StarterPlayer.StarterPlayerScripts
-	for _, name in { "Atlantic", "HarborUI", "Desk", "Dining", "Kitchen", "Leisure", "Piano" } do
+	for _, name in { "Atlantic", "Arrival", "ChefView", "HarborUI", "Desk", "Dining", "Kitchen", "Leisure", "Piano" } do
 		assert(client:FindFirstChild(name), "Missing client " .. name)
 	end
 	assert(game.StarterGui and game.ReplicatedStorage.Shared.Config)
 	assert(game.ReplicatedStorage.Shared.Social:IsA("ModuleScript"))
 	assert(game.ReplicatedStorage.Shared.Careers:IsA("ModuleScript"))
 	for _, name in
-		{ "Service", "Storage", "Staff", "Access", "Guard", "Moderation", "Social", "Logbook", "RankSync", "Visits" }
+		{
+			"Service",
+			"Storage",
+			"Staff",
+			"Access",
+			"Guard",
+			"Moderation",
+			"Social",
+			"Logbook",
+			"RankSync",
+			"Preview",
+			"Visits",
+		}
 	do
 		assert(server.Systems:FindFirstChild(name), "Missing server module " .. name)
 	end

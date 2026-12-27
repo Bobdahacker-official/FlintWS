@@ -56,12 +56,24 @@ return function(env, services, load)
 		end)
 	end
 	missing = true
+	assert(ranks.status():find("secret missing") and not select(2, ranks.status()))
 	assert(assign() == "in game only" and #requests == 0)
 	missing = false
+	local studio = services.RunService.IsStudio
+	services.RunService.IsStudio = function()
+		return true
+	end
+	assert(ranks.status():find("Studio secret found") and assign() == "in game only" and #requests == 0)
+	services.RunService.IsStudio = studio
 	assert(ranks.assign(107, "Management", function()
 		return true
 	end) == "invalid appointment")
-	assert(ranks.status():find("Open Cloud") and assign() == "group updated" and #requests == 2)
+	assert(
+		ranks.status():find("secret found")
+			and ranks.status():find("Open Cloud")
+			and assign() == "group updated"
+			and #requests == 2
+	)
 	assert(requests[1].Headers["x-api-key"] == key and requests[1].Url:find("memberships?filter=", 1, true))
 	assert(requests[2].Url == "https://apis.roblox.com/cloud/v2/" .. path .. ":assignRole")
 	assert(requests[2].Method == "POST" and serde.decode("json", requests[2].Body).role == target)

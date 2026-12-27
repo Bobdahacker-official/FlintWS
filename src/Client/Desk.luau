@@ -98,15 +98,6 @@ return function(a)
 
 	local function operations(b)
 		local access = a.state.me.access
-		if access.announce then
-			b:heading("Server announcement")
-			b:field(a.announcement, "Write a short announcement", function(v)
-				a.announcement = v
-			end)
-			b:primary("Send announcement", function()
-				moderate("announce", "", a.announcement)
-			end)
-		end
 		if access.restock then
 			b:heading("Dining room and kitchen")
 			b:copy("Refill the pantry, clear used tables and replace spoiled dishes.")
@@ -125,24 +116,89 @@ return function(a)
 		end
 	end
 
-	function a.pages.Admin(b, f)
-		local tabs = {}
-		for _, name in { "Players", "Server", "Audit" } do
-			table.insert(tabs, {
-				name,
-				function()
-					a.adminPage = name
-					a.redraw(true)
-				end,
-				a.adminPage == name and U.gold or U.white,
-			})
+	local function move(page)
+		return function()
+			a.adminPage = page
+			a.target = ""
+			a.redraw(true)
 		end
-		b:actions(tabs, 3)
-		if a.adminPage == "Players" then
+	end
+	local function announcements(b)
+		b:field(a.announcement, "Message for this server", function(v)
+			a.announcement = v
+		end)
+		b:primary("Send announcement", function()
+			if not a.announcement or not a.announcement:find("%S") then
+				a.toast("Write a message first.", "Error")
+				return
+			end
+			a.send("Admin", { command = "announce", value = a.announcement }, function()
+				a.announcement = ""
+				a.redraw(true)
+			end)
+		end)
+		b:heading("Quick announcements")
+		for i, text in a.config.Announcements do
+			b:card(text, "Everyone in this server", "Send", function()
+				a.send("Admin", { command = "announce", preset = i })
+			end, U.blue)
+		end
+	end
+	local function simulations(b)
+		b:copy("Private test. Switch between players on one device. Nothing is saved.")
+		local function show(name, desc, mode)
+			b:card(name, desc, "Start", function()
+				a.send("Preview", { verb = "Start", mode = mode })
+			end, U.blue)
+		end
+		show("New player", "Follow the arrows and order dinner.", "First")
+		show("Two diners", "Invite the other player to your table.", "Dinner")
+		show("Manager and Trainee", "Practice the Worker promotion.", "Training")
+		show("Manager and Worker", "Practice the Senior Worker promotion.", "Senior")
+		b:copy("In two-player tests you can use any station without walking there.", 15)
+	end
+	function a.pages.Admin(b, f)
+		local me = a.state.me
+		local page = a.adminPage
+		if page == "Overview" then
+			b:primary("Training", function()
+				a.trainingStation = nil
+				a.go("Careers")
+			end)
+			if me.access.announce and not a.preview then
+				b:primary("Announcements", move("Announcements"), U.blue)
+			end
+			if me.canPreview then
+				b:primary("Test as a player", move("Preview"), U.sea)
+			end
+			if not a.preview then
+				b:actions({
+					{ "Players", move("Players"), U.white },
+					{ "Server", move("Server"), U.white },
+					{ "Audit", move("Audit"), U.white },
+				}, 3)
+				b:card("Group ranking", a.state.rankSync or "Checking the server…")
+			end
+			local class = a.state.training
+			if class then
+				b:copy(
+					class.host
+						.. " has a "
+						.. (class.phase == "Scheduled" and "scheduled" or "live")
+						.. " training session."
+				)
+			end
+			return "Management"
+		end
+		if page == "Players" then
 			directory(b)
-		elseif a.adminPage == "Server" then
+		elseif page == "Announcements" and me.access.announce then
+			announcements(b)
+		elseif page == "Preview" and me.canPreview then
+			simulations(b)
+		elseif page == "Server" then
 			operations(b)
-		elseif a.adminPage == "Audit" then
+		elseif page == "Audit" then
 			if #a.state.audit == 0 then
 				b:copy("No staff actions yet.")
 			end
@@ -151,6 +207,7 @@ return function(a)
 				b:row(1, U.hair)
 			end
 		end
-		f:primary("Minimize", a.close, U.navy)
+		f:primary("Back to management", move("Overview"), U.white)
+		return if page == "Preview" then "Test as a player" else page
 	end
 end

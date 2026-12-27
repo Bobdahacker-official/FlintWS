@@ -158,8 +158,12 @@ return function(w, h)
 			me.role, me.basic, me.eligible = "Trainee", true, true
 			me.progress = { tasks = 0, days = 0, goal = 3, target = "Worker", ready = false, token = 1 }
 		elseif action == "Preferences" then
-			assert(type(data.music) == "boolean")
-			me.preferences.music = data.music
+			if data.music ~= nil then
+				me.preferences.music = data.music
+			end
+			if data.tutorialDone ~= nil then
+				me.preferences.tutorialDone = data.tutorialDone
+			end
 		end
 		return { ok = true, state = clone(state), message = "" }
 	end
@@ -195,6 +199,14 @@ return function(w, h)
 	}
 	local music = node("Sound")
 	services.SoundService.BackgroundMusic = music
+	env.task = {
+		delay = function(seconds, fn)
+			env.later = fn
+		end,
+		defer = function(fn)
+			fn()
+		end,
+	}
 	env.Instance = { new = node }
 	env.game = {
 		GetService = function(_, name)
@@ -210,7 +222,20 @@ return function(w, h)
 	tableModel.Name, tableModel.Parent = "Table 15", hall
 	local linen = node("Part")
 	linen.Name, linen.Parent = "Linen", tableModel
+	linen.Position = r.Vector3.new(-25, 3, 24)
+	player.Character = node("Model")
+	local avatar = node("Part")
+	avatar.Name, avatar.Parent, avatar.Position = "HumanoidRootPart", player.Character, r.Vector3.new(0, 3, 97)
 	workspace.CurrentCamera = node("Camera")
+	local camera = workspace.CurrentCamera
+	camera.CFrame = r.CFrame.new(4, 7, 2)
+	camera.CameraType = r.Enum.CameraType.Custom
+	camera.ViewportSize = r.Vector2.new(w, h)
+	camera.FieldOfView = 70
+	local chefs = node("Folder")
+	chefs.Name, chefs.Parent = "PreviewChefs", net
+	local chef = node("Model")
+	chef.Name, chef.Parent, chef.ChefCamera = "Grill", chefs, r.CFrame.new(10, 4, 20)
 	function workspace:GetServerTimeNow()
 		return 100
 	end
@@ -229,7 +254,7 @@ return function(w, h)
 		local src = fs.readFile("src/Client/" .. name .. ".luau")
 		return luau.load(src .. (suffix or ""), { debugName = name, environment = env, injectGlobals = true })()
 	end
-	for _, name in { "HarborUI", "Dining", "Kitchen", "Desk", "Leisure" } do
+	for _, name in { "HarborUI", "ChefView", "Arrival", "Dining", "Kitchen", "Desk", "Leisure" } do
 		env.script.Parent[name] = load(name)
 	end
 	local a = load("Atlantic.client", "\nreturn app")
@@ -277,9 +302,12 @@ return function(w, h)
 	end
 	run.Heartbeat.fire()
 	assert(not a.route and calls[1] == "Sync" and #calls == 1)
-	assert(visible("Admin"))
+	assert(visible("Management") and visible("Staff") and visible("Settings"))
 	assert(music.Playing == false)
-	a.go("Home")
+	net.Event.OnClientEvent.fire("Announcement", "Dinner is open")
+	net.Event.OnClientEvent.fire("Notice", "Ordinary notification")
+	assert(shownText(player.PlayerGui, "Dinner is open"))
+	click("Settings")
 	click("Unmute")
 	run.Heartbeat.fire()
 	assert(music.Playing and not me.preferences.sound and calls[#calls] == "Preferences")
@@ -294,11 +322,40 @@ return function(w, h)
 	end
 	f2()
 	assert(a.route == "Admin")
+	assert(not visible("Test as a player"))
+	me.canPreview = true
+	update()
+	click("Test as a player")
+	click("Start")
+	assert(calls[#calls] == "Preview" and sent.verb == "Start" and sent.mode == "Senior")
+	state.preview = { index = 1, name = "Player1", mode = "Senior", other = "Player2" }
+	me.canPreview = nil
+	update()
+	assert(a.route == "Careers" and visible("Use Player2"))
+	click("Use Player2")
+	assert(sent.verb == "Switch")
+	state.preview = { index = 2, name = "Player2", mode = "Senior", other = "Player1" }
+	me.admin, me.owner, me.role = false, false, "Worker"
+	update()
+	assert(a.route == "Careers" and not visible("Open session") and visible("Use Player1"))
+	click("End test")
+	assert(sent.verb == "End")
+	state.preview = nil
+	me.admin, me.owner, me.role = true, true, "Owner"
+	update()
+	assert(not a.route and not visible("End test"))
+	click("Management")
+	click("Announcements")
+	click("Send")
+	assert(calls[#calls] == "Admin" and sent.command == "announce" and sent.preset == 2)
+	click("Back to management")
+	click("Players")
 	click("Manage")
 	click("Warn")
 	assert(calls[#calls] == "Admin")
 	assert(not visible("Settings"))
 	for _, tab in { "Server", "Audit", "Players" } do
+		click("Back to management")
 		click(tab)
 	end
 	f2()
@@ -312,8 +369,28 @@ return function(w, h)
 	a.go("Shift")
 	click("Check role")
 	assert(calls[#calls] == "Career" and sent.verb == "Refresh")
-	click("Staff training")
+	click("Training")
 	assert(a.route == "Careers")
+	click("Trainee to Worker")
+	click("10 min")
+	click("Schedule session")
+	assert(sent.verb == "Schedule" and sent.scope == "Trainee" and sent.minutes == 10)
+	state.training = {
+		id = me.id,
+		scope = "Trainee",
+		host = player.Name,
+		phase = "Scheduled",
+		starts = 1500,
+		ends = 3300,
+		waiting = 1,
+	}
+	update()
+	assert(not visible("Open session") and #a.timers > 0)
+	click("Cancel session")
+	assert(sent.verb == "End")
+	state.training = nil
+	update()
+	click("Now")
 	click("Open session")
 	assert(calls[#calls] == "Career" and sent.verb == "Open")
 	state.training = { id = me.id, host = player.Name, phase = "Open", ends = 1400 }
@@ -366,7 +443,7 @@ return function(w, h)
 	for _, name in { "Guest", "Member", "Customer" } do
 		rank(name, false, false)
 		f2()
-		assert(not a.route and not visible("Admin"))
+		assert(not a.route and not visible("Management"))
 		a.go("Shift")
 		assert(not visible("Clock in"))
 		if name == "Guest" then
@@ -377,7 +454,7 @@ return function(w, h)
 	end
 	for i, name in { "Management", "Top Management", "Owner", "Senior Worker", "Worker", "Trainee" } do
 		rank(name, true, i <= 3)
-		assert(visible("Admin") == (i <= 3))
+		assert(visible("Management") == (i <= 3))
 		a.go("Shift")
 		assert(visible("Clock in"))
 		click("Clock in")
@@ -394,6 +471,21 @@ return function(w, h)
 		net.Event.OnClientEvent.fire("Prompt", { action = "Training", id = post })
 		assert(a.route == "Careers")
 	end
+	state.training.phase = "Scheduled"
+	state.training.starts = 1400
+	state.training.scope = "Worker"
+	update()
+	assert(not visible("Remind me") and not visible("Join session"))
+	state.training.scope = "Trainee"
+	update()
+	click("Remind me")
+	assert(sent.verb == "Wait")
+	me.waitingTraining = true
+	update()
+	click("Cancel reminder")
+	assert(sent.verb == "Unwait")
+	state.training.phase = "Open"
+	me.waitingTraining = false
 	me.progress = { tasks = 0, goal = 3, days = 0, target = "Worker", ready = false }
 	update()
 	assert(not visible("Join session"))
@@ -456,6 +548,17 @@ return function(w, h)
 	state.tables[1] = { id = 1, ticket = 1, userId = 42, guest = player.Name, capacity = 4, status = "Preparing" }
 	a.tableId = 1
 	update()
+	local start = camera.CFrame
+	a.watchChef(t)
+	assert(a.route == "Chef" and camera.CameraType == r.Enum.CameraType.Scriptable and camera.CFrame == chef.ChefCamera)
+	assert(camera.FieldOfView == (h > w and 76 or 52))
+	click("Back to table 1")
+	assert(
+		not a.route
+			and camera.CameraType == r.Enum.CameraType.Custom
+			and camera.CFrame == start
+			and camera.FieldOfView == 70
+	)
 	net.Event.OnClientEvent.fire("Prompt", { action = "Station", id = "Grill" })
 	assert(#a.timers > 0)
 	for _, fn in a.timers do
@@ -516,21 +619,39 @@ return function(w, h)
 	}
 	me.social = social
 	rank("Guest", false, false)
-	assert(visible("Find a table") and not visible("Staff application"))
-	click("Find a table")
+	assert(visible("Skip tutorial") and not visible("Book"))
 	local marker = linen:FindFirstChild("Directions")
-	assert(marker and marker.Parent == linen and visible("Table 15"))
+	assert(marker and marker.Parent == linen)
+	click("Skip tutorial")
+	assert(calls[#calls] == "Preferences" and sent.tutorialDone and not marker.Parent)
+	a.resetArrival(true)
+	update()
+	assert(visible("Skip tutorial"))
 	state.tables[15].status = "Needs Cleaning"
 	update()
-	assert(not marker.Parent and not visible("Table 15"))
+	assert(not visible("Book"))
 	state.tables[15].status = "Available"
 	update()
-	click("Find a table")
-	click("Table 15")
-	click("Take this table")
-	assert(calls[#calls] == "Seat" and sent.tableId == 15 and sent.userId == me.id)
+	avatar.Position = r.Vector3.new(-16, 3, 24)
+	run.Heartbeat.fire()
+	assert(visible("Book"))
+	click("Book")
+	assert(calls[#calls] == "Seat" and sent.tableId == 15 and sent.userId == me.id and a.route == "Menu")
+	me.tableId = 15
+	state.tables[15] = { status = "Seated", guest = "Guest", id = 15, userId = 42, capacity = 4 }
+	update()
+	click("+ Add")
+	local selected = a.cart[1]
+	click("Review (1)")
+	assert(visible("Place order  $" .. config.ById[selected].price))
+	click("Add dishes")
+	click("Place order  $" .. config.ById[selected].price)
+	assert(calls[#calls] == "Order" and sent.tableId == 15 and sent.items[1] == selected)
+	me.tableId = nil
+	state.tables[15] = { id = 15, status = "Available", capacity = 4 }
+	update()
 	a.close()
-	click("Table party")
+	click("Party")
 	assert(a.route == "Social")
 	click("Invite")
 	assert(calls[#calls] == "Social" and sent.verb == "Invite" and sent.id == 35)
@@ -548,7 +669,7 @@ return function(w, h)
 	assert(not visible("Join waiting list"))
 	a.tableId = 15
 	a.go("Table")
-	assert(not visible("Take this table"))
+	assert(not visible("Book"))
 	me.tableId = 15
 	t.stage, t.tableId = "Grill", 15
 	state.tickets = { t }
@@ -581,7 +702,7 @@ return function(w, h)
 	update()
 	click("Clock in")
 	run.Heartbeat.fire()
-	assert(not visible("Kitchen tickets"))
+	assert(not visible("Kitchen tickets") and shownText(player.PlayerGui, "Wait for Management"))
 	state.tables[1] =
 		{ id = 1, capacity = 4, guest = "Bay", regular = true, status = "Seated", request = { "cod", "tea" } }
 	update()
@@ -612,7 +733,7 @@ return function(w, h)
 	assert(visible("Kitchen tickets"))
 	print(
 		string.format(
-			"Client %dx%d: guest arrival, table marker, shared dinner, application, floor duties, training, promotions, management and music passed",
+			"Client %dx%d: new HUD, chef camera, private previews, guest arrival, table marker, shared dinner, application, floor duties, training, promotions, management and music passed",
 			w,
 			h
 		)

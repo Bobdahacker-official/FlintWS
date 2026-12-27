@@ -35,7 +35,15 @@ return function(game)
 			return { Time = t }
 		end,
 	}
+	local watch
 	env.task = {
+		spawn = function(fn)
+			watch = coroutine.create(fn)
+			assert(coroutine.resume(watch))
+		end,
+		wait = function()
+			return coroutine.yield()
+		end,
 		delay = function(delay, fn)
 			callbacks[delay] = fn
 		end,
@@ -65,7 +73,10 @@ return function(game)
 			Position = door.Threshold.CFrame.Position,
 			Door = { Triggered = trigger, MaxActivationDistance = door.Threshold.Door.MaxActivationDistance },
 		}
-		table.insert(doors, { Threshold = anchor, Left = door.Left, Right = door.Right, Parent = venue })
+		table.insert(
+			doors,
+			{ Name = door.Name, Threshold = anchor, Left = door.Left, Right = door.Right, Parent = venue }
+		)
 	end
 	local runtime =
 		luau.load(game.ServerScriptService.World.Runtime.Source, { environment = env, injectGlobals = true })()
@@ -97,7 +108,11 @@ return function(game)
 		assert(not next(callbacks))
 		local approach = pos + anchor.CFrame.LookVector * 5
 		root.Position = approach
-		door.Triggered.fire(user)
+		if pair.Name == "Main entrance" then
+			assert(coroutine.resume(watch, 0.2))
+		else
+			door.Triggered.fire(user)
+		end
 		finish()
 		assert(not leaf.CanCollide and (start.Position - leaf.CFrame.Position).Magnitude > 3)
 		callbacks[5]()

@@ -16,6 +16,85 @@ local function atPavilion(ctx, player)
 	end
 	return false
 end
+local scopes = {
+	All = "All staff",
+	Trainee = "Trainee to Worker",
+	Worker = "Worker to Senior Worker",
+}
+
+local function eligible(class, p)
+	return p.eligible and not p.jailed and p.id ~= class.id and (class.scope == "All" or class.scope == p.role)
+end
+
+local function forget(class, p)
+	if p.waitingTraining then
+		class.waiting -= 1
+		p.waitingTraining = nil
+	end
+end
+
+local function open(ctx, class)
+	class.phase = "Open"
+	for guest, other in ctx.profiles do
+		if eligible(class, other) then
+			ctx.notice(
+				guest,
+				scopes[class.scope] .. " training is open. Check in with " .. class.host .. " at the west pier desk."
+			)
+		end
+		forget(class, other)
+	end
+	ctx.notice(ctx.leader, "Training is open. Meet your class at the west pier desk.")
+	ctx.audit(ctx.leader, "training", "Opened — " .. scopes[class.scope])
+	ctx.changed()
+end
+
+local function schedule(ctx, player, p, data)
+	if not p.admin or p.jailed or ctx.training or p.practice then
+		return false, "Management can lead one session at a time."
+	end
+	local scope = if data.scope == nil then "All" else data.scope
+	if not scopes[scope] then
+		return false, "Choose a training group."
+	end
+	local minutes = 0
+	if data.verb == "Schedule" then
+		if not table.find({ 5, 10, 15 }, data.minutes) then
+			return false, "Choose a start time."
+		end
+		minutes = data.minutes
+	elseif not near(ctx, player, "Training") then
+		return false, "Start at the west pier desk or schedule a later session."
+	end
+	if not ctx.allow(p, "session", 1, 30) then
+		return false, "Wait 30 seconds between sessions."
+	end
+	local start = now() + minutes * 60
+	local class = {
+		id = p.id,
+		host = player.Name,
+		phase = "Scheduled",
+		scope = scope,
+		starts = start,
+		ends = start + 1800,
+		waiting = 0,
+	}
+	ctx.training, ctx.leader = class, player
+	ctx.attempt = ctx.attempt or 0
+	if minutes == 0 then
+		open(ctx, class)
+		return true, ""
+	end
+	local notice = scopes[scope] .. " training starts in " .. minutes .. " minutes at the west pier."
+	for guest, other in ctx.profiles do
+		if eligible(class, other) then
+			ctx.notice(guest, notice)
+		end
+	end
+	ctx.audit(player, "training", "Scheduled — " .. notice)
+	return true, notice
+end
+
 local function checkIn(ctx, p, early)
 	ctx.attempt += 1
 	p.practice = { stage = "Waiting", attempt = ctx.attempt, touched = now(), errors = 0, early = early, role = p.role }
@@ -33,6 +112,10 @@ local function close(ctx)
 	end
 	ctx.training, ctx.leader = nil, nil
 	for player, p in ctx.profiles do
+		if class.phase == "Scheduled" and eligible(class, p) then
+			ctx.notice(player, "The upcoming training session was cancelled.")
+		end
+		forget(class, p)
 		if p.practice then
 			drop(ctx, player, p)
 			ctx.notice(player, "The training session has ended.")
@@ -42,6 +125,10 @@ local function close(ctx)
 end
 function Staff.leave(ctx, player)
 	local p = ctx.profiles[player]
+	if p and p.waitingTraining and ctx.training then
+		forget(ctx.training, p)
+		ctx.changed()
+	end
 	if p and p.practice then
 		drop(ctx, player, p)
 		ctx.changed()
@@ -58,6 +145,33 @@ function Staff.sweep(ctx, leaving)
 	local lead = ctx.profiles[ctx.leader]
 	if not lead or lead == leaving or not lead.admin or lead.jailed or now() >= class.ends then
 		close(ctx)
+		return
+	end
+	if class.phase == "Scheduled" then
+		local stamp = now()
+		local waiting = class.waiting
+		local reminder = not class.reminded and stamp >= class.starts - 60 and stamp < class.starts
+		if reminder then
+			class.reminded = true
+			ctx.notice(ctx.leader, "Training starts in one minute. Head to the west pier desk.")
+		end
+		for player, p in ctx.profiles do
+			if p.waitingTraining then
+				if p == leaving or not eligible(class, p) then
+					forget(class, p)
+				elseif reminder then
+					ctx.notice(
+						player,
+						"Your training starts in one minute. Meet " .. class.host .. " at the west pier."
+					)
+				end
+			end
+		end
+		if stamp >= class.starts then
+			open(ctx, class)
+		elseif waiting ~= class.waiting then
+			ctx.changed()
+		end
 		return
 	end
 	for player, p in ctx.profiles do
@@ -77,6 +191,7 @@ function Staff.sweep(ctx, leaving)
 	end
 end
 function Staff.summary(p, me)
+	me.waitingTraining = p.waitingTraining == true
 	me.practice = p.practice
 	me.career = p.career
 end
@@ -143,7 +258,7 @@ function Staff.run(ctx, player, p, data)
 	Staff.sweep(ctx)
 	local verb = data.verb
 	if
-		(verb == "Open" or verb == "Join")
+		(verb == "Open" or verb == "Join" or verb == "Schedule")
 		and (
 			p.party
 			or p.tableId
@@ -154,41 +269,47 @@ function Staff.run(ctx, player, p, data)
 	then
 		return false, "Leave your party, finish service and park your ride before training."
 	end
-	if verb == "Open" then
-		if not p.admin or ctx.training or p.practice then
-			return false, "Management can lead one session at a time."
-		end
-		if not near(ctx, player, "Training") then
-			return false, "Open a session at the trainer's desk on the west pier."
-		end
-		if not ctx.allow(p, "session", 1, 30) then
-			return false, "Wait 30 seconds before opening another session."
-		end
-		ctx.training = { id = p.id, host = player.Name, phase = "Open", ends = now() + 1800 }
-		ctx.leader = player
-		ctx.attempt = ctx.attempt or 0
-		for guest, other in ctx.profiles do
-			if other.eligible and guest ~= player then
-				ctx.notice(guest, player.Name .. " is leading service practice at the north end of the west pier.")
-			end
-		end
-		ctx.audit(player, "training", "Opened")
-		return true, "Training is open for thirty minutes."
+	if verb == "Open" or verb == "Schedule" then
+		return schedule(ctx, player, p, data)
 	end
-	if not ctx.training then
+	local class = ctx.training
+	if not class then
 		return false, "Training is closed."
 	end
 	if verb == "End" then
 		if not p.admin or (ctx.leader ~= player and not p.owner) then
 			return false, "Only the trainer or an owner may close this session."
 		end
+		local decision = if class.phase == "Scheduled" then "Cancelled" else "Closed"
 		close(ctx)
-		ctx.audit(player, "training", "Closed")
-		return true, "Training has ended."
+		ctx.audit(player, "training", decision .. " — " .. scopes[class.scope])
+		return true, if decision == "Cancelled" then "Training cancelled." else "Training has ended."
+	end
+	if class.phase == "Scheduled" then
+		if (verb == "Wait" or verb == "Unwait") and not ctx.allow(p, "reminder", 4, 1) then
+			return false, "Give your reminder a moment to update."
+		end
+		if verb == "Unwait" and p.waitingTraining then
+			forget(class, p)
+			return true, "Reminder cancelled."
+		end
+		if verb ~= "Wait" or p.waitingTraining or not eligible(class, p) then
+			return false, "Wait for your training group to open."
+		end
+		local progress = Logbook.status(p)
+		if progress and progress.review then
+			return false, "Your promotion is already under review."
+		end
+		p.waitingTraining = true
+		class.waiting += 1
+		return true,
+			if class.reminded
+				then "Training opens in less than a minute. Head to the west pier."
+				else "We'll remind you one minute before training starts."
 	end
 	if verb == "Join" then
-		if not p.eligible or p.practice or ctx.leader == player then
-			return false, "Only eligible staff can join practice."
+		if not eligible(class, p) or p.practice then
+			return false, "You cannot join this training group."
 		end
 		if not near(ctx, player, "Training") then
 			return false, "Check in at the trainer's desk on the west pier."

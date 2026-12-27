@@ -342,6 +342,31 @@ return function()
 		p.commands = p.commands or {}
 		return mod.run(ctx, actor, p, { command = command, target = target, value = value })
 	end
+	local announcements = {}
+	ctx.event = {
+		FireAllClients = function(_, kind, text)
+			assert(kind == "Announcement")
+			table.insert(announcements, text)
+		end,
+	}
+	local oldFilter = ctx.filter
+	ctx.filter = function(_, value)
+		return if value == "hello" then "filtered message" else nil
+	end
+	local manager, mp = player(646)
+	mp.roleId = 932402335
+	ctx.refresh(manager)
+	assert(not admin(guest, "announce", "", "hello"))
+	assert(not admin(manager, "announce", "", ""))
+	assert(admin(manager, "announce", "", "hello") and announcements[1] == "filtered message")
+	assert(not admin(manager, "announce", "", "hello"))
+	assert(not admin(owner, "announce", "", "bad"))
+	assert(
+		mod.run(ctx, owner, op, { command = "announce", preset = 1 }) and announcements[2] == config.Announcements[1]
+	)
+	assert(#announcements == 2)
+	ctx.filter = oldFilter
+	ctx.profiles[manager] = nil
 	assert(not admin(guest, "ban", "User42"))
 	assert(not admin(owner, "kick", "me"))
 	assert(not admin(owner, "warn", "User"))

@@ -197,6 +197,10 @@ return function(a)
 	end
 	local joining = false
 	local function joinGroup()
+		if a.preview then
+			refresh()
+			return
+		end
 		if joining then
 			return
 		end
@@ -217,34 +221,42 @@ return function(a)
 	function a.pages.Shift(b, f)
 		local me = a.state.me
 		local onDuty = me.shift ~= "Guest"
-		local title = b:row(98, U.navy)
-		U.bookplate(title, b.w, 98)
-		local space = b.w - 153
-		local status = if me.practice
-			then "IN TRAINING"
-			elseif onDuty then "ON DUTY"
-			elseif me.eligible then "OFF DUTY"
-			else "GUEST ACCESS"
-		U.fit(U.label(title, 15, 11, space, 18, status, 14, U.gold, U.bold), 11, 14)
-		U.fit(U.label(title, 15, 30, space, 34, me.role, 29, U.paper, U.serif), 15, 29)
-		U.fit(
-			U.label(
-				title,
-				15,
-				65,
-				space,
-				22,
-				me.points .. " points     $" .. me.tips .. " in tips",
-				15,
-				U.white,
-				U.medium
-			),
-			11,
-			15
-		)
+		local function training()
+			a.trainingStation = nil
+			a.go("Careers")
+		end
 		if me.practice then
-			b:copy("You're in a training session. Finish or leave practice to return to service.")
-		elseif me.eligible and me.social and me.social.leaderId and not onDuty then
+			b:primary("Resume training", training)
+			return "Training"
+		end
+		local progress = me.progress
+		if me.eligible then
+			b:card(
+				me.role,
+				me.points .. " points     $" .. me.tips .. " in tips",
+				onDuty and "On duty" or "Off duty",
+				nil,
+				onDuty and U.sea or U.slate
+			)
+		end
+		if me.eligible and not me.admin then
+			local class = a.state.training
+			if progress and progress.review then
+				b:copy("Your promotion is with Management for review.")
+			elseif progress and progress.passed then
+				b:copy("Training passed. Ask your trainer for a recommendation.")
+			elseif class and (class.scope == nil or class.scope == "All" or class.scope == me.role) then
+				if class.phase == "Scheduled" then
+					local minutes = math.max(1, math.ceil((class.starts - workspace:GetServerTimeNow()) / 60))
+					b:copy("Training starts in " .. minutes .. " min. Open Training for a reminder.")
+				else
+					b:copy("Training is open. Meet " .. class.host .. " at the west pier.")
+				end
+			elseif progress then
+				b:copy("Wait for Management to start training. You can work while you wait.")
+			end
+		end
+		if me.eligible and me.social and me.social.leaderId and not onDuty then
 			b:copy("Leave your dining group before clocking in. You can finish your meal first.")
 			b:primary("Table party", function()
 				a.go("Social")
@@ -297,53 +309,28 @@ return function(a)
 				end)
 				b:copy("You can clock in immediately. Your first shift starts when you’re ready.", 15)
 			else
-				b:copy(
-					"Join the Atlantic group below to apply. If Roblox still shows Guest, wait a moment and tap Check role."
-				)
+				b:copy("Join Atlantic, then tap Check role.")
 			end
 		elseif me.book and me.book.applied then
 			b:copy("We have your application. Check your Atlantic group role below to restore shift access.")
 		else
-			b:copy(
-				"Join us for dinner first. A staff application will be available after your party settles the check."
-			)
+			b:copy("Finish dinner to apply as a Trainee. Management runs training at the west pier.")
 			b:primary("Find a table", a.findTable)
 		end
-		local progress = me.progress
 		if progress then
-			b:heading("Working toward " .. progress.target)
 			b:copy(
-				string.format(
-					"%d of %d tasks    /    %d active %s",
-					progress.tasks,
-					progress.goal,
-					progress.days,
-					progress.days == 1 and "day" or "days"
-				),
+				progress.target .. " training    " .. progress.tasks .. " of " .. progress.goal .. " tasks",
 				16,
 				U.navy,
-				U.medium
+				U.bold
 			)
 			b:bar(progress.tasks / math.max(progress.goal, 1))
-			if progress.review then
-				b:copy(
-					progress.review.by
-						.. " recommended you for "
-						.. progress.review.title
-						.. ". Management will review your promotion."
-				)
-			elseif progress.passed then
-				b:copy("You passed training. Your trainer can now recommend you to Management.")
-			elseif progress.ready then
-				b:copy("Activity goal reached. Join training at the west pier pavilion.")
-			else
-				b:copy(
-					"You can attend early. Less activity may lower your chance of promotion, but you can still be recommended."
-				)
+			if not progress.ready and not progress.passed then
+				b:copy("You can train early, but fewer tasks may lower your chances of promotion.", 15)
 			end
 		end
-		b:heading("Group access")
-		b:card("Rank    " .. me.groupRole, "Roblox group " .. a.state.settings.groupId, "Check role", refresh, U.white)
+
+		b:card("Roblox group", me.groupRole, "Check role", refresh, U.white)
 		if me.groupRole == "Guest" then
 			b:primary("Join group", joinGroup, U.gold)
 		end
@@ -352,36 +339,10 @@ return function(a)
 				a.go("Admin")
 			end, U.white)
 		end
-		local team = {}
-		for _, p in a.state.players do
-			if p.shift ~= "Guest" then
-				table.insert(team, p.name .. "  (" .. p.role .. ")")
-			end
+		if me.eligible then
+			f:primary("Training", training)
+		else
+			f:primary("Done", a.close, U.navy)
 		end
-		b:heading("On duty now")
-		b:copy(#team > 0 and table.concat(team, "\n") or "No one has clocked in yet.")
-		if not me.eligible then
-			f:primary("Guest book", function()
-				a.go("Home")
-			end, U.navy)
-			return
-		end
-		f:actions({
-			{
-				"Guest book",
-				function()
-					a.go("Home")
-				end,
-				U.white,
-			},
-			{
-				"Staff training",
-				function()
-					a.trainingStation = nil
-					a.go("Careers")
-				end,
-				U.navy,
-			},
-		})
 	end
 end

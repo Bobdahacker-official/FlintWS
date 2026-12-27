@@ -37,16 +37,31 @@ return function(a)
 		end
 		local function myTable()
 			a.tableId = me.tableId
-			a.go(desk and "Table" or "Host")
+			a.findTable()
 		end
 		local function menu()
 			a.tableId = me.tableId
 			a.go("Menu")
 		end
 		b:actions({
-			{ desk and ("Table " .. desk.id) or (me.queued and "Waiting list" or "Find a table"), myTable, U.gold },
+			{
+				desk and ("Table " .. desk.id)
+					or (a.follower() and "My party" or me.queued and "Waiting list" or "Find a table"),
+				myTable,
+				U.gold,
+			},
 			{ "Read the menu", menu, U.navy },
 		}, 2, 47)
+		if a.canApply() then
+			b:card("Work at Atlantic", "Join us for a shift as a Trainee.", "Staff application", route("Shift"), U.sea)
+		end
+		local social = me.social
+		if social then
+			local event = social.event
+			local count = #social.invites
+			local prompt = if count > 0 then "Invites (" .. count .. ")" else "Table party"
+			b:card(event.title, event.description, prompt, route("Social"), U.navy)
+		end
 		local function directory(title, links)
 			local line = b:row(30)
 			U.label(line, 2, 0, b.w - 4, 28, title, 21, U.navy, U.serif)
@@ -68,7 +83,7 @@ return function(a)
 				U.label(row, x + width - 21, 4, 16, 31, "›", 23, U.brass, U.serif)
 			end
 		end
-		directory("At your table", {
+		local links = {
 			{
 				"Order pad",
 				function()
@@ -88,9 +103,18 @@ return function(a)
 			{ "Greetings", route("Emotes") },
 			{ "Piano lounge", route("Jukebox") },
 			{ "Passes", route("Store") },
-		})
-		local staff =
-			{ { "Staff room", route("Shift") }, { "Training", route("Careers") }, { "Kitchen", route("KDS") } }
+		}
+		if a.follower() then
+			links[1] = { "My party", route("Social") }
+			table.remove(links, 3)
+		end
+		directory("At your table", links)
+		local staff = {}
+		if me.eligible then
+			table.insert(staff, { "Staff room", route("Shift") })
+			table.insert(staff, { "Training", route("Careers") })
+			table.insert(staff, { me.basic and "Dining floor" or "Kitchen", route("KDS") })
+		end
 		if me.admin then
 			table.insert(staff, { "Management", route("Admin") })
 		end
@@ -102,7 +126,9 @@ return function(a)
 				end,
 			})
 		end
-		directory("Behind the scenes", staff)
+		if #staff > 0 then
+			directory("Staff and benefits", staff)
+		end
 		b:heading("Settings")
 		local musicOn = me.preferences.music == true
 		b:card("Background music", "Expedition by Hyper Potions & Nokae", musicOn and "Mute" or "Unmute", function()

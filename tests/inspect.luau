@@ -1,6 +1,7 @@
 local luau = require("@lune/luau")
 local fs = require("@lune/fs")
 return function(game)
+	assert(game.HttpService.HttpEnabled)
 	local music = game.SoundService.BackgroundMusic
 	assert(music:IsA("Sound") and music.SoundId == "rbxassetid://7023887630")
 	assert(music.Looped and math.abs(music.Volume - 0.2) < 0.001)
@@ -17,8 +18,11 @@ return function(game)
 		assert(client:FindFirstChild(name), "Missing client " .. name)
 	end
 	assert(game.StarterGui and game.ReplicatedStorage.Shared.Config)
+	assert(game.ReplicatedStorage.Shared.Social:IsA("ModuleScript"))
 	assert(game.ReplicatedStorage.Shared.Careers:IsA("ModuleScript"))
-	for _, name in { "Service", "Storage", "Staff", "Access", "Guard", "Moderation" } do
+	for _, name in
+		{ "Service", "Storage", "Staff", "Access", "Guard", "Moderation", "Social", "Logbook", "RankSync", "Visits" }
+	do
 		assert(server.Systems:FindFirstChild(name), "Missing server module " .. name)
 	end
 	for _, name in { "Atmosphere", "BloomEffect", "SunRaysEffect", "DepthOfFieldEffect", "ColorCorrectionEffect" } do

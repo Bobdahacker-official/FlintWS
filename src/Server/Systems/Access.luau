@@ -86,8 +86,18 @@ function Access.group(player)
 end
 
 function Access.refresh(player, p)
-	p.role = if p.owner then "Owner" else roles[p.roleId] or "Guest"
-	p.groupRole = p.role
+	p.groupRole = roles[p.roleId] or "Guest"
+	p.role = if p.owner then "Owner" else p.groupRole
+	local book = p.book
+	if book and book.baseRoleId == p.roleId and p.groupRole ~= "Guest" then
+		local rank = ranks[book.localRole]
+		if rank and rank > ranks[p.role] and rank <= ranks["Senior Worker"] then
+			p.role = book.localRole
+		end
+	end
+	p.trained = ranks[p.role] >= ranks.Worker or (p.role == "Trainee" and book ~= nil and book.trained == true)
+	p.basic = p.role == "Trainee" and not p.trained
+	player:SetAttribute("Trained", p.trained)
 	p.eligible = ranks[p.role] >= ranks.Trainee
 	if p.shift ~= "Guest" then
 		p.shift = if p.eligible then p.role else "Guest"

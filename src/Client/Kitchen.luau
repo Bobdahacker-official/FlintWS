@@ -88,13 +88,39 @@ return function(a)
 		end
 		b:row(1, U.hair)
 	end
+	local function floor(b, basic)
+		local waiting = #a.state.queue
+		if waiting > 0 then
+			b:card("Waiting list", waiting .. (waiting == 1 and " party" or " parties"), "Seat guests", function()
+				a.go("Host")
+			end, U.gold)
+		end
+		local count = 0
+		for _, desk in a.state.tables do
+			local order = desk.status == "Seated"
+			if (basic and (order or desk.status == "Needs Cleaning")) or (desk.regular and order) then
+				count += 1
+				local zone = if desk.vip then "Balcony" elseif desk.id >= 19 then "Terrace" else "Dining room"
+				local detail = if order then "Take an order for " .. desk.guest else "Clear the table"
+				b:card(zone .. "    /    Table " .. desk.id, detail, "View table", function()
+					a.tableId = desk.id
+					a.go("Table")
+				end, U.navy)
+			end
+		end
+		if basic and count == 0 and waiting == 0 then
+			b:copy("All caught up. Check back as guests arrive.")
+		end
+	end
 	local function display(b, f)
 		local station = if a.route == "Station" then a.station else nil
-		if a.state.me.shift == "Guest" then
+		local me = a.state.me
+		if me.shift == "Guest" then
 			b:copy(
-				if a.state.me.eligible
-					then "Clock in to start cooking and serving."
-					else "The kitchen opens to staff ranked Trainee and above."
+				if me.basic
+					then "Clock in to work on the dining floor."
+					elseif me.eligible then "Clock in to start cooking and serving."
+					else "Kitchen shifts are open to trained staff."
 			)
 			f:primary("Go to staff room", function()
 				a.go("Shift")
@@ -114,7 +140,13 @@ return function(a)
 			if count == 0 then
 				b:copy("All dishes are clean.")
 			end
+		elseif me.basic then
+			b:copy("Seat waiting parties, take orders and clear tables. Pass training to work in the kitchen.")
+			floor(b, true)
 		else
+			if not station then
+				floor(b, false)
+			end
 			for _, t in a.state.tickets do
 				if t.stage == "Served" then
 					continue
@@ -133,8 +165,8 @@ return function(a)
 				b:copy("Work beside the station on the ticket. Press Finish when the marker reaches green.")
 			end
 		end
-		if station then
-			f:primary("All kitchen tickets", function()
+		if station and (not me.basic or station == "Wash") then
+			f:primary(me.basic and "Dining floor" or "All kitchen tickets", function()
 				a.go("KDS")
 			end, U.navy)
 			return labels[station]
@@ -155,7 +187,7 @@ return function(a)
 				},
 			})
 		end
-		return nil
+		return me.basic and "Dining floor" or nil
 	end
 	a.pages.KDS = display
 	a.pages.Station = display
@@ -194,7 +226,7 @@ return function(a)
 			elseif me.eligible then "OFF DUTY"
 			else "GUEST ACCESS"
 		U.fit(U.label(title, 15, 11, space, 18, status, 14, U.gold, U.bold), 11, 14)
-		U.fit(U.label(title, 15, 30, space, 34, me.groupRole, 29, U.paper, U.serif), 15, 29)
+		U.fit(U.label(title, 15, 30, space, 34, me.role, 29, U.paper, U.serif), 15, 29)
 		U.fit(
 			U.label(
 				title,
@@ -212,12 +244,27 @@ return function(a)
 		)
 		if me.practice then
 			b:copy("You're in a training session. Finish or leave practice to return to service.")
+		elseif me.eligible and me.social and me.social.leaderId and not onDuty then
+			b:copy("Leave your dining group before clocking in. You can finish your meal first.")
+			b:primary("Table party", function()
+				a.go("Social")
+			end)
 		elseif me.eligible then
 			b:primary(onDuty and "Clock out" or "Clock in", function()
 				a.send("Shift", { onDuty = not onDuty })
 			end, onDuty and U.white or U.gold)
-			if onDuty then
+			if me.basic then
+				b:copy(
+					"Start by seating guests, taking orders and clearing tables. Pass training to cook and deliver dishes."
+				)
+			elseif me.trained and me.role == "Trainee" then
+				b:copy("Training passed. You can now work in the kitchen and carry trays.")
+			elseif onDuty then
 				b:copy("You can seat parties, take orders, work the kitchen and deliver plates.")
+			else
+				b:copy("Clock in to work anywhere from the host stand to the kitchen.")
+			end
+			if onDuty then
 				b:actions({
 					{
 						"Host stand",
@@ -227,18 +274,73 @@ return function(a)
 						U.navy,
 					},
 					{
-						"Kitchen tickets",
+						me.basic and "Dining floor" or "Kitchen tickets",
 						function()
 							a.go("KDS")
 						end,
 						U.navy,
 					},
 				})
-			else
-				b:copy("Clock in to work anywhere from the host stand to the kitchen.")
 			end
+		elseif a.canApply() then
+			b:heading("Staff application")
+			b:copy(
+				"Start as a Trainee at Atlantic. Learn the dining room on your first shift, then join a training session."
+			)
+			if me.groupRole == "Member" or me.groupRole == "Customer" then
+				b:primary("Apply as Trainee", function()
+					a.send("Apply", {}, function()
+						if a.route == "Shift" then
+							a.redraw(true)
+						end
+					end)
+				end)
+				b:copy("You can clock in immediately. Your first shift starts when you’re ready.", 15)
+			else
+				b:copy(
+					"Join the Atlantic group below to apply. If Roblox still shows Guest, wait a moment and tap Check role."
+				)
+			end
+		elseif me.book and me.book.applied then
+			b:copy("We have your application. Check your Atlantic group role below to restore shift access.")
 		else
-			b:copy("Shifts open at Trainee rank in the Atlantic Roblox group.")
+			b:copy(
+				"Join us for dinner first. A staff application will be available after your party settles the check."
+			)
+			b:primary("Find a table", a.findTable)
+		end
+		local progress = me.progress
+		if progress then
+			b:heading("Working toward " .. progress.target)
+			b:copy(
+				string.format(
+					"%d of %d tasks    /    %d active %s",
+					progress.tasks,
+					progress.goal,
+					progress.days,
+					progress.days == 1 and "day" or "days"
+				),
+				16,
+				U.navy,
+				U.medium
+			)
+			b:bar(progress.tasks / math.max(progress.goal, 1))
+			if progress.review then
+				b:copy(
+					progress.review.by
+						.. " recommended you for "
+						.. progress.review.title
+						.. ". Management will review your promotion."
+				)
+			elseif progress.passed then
+				b:copy("You passed training. Your trainer can now recommend you to Management.")
+			elseif progress.ready then
+				b:copy("Activity goal reached. Join training at the west pier pavilion.")
+			else
+				b:copy(
+					"You can attend early. Less activity may lower your chance of promotion, but you can still be recommended."
+				)
+			end
 		end
 		b:heading("Group access")
 		b:card("Rank    " .. me.groupRole, "Roblox group " .. a.state.settings.groupId, "Check role", refresh, U.white)
@@ -258,6 +360,12 @@ return function(a)
 		end
 		b:heading("On duty now")
 		b:copy(#team > 0 and table.concat(team, "\n") or "No one has clocked in yet.")
+		if not me.eligible then
+			f:primary("Guest book", function()
+				a.go("Home")
+			end, U.navy)
+			return
+		end
 		f:actions({
 			{
 				"Guest book",

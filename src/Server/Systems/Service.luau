@@ -77,7 +77,9 @@ local function returnTray(ctx, p)
 		return
 	end
 	if t.stage == "Delivery" then
+		t.assisted = nil
 		t.stage = "Ready"
+		ctx.tables[t.tableId].updated = now()
 	end
 	t.carrier, t.carrierId, t.carried = nil, nil, nil
 	p.tray = nil
@@ -88,6 +90,12 @@ local function returnTray(ctx, p)
 end
 
 local function release(ctx, desk, dirty)
+	ctx.social.release(ctx, desk)
+	if desk.regular then
+		ctx.extras.regular(desk.id, nil)
+		desk.regular, desk.request = nil, nil
+		ctx.nextRegular = now() + 12
+	end
 	local t = ctx.tickets[desk.ticket]
 	if t then
 		local carrier = ctx.profiles[member(t.carrierId)]
@@ -121,8 +129,14 @@ function Service.Shift(ctx, player, p, data)
 	if type(data.onDuty) ~= "boolean" then
 		return false, "Choose whether to clock in or out."
 	end
+	if data.onDuty and p.party then
+		return false, "Leave your dining group before starting work."
+	end
 	if data.onDuty and (not p.eligible or p.jailed) then
 		return false, "The Trainee role or higher is required to clock in."
+	end
+	if data.onDuty and not onDuty(p) then
+		ctx.step(player, "Shift", 1)
 	end
 	if not data.onDuty then
 		returnTray(ctx, p)
@@ -144,6 +158,10 @@ function Service.Queue(ctx, player, p, data)
 	if p.tableId then
 		return false, "You already have a table."
 	end
+	if ctx.social.isFollower(p) then
+		return false, "Your group leader can join the waiting list."
+	end
+	data.size = ctx.social.partySize(p) or data.size
 	if not integer(data.size, 1, ctx.maxParty) then
 		return false, "Our largest table seats " .. ctx.maxParty .. "."
 	end
@@ -151,12 +169,12 @@ function Service.Queue(ctx, player, p, data)
 	if entry then
 		entry.size = data.size
 	else
-		table.insert(ctx.queue, { id = p.id, name = player.Name, size = data.size })
+		table.insert(ctx.queue, { id = p.id, name = player.Name, size = data.size, since = now() })
 	end
 	p.queued = true
 	return true, "Your party is on the waiting list."
 end
-function Service.Seat(ctx, player, p, data)
+function Service.Seat(ctx, player, p, data, automatic)
 	if not ctx.settings.open then
 		return false, "We're closed for new parties."
 	end
@@ -178,21 +196,28 @@ function Service.Seat(ctx, player, p, data)
 		if not onDuty(p) or not entry then
 			return false, "Clock in to seat a waiting party."
 		end
-	elseif not byTable(ctx, player, desk.id) then
+	elseif not automatic and not byTable(ctx, player, desk.id) then
 		return false, "Walk over to that table to take a seat."
 	end
 	if desk.vip and not (gp.passes.VIP or gp.admin) then
 		return false, "A VIP pass is required for this table."
 	end
-	local size = entry and entry.size or 1
+	local allowed, reason = ctx.social.canSeat(ctx, gp, desk)
+	if not allowed then
+		return false, reason
+	end
+	local size = ctx.social.partySize(gp) or entry and entry.size or 1
 	if size > desk.capacity then
 		return false, "That party needs more seats."
 	end
 	dequeue(ctx, gp)
 	gp.tableId = desk.id
+	ctx.step(guest, "Meal", 1)
 	desk.guest, desk.userId, desk.size, desk.status = guest.Name, id, size, "Seated"
 	desk.updated = now()
+	ctx.social.seated(ctx, gp, desk)
 	if guest ~= player then
+		ctx.work(player, "seat")
 		desk.hostId = p.id
 		ctx.notice(guest, "Your party has table " .. desk.id .. ".")
 	end
@@ -201,11 +226,52 @@ end
 local function orderAllowed(ctx, player, p, desk)
 	return ctx.profiles[player] == p
 		and not p.jailed
+		and not ctx.social.isFollower(p)
 		and desk
 		and desk.status == "Seated"
 		and (desk.userId == p.id or onDuty(p))
 		and byTable(ctx, player, desk.id)
 end
+local function placeOrder(ctx, desk, items, stations, times, total, note, player, p)
+	if not ctx.stock then
+		refill(ctx)
+	end
+	local required = {}
+	for _, key in items do
+		required[key] = (required[key] or 0) + 1
+		if required[key] > ctx.stock[key] then
+			return false, Config.ById[key].name .. " needs a fresh batch. Ask Management to restock."
+		end
+	end
+	for key, count in required do
+		ctx.stock[key] -= count
+	end
+	ctx.sequence += 1
+	local ticket = {
+		id = ctx.sequence,
+		tableId = desk.id,
+		items = table.clone(items),
+		total = total,
+		note = note,
+		stations = stations,
+		stage = "Prep",
+		step = 1,
+		quality = "Fresh",
+		times = times,
+		duration = times.Prep,
+	}
+	if p and onDuty(p) and desk.userId ~= p.id then
+		ctx.work(player, "order")
+		ctx.award(player, 2)
+		ticket.server = player.Name
+		ticket.serverId = p.id
+	end
+	ctx.tickets[ticket.id] = ticket
+	ctx.step(member(desk.userId), "Meal", 2)
+	desk.ticket, desk.status, desk.updated = ticket.id, "Ordering", now()
+	return true, "Ticket " .. ticket.id .. " sent to the kitchen."
+end
+
 function Service.Order(ctx, player, p, data)
 	local desk = ctx.tables[data.tableId]
 	if not orderAllowed(ctx, player, p, desk) then
@@ -223,55 +289,33 @@ function Service.Order(ctx, player, p, data)
 	if not orderAllowed(ctx, player, p, desk) or id ~= desk.userId or assigned ~= desk.updated then
 		return false, "The table changed. Check its order again."
 	end
-	if not ctx.stock then
-		refill(ctx)
+	if
+		desk.regular
+		and (#data.items ~= #desk.request or data.items[1] ~= desk.request[1] or data.items[2] ~= desk.request[2])
+	then
+		return false, "Check the guest's request before sending this order."
 	end
-	local required = {}
-	for _, key in data.items do
-		required[key] = (required[key] or 0) + 1
-		if required[key] > ctx.stock[key] then
-			return false, Config.ById[key].name .. " needs a fresh batch. Ask Management to restock."
-		end
-	end
-	for key, count in required do
-		ctx.stock[key] -= count
-	end
-	ctx.sequence += 1
-	local ticket = {
-		id = ctx.sequence,
-		tableId = desk.id,
-		items = table.clone(data.items),
-		total = total,
-		note = note,
-		stations = stations,
-		stage = "Prep",
-		step = 1,
-		quality = "Fresh",
-		times = times,
-		duration = times.Prep,
-	}
-	if onDuty(p) then
-		ticket.server = player.Name
-		ticket.serverId = p.id
-	end
-	ctx.tickets[ticket.id] = ticket
-	desk.ticket, desk.status, desk.updated = ticket.id, "Ordering", now()
-	return true, "Ticket " .. ticket.id .. " sent to the kitchen."
+	return placeOrder(ctx, desk, data.items, stations, times, total, note, player, p)
 end
-
 local function advance(ctx, t, player)
 	t.step += 1
 	t.stage = t.stations[t.step] or "Ready"
 	t.targetTemp = temperatures[t.stage]
 	t.started, t.chefId, t.duration, t.quality = nil, nil, t.times[t.stage], "Perfect"
 	ctx.tables[t.tableId].updated = now()
-	ctx.award(player, 2)
+	if player then
+		ctx.award(player, 2)
+		ctx.work(player, "cook")
+	end
 	if t.stage == "Ready" then
 		return true, "Ticket " .. t.id .. " is ready for pickup."
 	end
 	return true, "Perfect. Next stop is " .. t.stage .. "."
 end
 function Service.Cook(ctx, player, p, data)
+	if p.basic then
+		return false, "Pass training before handling kitchen work or checks."
+	end
 	local t = ctx.tickets[data.ticketId]
 	if not onDuty(p) or not t then
 		return false, "Clock in and choose an active ticket."
@@ -284,6 +328,7 @@ function Service.Cook(ctx, player, p, data)
 		return false, "Move closer to " .. station .. "."
 	end
 	local desk = ctx.tables[t.tableId]
+	t.assisted = nil
 	if station == "Plate" then
 		return advance(ctx, t, player)
 	end
@@ -308,6 +353,9 @@ function Service.Cook(ctx, player, p, data)
 	return advance(ctx, t, player)
 end
 function Service.Pickup(ctx, player, p, data)
+	if p.basic then
+		return false, "Pass training before handling kitchen work or checks."
+	end
 	local t = ctx.tickets[data.ticketId]
 	if not onDuty(p) or not t or t.stage ~= "Ready" then
 		return false, "Clock in to carry a plated order."
@@ -324,6 +372,9 @@ function Service.Pickup(ctx, player, p, data)
 	return true, "Take this tray to table " .. t.tableId .. "."
 end
 function Service.Serve(ctx, player, p, data)
+	if p.basic then
+		return false, "Pass training before handling kitchen work or checks."
+	end
 	local t = ctx.tickets[p.tray]
 	if not onDuty(p) or not t or t.tableId ~= data.tableId or t.stage ~= "Delivery" or t.carrierId ~= p.id then
 		return false, "Check the table number on your tray."
@@ -337,7 +388,11 @@ function Service.Serve(ctx, player, p, data)
 	returnTray(ctx, p)
 	desk.status, desk.updated = "Served", now()
 	ctx.extras.plate(t.tableId, t.items)
+	ctx.work(player, "deliver")
 	ctx.award(player, 6)
+	ctx.step(player, "Shift", 3)
+	ctx.credit(player, t, true)
+	ctx.step(member(desk.userId), "Meal", 3)
 	local host = member(desk.hostId)
 	if host and ctx.profiles[host] then
 		ctx.award(host, 3)
@@ -350,9 +405,14 @@ function Service.Serve(ctx, player, p, data)
 end
 function Service.Bill(ctx, player, p, data)
 	local desk = ctx.tables[data.tableId]
+	if p.basic and desk and desk.userId ~= p.id then
+		return false, "Pass training before handling another table’s check."
+	end
 	local t = desk and ctx.tickets[desk.ticket]
 	if
 		not t
+		or desk.regular
+		or ctx.social.isFollower(p)
 		or desk.status ~= "Served"
 		or not (byTable(ctx, player, desk.id) or (ctx.till and ctx.near(player, ctx.till, 10) and desk.userId == p.id))
 	then
@@ -374,6 +434,9 @@ function Service.Bill(ctx, player, p, data)
 		recipient.tips += tip
 		ctx.notice(server, "Table " .. desk.id .. " left you a tip of " .. tip .. ".")
 	end
+	ctx.step(member(desk.userId), "Meal", 4)
+	ctx.credit(member(desk.userId), t, false)
+	ctx.social.billed(ctx, desk)
 	release(ctx, desk, true)
 	return true, "Bill settled for " .. (t.total + tip) .. ". Thank you for dining with us."
 end
@@ -386,6 +449,7 @@ function Service.Clean(ctx, player, p, data)
 		return false, "Clean at the table or dish pit."
 	end
 	release(ctx, desk, false)
+	ctx.work(player, "clean")
 	ctx.award(player, 3)
 	return true, "Table " .. desk.id .. " is ready."
 end
@@ -404,7 +468,121 @@ function Service.leave(ctx, p)
 	end
 	ctx.changed()
 end
+-- A regular gives a quiet shift one real ticket. Live parties get first choice.
+local regulars = {
+	{ "Maya", "salmon", "lime" },
+	{ "Hugo", "cod", "tea" },
+	{ "Nia", "tomato", "latte" },
+	{ "Finn", "lobster", "tea" },
+}
+local function available(ctx, desk)
+	if not desk or desk.vip or desk.status ~= "Available" then
+		return false
+	end
+	for _, seat in ctx.seats[desk.id] do
+		if seat.Occupant then
+			return false
+		end
+	end
+	return true
+end
+local function arrivals(ctx, stamp, floor)
+	local first = ctx.queue[1]
+	if first then
+		local guest = member(first.id)
+		local gp = ctx.profiles[guest]
+		if gp and stamp - first.since >= (floor and 25 or 4) then
+			for _, desk in ctx.tables do
+				if available(ctx, desk) and desk.capacity >= first.size then
+					if Service.Seat(ctx, guest, gp, { tableId = desk.id }, true) then
+						ctx.notice(guest, "Welcome to Atlantic. Your party has table " .. desk.id .. ".")
+						ctx.changed()
+					end
+					break
+				end
+			end
+		end
+		return
+	end
+	if not floor or not ctx.settings.open or stamp < (ctx.nextRegular or 0) then
+		return
+	end
+	for _, desk in ctx.tables do
+		if desk.userId or desk.regular then
+			return
+		end
+	end
+	local seats = { 8, 9, 3, 2 }
+	local index = (ctx.regularIndex or 0) + 1
+	for offset = 0, #seats - 1 do
+		local desk = ctx.tables[seats[(index + offset - 1) % #seats + 1]]
+		if available(ctx, desk) then
+			local guest = regulars[(index - 1) % #regulars + 1]
+			ctx.regularIndex = index
+			desk.guest, desk.request, desk.regular = guest[1], { guest[2], guest[3] }, true
+			desk.size, desk.status, desk.updated = 1, "Seated", stamp
+			ctx.extras.regular(desk.id, guest[1])
+			for player, p in ctx.profiles do
+				if onDuty(p) then
+					ctx.notice(player, guest[1] .. " is ready to order at table " .. desk.id .. ".")
+				end
+			end
+			ctx.changed()
+			return
+		end
+	end
+end
+local function assist(ctx, desk, t, age, kitchen)
+	if not t or t.started or t.stage == "Delivery" or t.stage == "Served" then
+		return
+	end
+	if age < (if kitchen and not t.assisted then 40 else t.duration or 3) then
+		return
+	end
+	if t.stage == "Ready" then
+		t.stage = "Served"
+		desk.status, desk.updated = "Served", now()
+		ctx.extras.plate(desk.id, t.items)
+		ctx.extras.runner(desk.id)
+		local guest = member(desk.userId)
+		if guest then
+			ctx.step(guest, "Meal", 3)
+			ctx.notice(guest, "Your meal is ready at table " .. desk.id .. ". Enjoy!")
+		end
+		local host = member(desk.hostId)
+		if host then
+			ctx.award(host, 3)
+		end
+	else
+		desk.status = "Preparing"
+		t.assisted = kitchen
+		advance(ctx, t, nil)
+	end
+	ctx.changed()
+end
+
 function Service.sweep(ctx)
+	local floor, kitchen = false, false
+	for _, p in ctx.profiles do
+		if onDuty(p) and now() - p.activity < 120 then
+			floor = true
+			if not p.basic then
+				kitchen = true
+			end
+		end
+	end
+	if ctx.kitchenCovered ~= kitchen then
+		ctx.kitchenCovered = kitchen
+		if kitchen then
+			for _, ticket in ctx.tickets do
+				if ticket.stage ~= "Served" and not ticket.started and not ticket.carrierId then
+					ticket.assisted = nil
+					ctx.tables[ticket.tableId].updated = now()
+				end
+			end
+		end
+		ctx.changed()
+	end
 	local stamp = now()
 	if not ctx.stock or stamp >= ctx.deliveryAt then
 		refill(ctx)
@@ -423,9 +601,26 @@ function Service.sweep(ctx)
 			end
 		end
 		if desk.status == "Needs Cleaning" then
-			if stamp - desk.updated > 90 then
+			if stamp - desk.updated > (floor and 90 or 9) then
 				release(ctx, desk, false)
 				ctx.changed()
+			end
+		elseif desk.regular then
+			local age = stamp - desk.updated
+			if (not t and (not floor or #ctx.queue > 0)) or age > 300 then
+				release(ctx, desk, false)
+				ctx.changed()
+			elseif not t and age >= 30 then
+				local stations, times, total = menu(desk.request)
+				if not placeOrder(ctx, desk, desk.request, stations, times, total, "") then
+					release(ctx, desk, false)
+				end
+				ctx.changed()
+			elseif desk.status == "Served" and age >= 9 then
+				release(ctx, desk, true)
+				ctx.changed()
+			else
+				assist(ctx, desk, t, age, kitchen)
 			end
 		elseif desk.status ~= "Available" then
 			local guest = member(desk.userId)
@@ -438,9 +633,12 @@ function Service.sweep(ctx)
 					ctx.notice(guest, "Your table has been reset. Ask the host for a new seat anytime.")
 				end
 				ctx.changed()
+			else
+				assist(ctx, desk, t, age, kitchen)
 			end
 		end
 	end
+	arrivals(ctx, stamp, floor)
 	for _, p in ctx.profiles do
 		if p.queued and stamp - p.activity > 300 then
 			dequeue(ctx, p)

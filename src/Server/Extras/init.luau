@@ -25,7 +25,28 @@ function Extras.bind(ctx)
 	end
 	Extras.settings(ctx.settings)
 end
+local helpers = {}
+local function kitchenStaff()
+	local active = {}
+	for _, t in context.tickets do
+		local stations = context.stations[t.stage]
+		if stations and not t.started and (not context.kitchenCovered or t.assisted) then
+			local top = stations[1]
+			active[top] = true
+			if not helpers[top] then
+				helpers[top] = ware.person(top, "Remy", t.stage)
+			end
+		end
+	end
+	for top, helper in helpers do
+		if not active[top] then
+			helper:Destroy()
+			helpers[top] = nil
+		end
+	end
+end
 function Extras.refresh()
+	kitchenStaff()
 	if counter then
 		ware.display(counter, context.tickets)
 	end
@@ -34,6 +55,16 @@ function Extras.plate(id, items)
 	if tops[id] then
 		ware.plate(tops[id], items)
 	end
+end
+function Extras.regular(id, name)
+	for _, seat in context.seats[id] do
+		seat.Disabled = name ~= nil
+	end
+	ware.person(tops[id], name)
+end
+function Extras.runner(id)
+	local server = ware.person(tops[id], "Jules")
+	game:GetService("Debris"):AddItem(server, 4)
 end
 function Extras.clear(id)
 	Extras.plate(id, nil)
@@ -56,7 +87,10 @@ function Extras.dress(player, profile, settings)
 	end
 	local title = if profile.role == "Guest" then "" else profile.role
 	if profile.shift ~= "Guest" then
-		title ..= "   /   On duty"
+		title ..= if profile.basic
+			then "   /   Learning"
+			elseif profile.role == "Trainee" then "   /   Trained"
+			else "   /   On duty"
 	end
 	if vip then
 		title = if title == "" then "VIP" else "VIP   /   " .. title

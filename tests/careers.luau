@@ -7,7 +7,7 @@ return function(ctx, services, send, user, manager)
 		players.PlayerAdded.fire(person)
 	end
 	local p = ctx.profiles[trainee]
-	assert(p.role == "Trainee" and ctx.profiles[worker].role == "Worker")
+	assert(p.role == "Trainee" and p.basic and not p.trained and ctx.profiles[worker].role == "Worker")
 	assert(ctx.profiles[top].role == "Top Management" and ctx.profiles[top].admin)
 	assert(ctx.profiles[customer].role == "Customer" and not ctx.profiles[customer].eligible)
 	ctx.trainingSpots = { Training = 1, Welcome = 2, Order = 3, Serve = 4 }
@@ -34,22 +34,30 @@ return function(ctx, services, send, user, manager)
 	assert(act(manager, "Open") and ctx.leader == manager)
 	assert(not act(top, "Open") and not act(customer, "Join"))
 	trainee.location = 2
-	assert(not act(trainee, "Join"))
+	assert(not act(trainee, "Join", { acceptWarning = true }))
 	trainee.location = 1
-	assert(act(trainee, "Join") and p.practice.stage == "Waiting")
+	local early = send(trainee, "Career", { verb = "Join" })
+	assert(not early.ok and early.message:find("promotion") and not p.practice)
+	assert(not act(trainee, "Join", { acceptWarning = "true" }))
+	p.party = 42
+	assert(not act(trainee, "Join", { acceptWarning = true }))
+	p.party = nil
+	assert(act(trainee, "Join", { acceptWarning = true }) and p.practice.stage == "Waiting" and p.practice.early)
 	assert(not send(trainee, "Shift", { onDuty = true }).ok)
 	assert(not send(trainee, "Queue", { size = 1 }).ok)
-	local function exercise()
+	local function exercise(trainer)
+		local p = ctx.profiles[trainee]
+		local other = if trainer == manager then top else manager
 		local attempt = p.practice.attempt
 		local row = { id = p.id, attempt = attempt, main = "salmon", drink = "tea" }
-		assert(not act(top, "Call", row) and not act(trainee, "Pass", row))
-		assert(act(manager, "Call", row) and not act(manager, "Pass", row))
+		assert(not act(other, "Call", row) and not act(trainee, "Pass", row))
+		assert(act(trainer, "Call", row) and not act(trainer, "Pass", row))
 		trainee.location = 1
 		assert(not act(trainee, "Greet", row))
 		trainee.location = 2
 		assert(act(trainee, "Greet", row))
-		assert(not act(manager, "Assign", { id = p.id, attempt = attempt, main = "cake", drink = "tea" }))
-		assert(act(manager, "Assign", row))
+		assert(not act(trainer, "Assign", { id = p.id, attempt = attempt, main = "cake", drink = "tea" }))
+		assert(act(trainer, "Assign", row))
 		assert(not act(trainee, "Ticket", row))
 		trainee.location = 3
 		assert(act(trainee, "Ticket", { attempt = attempt, main = "cod", drink = "tea" }))
@@ -61,11 +69,11 @@ return function(ctx, services, send, user, manager)
 		assert(act(trainee, "Deliver", row) and not trays[trainee] and p.practice.stage == "Review")
 		return row
 	end
-	local first = exercise()
-	assert(act(manager, "Retry", first))
+	local first = exercise(manager)
+	assert(act(manager, "Retry", first) and p.basic and not p.trained and p.practice.early)
 	assert(p.practice.attempt ~= first.attempt and not act(manager, "Call", first))
-	local second = exercise()
-	assert(act(manager, "Pass", second) and not p.practice)
+	local second = exercise(manager)
+	assert(act(manager, "Pass", second) and not p.practice and p.trained and not p.basic and trainee.Trained)
 	assert(not act(manager, "Pass", second) and p.role == "Trainee" and not p.admin)
 	assert(not act(trainee, "End") and act(manager, "End"))
 	players.PlayerRemoving.fire(trainee)
@@ -77,7 +85,8 @@ return function(ctx, services, send, user, manager)
 			and history[2].result == "Retry"
 			and history[1].trainer == manager.Name
 	)
-	assert(act(top, "Open") and act(worker, "Join"))
+	require("./logbook")(ctx, services, send, trainee, worker, manager, top, customer, act, exercise)
+	assert(act(worker, "Join", { acceptWarning = true }))
 	players.PlayerRemoving.fire(top)
 	assert(not ctx.training and not ctx.profiles[worker].practice)
 	for _, person in roster do

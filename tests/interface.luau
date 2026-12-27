@@ -48,6 +48,9 @@ return function(w, h)
 		do
 			obj[event] = signal()
 		end
+		function obj:GetAttribute(key)
+			return self[key]
+		end
 		function obj:GetPropertyChangedSignal(key)
 			self[key .. "Changed"] = signal()
 			return self[key .. "Changed"]
@@ -147,8 +150,13 @@ return function(w, h)
 		sent = clone(data)
 		if action == "Shift" then
 			assert(me.eligible and type(data.onDuty) == "boolean" and data.role == nil)
-			me.shift = data.onDuty and me.groupRole or "Guest"
+			me.shift = data.onDuty and me.role or "Guest"
 			me.staff = data.onDuty or me.admin
+		elseif action == "Apply" then
+			assert(me.book.meals > 0 and not me.book.applied and not me.tableId)
+			me.book.applied = true
+			me.role, me.basic, me.eligible = "Trainee", true, true
+			me.progress = { tasks = 0, days = 0, goal = 3, target = "Worker", ready = false, token = 1 }
 		elseif action == "Preferences" then
 			assert(type(data.music) == "boolean")
 			me.preferences.music = data.music
@@ -195,6 +203,13 @@ return function(w, h)
 	}
 	local workspace = node("Workspace")
 	workspace.Atlantic = node("Model")
+	workspace.Atlantic.Name, workspace.Atlantic.Parent = "Atlantic", workspace
+	local hall = node("Model")
+	hall.Name, hall.Parent = "Dining", workspace.Atlantic
+	local tableModel = node("Model")
+	tableModel.Name, tableModel.Parent = "Table 15", hall
+	local linen = node("Part")
+	linen.Name, linen.Parent = "Linen", tableModel
 	workspace.CurrentCamera = node("Camera")
 	function workspace:GetServerTimeNow()
 		return 100
@@ -204,10 +219,12 @@ return function(w, h)
 		return value
 	end
 	env.script = { Parent = node("Scripts") }
-	rs.Shared.Careers = luau.load(
-		fs.readFile("src/Shared/Careers.luau"),
-		{ debugName = "Careers", environment = env, injectGlobals = true }
-	)()
+	for _, name in { "Careers", "Social" } do
+		rs.Shared[name] = luau.load(
+			fs.readFile("src/Shared/" .. name .. ".luau"),
+			{ debugName = name, environment = env, injectGlobals = true }
+		)()
+	end
 	local function load(name, suffix)
 		local src = fs.readFile("src/Client/" .. name .. ".luau")
 		return luau.load(src .. (suffix or ""), { debugName = name, environment = env, injectGlobals = true })()
@@ -229,6 +246,20 @@ return function(w, h)
 	local function update()
 		net.Event.OnClientEvent.fire("State", clone(state))
 		run.Heartbeat.fire()
+	end
+	local function shownText(root, phrase)
+		if not root.Visible then
+			return false
+		end
+		if root.ClassName == "TextLabel" and root.Text:find(phrase, 1, true) then
+			return true
+		end
+		for _, child in root.children do
+			if child.Parent == root and shownText(child, phrase) then
+				return true
+			end
+		end
+		return false
 	end
 	local function visible(name)
 		for _, button in buttons do
@@ -305,7 +336,26 @@ return function(w, h)
 	assert(sent.verb == "Pass" and sent.id == member.id)
 	member.practice = nil
 	state.training = nil
+	member.progress =
+		{ target = "Worker", tasks = 2, days = 1, goal = 3, passed = true, trainerId = me.id, early = true, token = 41 }
 	update()
+	state.rankSync = "Automatic group ranking enabled"
+	update()
+	assert(shownText(player.PlayerGui, state.rankSync))
+	click("Recommend " .. member.name)
+	assert(calls[#calls] == "Book" and sent.verb == "Recommend" and sent.title == "Worker" and sent.token == 41)
+	member.progress.review = { title = "Worker", by = player.Name }
+	member.progress.token += 1
+	update()
+	click("Promote " .. member.name)
+	assert(calls[#calls] == "Book" and sent.verb == "Promote" and sent.id == member.id and sent.token == 42)
+	click("Hold")
+	assert(sent.verb == "Hold")
+	me.admin, me.owner = false, false
+	update()
+	assert(not visible("Hold") and not shownText(player.PlayerGui, state.rankSync))
+	member.progress = nil
+	state.rankSync = nil
 	a.close()
 	local function rank(name, eligible, admin)
 		me.role, me.groupRole = name, name
@@ -344,8 +394,15 @@ return function(w, h)
 		net.Event.OnClientEvent.fire("Prompt", { action = "Training", id = post })
 		assert(a.route == "Careers")
 	end
+	me.progress = { tasks = 0, goal = 3, days = 0, target = "Worker", ready = false }
+	update()
+	assert(not visible("Join session"))
+	click("Attend anyway")
+	assert(calls[#calls] == "Career" and sent.verb == "Join" and sent.acceptWarning)
+	me.progress.tasks, me.progress.ready = 3, true
+	update()
 	click("Join session")
-	assert(calls[#calls] == "Career" and sent.verb == "Join")
+	assert(calls[#calls] == "Career" and sent.verb == "Join" and not sent.acceptWarning)
 	me.practice = { stage = "Welcome", attempt = 43, errors = 0 }
 	update()
 	click("Ring welcome bell")
@@ -437,5 +494,127 @@ return function(w, h)
 	a.close()
 	f2()
 	assert(not a.route)
-	print(string.format("Client %dx%d: music, rank access, duty, training, management and table service passed", w, h))
+	-- A first visit starts with dinner, before the application is available.
+	me.progress = nil
+	me.book = { meals = 0, applied = false, postcards = {} }
+	local social = {
+		open = true,
+		canInvite = true,
+		members = {},
+		available = { { id = 35, name = "Ray" } },
+		invites = {},
+		sent = {},
+		event = {
+			key = "sail",
+			title = "Harbor regatta",
+			description = "Share a meal.",
+			nextTitle = "Lighthouse supper",
+			ends = 800,
+			meals = 0,
+			toasts = 0,
+		},
+	}
+	me.social = social
+	rank("Guest", false, false)
+	assert(visible("Find a table") and not visible("Staff application"))
+	click("Find a table")
+	local marker = linen:FindFirstChild("Directions")
+	assert(marker and marker.Parent == linen and visible("Table 15"))
+	state.tables[15].status = "Needs Cleaning"
+	update()
+	assert(not marker.Parent and not visible("Table 15"))
+	state.tables[15].status = "Available"
+	update()
+	click("Find a table")
+	click("Table 15")
+	click("Take this table")
+	assert(calls[#calls] == "Seat" and sent.tableId == 15 and sent.userId == me.id)
+	a.close()
+	click("Table party")
+	assert(a.route == "Social")
+	click("Invite")
+	assert(calls[#calls] == "Social" and sent.verb == "Invite" and sent.id == 35)
+	social.invites = { { id = 35, name = "Ray", expires = 160 } }
+	social.available = {}
+	update()
+	click("Join group")
+	assert(sent.verb == "Accept" and sent.id == 35)
+	social.leaderId, social.invites, social.canInvite = 35, {}, false
+	social.members = { { id = 35, name = "Ray" }, { id = 42, name = "Marina" } }
+	update()
+	click("Browse menu")
+	assert(not visible("+ Add"))
+	a.go("Host")
+	assert(not visible("Join waiting list"))
+	a.tableId = 15
+	a.go("Table")
+	assert(not visible("Take this table"))
+	me.tableId = 15
+	t.stage, t.tableId = "Grill", 15
+	state.tickets = { t }
+	state.tables[15] = { id = 15, capacity = 4, userId = 35, guest = "Ray", status = "Preparing", ticket = t.id }
+	update()
+	a.close()
+	click("Raise a glass")
+	assert(a.route == "Social")
+	assert(calls[#calls] == "Social" and sent.verb == "Toast")
+	t.stage, state.tables[15].status = "Served", "Served"
+	update()
+	click("Table 15")
+	assert(not visible("Settle bill"))
+	a.go("Tip")
+	assert(not visible("Settle check    $15"))
+	a.close()
+	me.tableId, me.book.meals = nil, 1
+	state.tickets = {}
+	state.tables[15] = { id = 15, capacity = 4, status = "Available" }
+	update()
+	assert(visible("Staff application"))
+	click("Staff application")
+	assert(visible("Join group") and not visible("Apply as Trainee"))
+	rank("Customer", false, false)
+	click("Apply as Trainee")
+	run.Heartbeat.fire()
+	assert(calls[#calls] == "Apply" and me.role == "Trainee" and me.groupRole == "Customer")
+	assert(visible("Table party") and not visible("Clock in"))
+	social.members, social.leaderId = {}, nil
+	update()
+	click("Clock in")
+	run.Heartbeat.fire()
+	assert(not visible("Kitchen tickets"))
+	state.tables[1] =
+		{ id = 1, capacity = 4, guest = "Bay", regular = true, status = "Seated", request = { "cod", "tea" } }
+	update()
+	click("Dining floor")
+	click("View table")
+	click("Take order")
+	assert(calls[#calls] == "Order" and sent.tableId == 1 and sent.items[1] == "cod" and sent.items[2] == "tea")
+	t.tableId, t.stage = 1, "Ready"
+	state.tickets = { t }
+	state.tables[1].status, state.tables[1].ticket = "Preparing", t.id
+	update()
+	a.go("KDS")
+	assert(not visible("Pick up at the counter"))
+	t.stage, state.tables[1].status = "Served", "Served"
+	update()
+	a.go("Table")
+	assert(not visible("Settle bill"))
+	state.tables[1].status = "Needs Cleaning"
+	state.tables[1].ticket = nil
+	state.tickets = {}
+	update()
+	click("Clear table")
+	assert(calls[#calls] == "Clean" and sent.tableId == 1)
+	me.trained, me.basic = true, false
+	me.progress.passed, me.progress.trainer = true, "Trainer"
+	update()
+	click("My shift")
+	assert(visible("Kitchen tickets"))
+	print(
+		string.format(
+			"Client %dx%d: guest arrival, table marker, shared dinner, application, floor duties, training, promotions, management and music passed",
+			w,
+			h
+		)
+	)
 end

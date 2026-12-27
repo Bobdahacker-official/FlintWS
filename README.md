@@ -12,22 +12,30 @@ Guests can choose a seat or join the waiting list at reception. The host stand h
 
 A ticket holds up to six dishes. Follow its stations from the prep island to the heated pass. At each timed station, press **Finish** in the green band. Carry the plated order back to its table. Guests settle the check at the table or the host stand. Tips are in-game points. Staff can clear the table in person or at the dish pit.
 
+## Dinner with friends
+
+**Find a table** marks a free table. On a quiet server the house seats waiting parties and completes unclaimed kitchen tickets. When players clock in, the station work goes to them first. Four regulars rotate through the dining room so a lone employee can still take orders.
+
+Open **Table party** to invite up to three others. One person places the order and settles the check. During dinner, raise a glass with another guest within 30 seconds. Stay together through checkout to collect the event postcard. Harbor regatta, Lighthouse supper and Moonlight on the pier rotate every 15 minutes.
+
+After a first dinner, Members and Customers can apply as Trainees in the staff room. Guests can join the Roblox group there. Dining and events remain open to everyone.
+
 ## Working at Atlantic
 
-Atlantic uses [Roblox group 247504929](https://www.roblox.com/communities/247504929). Open **Atlantic → Staff room** to see your role, check who is working or clock in. A single shift covers the whole restaurant. Staff can seat guests, take orders, cook, run trays and reset tables without switching jobs.
+Atlantic uses [Roblox group 247504929](https://www.roblox.com/communities/247504929). Open **Atlantic → Staff room** to see your role, check who is working or clock in. A single shift covers the whole restaurant. Trainees seat guests, take orders and clear tables. Passing service practice unlocks the kitchen, delivery and settling other tables’ checks.
 
 | Group role | Role ID | Access |
 | --- | ---: | --- |
 | Guest | 629523038 | Dine and join the group |
 | Member | 12884901889 | Dine as a group member |
 | Customer | 932618391 | Dine with the Customer badge |
-| Trainee | 932468405 | Clock in and attend service practice |
+| Trainee | 932468405 | Begin floor work and attend service practice |
 | Worker | 932316293 | Work the floor and kitchen and attend practice |
 | Senior Worker | 932510357 | Work the floor and kitchen and attend practice |
 | Management | 932402335 | Lead training, use the management desk and moderate the floor |
 | Top Management | 932046319 | All management tools, including bans, kicks, announcements and group selectors |
 
-The server reads [public roles](https://create.roblox.com/docs/reference/engine/classes/GroupService#GetRolesInGroupAsync) at join, every two minutes and when you select **Check role**. Roblox may briefly cache membership changes. The server uses the highest recognized role in the table, even when multiple roles have the same numeric rank. A member with no public role receives Member access.
+The server reads [public roles](https://create.roblox.com/docs/reference/engine/classes/GroupService#GetRolesInGroupAsync) at join, every minute and when you select **Check role**. Roblox may briefly cache membership changes. The server uses the highest recognized role in the table, even when multiple roles have the same numeric rank. A member with no public role receives Member access.
 
 The owner accounts are `abgreplicationerr`, `miaplayzzofficial_yt`, `thatrblxscripter_yt`, `AtlanticHolder_0` and `AtIanticHolder_0`. Owners can train and moderate. The group, role mapping, seating policy, artwork and moderation level are fixed in [Config.luau](src/Shared/Config.luau). The restaurant opens for seating with standard moderation. No account can change these settings in game.
 
@@ -39,7 +47,11 @@ The training pavilion sits at the north end of the west pier, beyond the terrace
 2. Enter their chosen main course and drink at the practice register.
 3. Carry the tray to the practice table. The trainer can pass the trainee or call for another attempt.
 
-The last ten results stay on the player’s record. Practice uses a separate tray and leaves customer orders, stock and Roblox group roles untouched.
+The staff room tracks tasks and active days at each rank. The training goals are three tasks for Trainees and eight for Workers. **Attend anyway** allows an early attempt after a warning. Managers see the record and decide each case. Practice uses a separate tray and leaves customer orders and stock alone.
+
+The trainer who passed a session can recommend the employee. Management can approve the next rank or hold the recommendation for another assessment. The last ten decisions and practice results stay on the record. Atlantic updates badges immediately and saves promotions across visits.
+
+[Automatic Roblox promotions](docs/ranking.md) covers owner-managed credentials, the optional management-operated bridge and retry controls. Only Worker and Senior Worker can be assigned through this path.
 
 ## Moderation
 
@@ -57,4 +69,6 @@ The [banner](assets/atlantic-banner.png) is 1920 × 1080 and the [icon](assets/a
 
 The release build uses Rojo 7.8.1 and Lune 0.11.2. Run `lune run tools/build` from this directory to assemble the scripts, bake the world and read the binary back. A plain Rojo session builds the same venue when the server starts.
 
-`tools/check.sh` also runs the Luau compiler and the simulation suite. Tests cover navigation, door movement, group membership, locked house settings, training, order service, session storage, moderation and music controls. The offline suite uses service adapters for Roblox networking, storage and group lookups.
+[Research and release measures](docs/roleplay.md) covers Washiez, Pastriez, Frappé and Kohaú. The AtlanticMeal and AtlanticShift funnels track dining and service milestones in Roblox Analytics.
+
+With Node.js 22 or newer installed, `tools/check.sh` also runs the Luau compiler and the simulation suite. Tests cover navigation, door movement, group membership, automatic ranking, party invitations, NPC service, locked house settings, training, order service, session storage, moderation and music controls. The offline suite uses service adapters for Roblox networking, storage and group lookups.

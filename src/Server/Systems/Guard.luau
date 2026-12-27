@@ -69,7 +69,9 @@ function Guard.character(ctx, player, character)
 					ctx.changed()
 				end
 			end
-			if desk.userId == p.id then
+			if p.tableId ~= id then
+				stand(character)
+			else
 				ctx.event:FireClient(player, "Prompt", { action = "Table", id = id })
 			end
 		end

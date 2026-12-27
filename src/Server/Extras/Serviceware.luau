@@ -252,4 +252,83 @@ function Serviceware.carry(player, items)
 	char:SetAttribute("AtlanticTray", true)
 end
 Serviceware.piece = piece
+-- Floor-relative poses for the four regulars and the relief server.
+local wardrobe = {
+	Maya = { "be7c54", "4b2c29", "31837b" },
+	Hugo = { "efb888", "844326", "a04837" },
+	Nia = { "8e513d", "271d22", "dc9d48" },
+	Finn = { "dfa173", "613923", "40688c" },
+	Remy = { "a66949", "291f1a", "fff4d8" },
+	Jules = { "c58a60", "2c2220", "f9eed8" },
+}
+function Serviceware.person(top, name, station)
+	local staff = name == "Jules" or station ~= nil
+	local label = if staff then "Table service" else "Regular"
+	clear(top, label)
+	if not name then
+		return
+	end
+	local palette = wardrobe[name]
+	local skin, hair, shirt = palette[1], palette[2], palette[3]
+	local body = Instance.new("Model")
+	body.Name = label
+	local base = top.CFrame * (if staff then cf(5.75, -2.88, 0) * rot(0, math.pi / 2, 0) else cf(-1.86, -2.88, 3.77))
+	if station then
+		local reverse = station == "Plate"
+		base = top.CFrame
+			* cf(0, -3.81, (reverse and -1 or 1) * (top.Size.Z / 2 + 1.97))
+			* rot(0, reverse and math.pi or 0, 0)
+	end
+	local y = if staff then 3 else 2.95
+	local function part(title, x, h, z, w, t, d, color, shape, pitch, roll)
+		return piece(body, title, base * cf(x, y + h, z) * rot(pitch or 0, 0, roll or 0), size(w, t, d), color, shape)
+	end
+	local navy = "183549"
+	part("Shirt", 0, 0, 0, 1.82, 1.86, 0.94, shirt)
+	part("Collar", 0, 0.91, 0, 1.04, 0.16, 0.85, cream)
+	part("Neck", 0, 1, 0, 0.65, 0.3, 0.6, skin)
+	part("Head", 0, 1.68, 0, 1.46, 1.47, 1.36, skin, ball)
+	part("Hair", 0, 2.12, 0.09, 1.59, 0.83, 1.46, hair, ball)
+	part("Fringe", -0.31, 2.09, -0.48, 0.94, 0.34, 0.43, hair, ball, nil, 0.24)
+	part("Nape", 0, 1.78, 0.37, 1.54, 1.15, 0.88, hair, ball)
+	if name == "Maya" or name == "Nia" then
+		part("Bun", 0, 2.36, 0.5, 0.85, 0.78, 0.85, hair, ball)
+	end
+	for _, sign in { -1, 1 } do
+		part("Eye", sign * 0.239, 1.69, -0.644, 0.092, 0.158, 0.061, "231c20", ball)
+		part("Smile", sign * 0.087, 1.47, -0.647, 0.19, 0.047, 0.042, "66352d", nil, nil, sign * 0.26)
+		part("Ear", sign * 0.7, 1.64, 0, 0.19, 0.33, 0.24, skin, ball)
+		part("Sleeve", sign * 1.18, 0.33, -0.07, 0.57, 1.16, 0.73, shirt, nil, 0.13)
+		part("Cuff", sign * 1.18, -0.13, -0.15, 0.59, 0.18, 0.77, cream, nil, 0.13)
+		part("Forearm", sign * 1.18, -0.11, -0.86, 0.52, 0.53, 1.05, skin, nil, 0.21)
+		part("Hand", sign * 1.18, 0.03, -1.47, 0.56, 0.55, 0.55, skin, ball)
+		local x = sign * 0.46
+		if staff then
+			part("Trousers", x, -1.8, 0, 0.82, 1.86, 0.85, navy)
+		else
+			part("Lap", x, -1.1, -0.47, 0.82, 0.68, 1.76, navy)
+			part("Knee", x, -1.86, -1.07, 0.82, 1.6, 0.66, navy)
+		end
+		part("Shoe", x, -y + 0.2, staff and -0.12 or -1.18, 0.85, 0.4, 1.09, "322730")
+	end
+	if staff then
+		part("Apron", 0, -0.36, -0.49, 1.68, 1.96, 0.09, navy)
+		part("Sash", 0, -0.38, -0.55, 1.75, 0.12, 0.05, gold)
+		part("Pin", 0.54, 0.41, -0.555, 0.43, 0.18, 0.04, gold)
+		if station then
+			part("Toque band", 0, 2.24, 0, 1.62, 0.35, 1.49, cream)
+			part("Toque", 0, 2.58, 0, 1.97, 0.87, 1.77, cream, ball)
+			for _, hand in { -1, 1 } do
+				part("Utensil", hand * 1.18, 0.64, -1.46, 0.09, 1.54, 0.09, "b1bfc4", nil, -0.22)
+				part("Spoon", hand * 1.18, 1.5, -1.65, 0.32, 0.56, 0.13, "dbe5e4", ball, -0.22)
+			end
+		else
+			part("Tray", 0, 0.34, -1.58, 3.1, 0.1, 1.48, gold)
+			part("Liner", 0, 0.4, -1.58, 3, 0.04, 1.4, navy)
+		end
+	end
+	body.Parent = top
+	return body
+end
+
 return Serviceware

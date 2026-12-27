@@ -74,6 +74,7 @@ local app = {
 }
 local titles = {
 	Home = "Guest book",
+	Social = "Table party",
 	Menu = "Dining menu",
 	Order = "Order pad",
 	Host = "Host stand",
@@ -160,14 +161,24 @@ local function topBar()
 	local bar = U.box(top, W - barWidth - 11, 10, barWidth, 54, U.navy, 8, U.gold)
 	U.brand(bar, app.state.settings.images.Logo, 9, 10, 34)
 	U.box(bar, 48, 45, barWidth - 61, 1, U.brass)
+	local badge, destination = "Table party", "Social"
+	if me.practice then
+		badge, destination = "Training", "Careers"
+	elseif me.tray then
+		badge, destination = "Tray", "Table"
+	elseif me.shift ~= "Guest" then
+		badge, destination = me.basic and "Floor" or "Tickets", "KDS"
+	elseif me.social and #me.social.invites > 0 then
+		badge = "Invites (" .. #me.social.invites .. ")"
+	elseif me.tableId then
+		badge, destination = "Table " .. me.tableId, "Table"
+	elseif me.eligible then
+		badge, destination = "Shift", "Shift"
+	end
 	local actions = {
-		{ "Atlantic", "Home", U.navy },
-		{ "Menu", "Menu", U.navy },
-		{
-			me.practice and "Training" or me.tray and "Tray" or me.shift == "Guest" and "Shift" or "Tickets",
-			me.practice and "Careers" or me.tray and "Table" or me.shift == "Guest" and "Shift" or "KDS",
-			U.blue,
-		},
+		{ "Atlantic", "Home" },
+		{ "Menu", "Menu" },
+		{ badge, destination },
 	}
 	if me.admin then
 		table.insert(actions, { "Admin", "Admin", U.white })
@@ -187,7 +198,7 @@ local function topBar()
 					if ticket then
 						app.tableId = ticket.tableId
 					end
-				elseif entry[2] == "Menu" then
+				elseif entry[2] == "Menu" or entry[2] == "Table" then
 					app.tableId = me.tableId
 				end
 				app.go(entry[2])
@@ -201,6 +212,7 @@ local function topBar()
 			item:FindFirstChild("UITextSizeConstraint").MaxTextSize = 22
 		end
 	end
+	app.greeting(top, W - barWidth - 11, barWidth)
 end
 
 function app.redraw(reset)
@@ -288,6 +300,7 @@ for _, name in { "Dining", "Kitchen", "Desk", "Leisure" } do
 	require(script.Parent:WaitForChild(name))(app)
 end
 require(ReplicatedStorage.Shared:WaitForChild("Careers"))(app, U)
+require(ReplicatedStorage.Shared:WaitForChild("Social"))(app, U)
 dimensions()
 canvas:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
 	dimensions()
@@ -296,14 +309,15 @@ end)
 
 local subscriptions = {
 	Host = { "tables", "queue" },
-	Careers = { "players", "training" },
+	Social = { "players", "tables", "tickets" },
+	Careers = { "players", "training", "rankSync" },
 	Shift = { "players", "training" },
 	Menu = { "tables", "stock" },
 	Table = { "tables", "tickets" },
 	Order = { "tables" },
 	Tip = { "tables", "tickets" },
-	KDS = { "tickets" },
-	Station = { "tickets", "tables" },
+	KDS = { "tickets", "tables", "queue" },
+	Station = { "tickets", "tables", "queue" },
 	Home = { "tables", "tickets" },
 	Admin = { "audit", "players" },
 }
@@ -334,6 +348,9 @@ local function update(state)
 	end
 	local old = app.state
 	app.state = state
+	if app.diningUpdate(old and old.me, state.me) then
+		pending = true
+	end
 	-- Playing pauses and resumes locally without seeking back to the start.
 	if not old or old.me.preferences.music ~= state.me.preferences.music then
 		music.Playing = state.me.preferences.music == true
@@ -342,6 +359,9 @@ local function update(state)
 	U.motion = state.me.preferences.motion ~= false
 	if not old or not equal(state.me, old.me) or not equal(state.settings, old.settings) then
 		pending = true
+	elseif not app.route and state.me.tableId then
+		local id = state.me.tableId
+		pending = pending or not equal(state.tables[id], old.tables[id])
 	elseif app.route and subscriptions[app.route] then
 		for _, key in subscriptions[app.route] do
 			if not equal(state[key], old[key]) then

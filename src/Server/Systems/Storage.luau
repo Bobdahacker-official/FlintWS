@@ -81,6 +81,7 @@ function Storage.save(profile, release)
 	lock.writing = true
 	local data = {
 		points = profile.points,
+		book = profile.book and table.clone(profile.book),
 		tips = profile.tips,
 		preferences = table.clone(profile.preferences),
 		career = { history = table.clone(profile.career and profile.career.history or {}) },

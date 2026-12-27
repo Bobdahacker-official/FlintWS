@@ -1,5 +1,6 @@
--- On-site practice is separate from customer tickets and does not affect rank.
+-- Practice uses separate tickets. Only a signed-off review changes rank.
 local Staff = {}
+local Logbook = require(script.Parent.Logbook)
 local Config = require(game:GetService("ReplicatedStorage").Shared.Config)
 local function now()
 	return workspace:GetServerTimeNow()
@@ -15,12 +16,9 @@ local function atPavilion(ctx, player)
 	end
 	return false
 end
-local function record(p, trainer, result)
-	local list = p.career.history
-	table.insert(list, 1, { at = os.time(), trainer = trainer, result = result })
-	if #list > 10 then
-		table.remove(list)
-	end
+local function checkIn(ctx, p, early)
+	ctx.attempt += 1
+	p.practice = { stage = "Waiting", attempt = ctx.attempt, touched = now(), errors = 0, early = early, role = p.role }
 end
 local function drop(ctx, player, p)
 	if p.practice and p.practice.stage == "Serve" then
@@ -63,7 +61,16 @@ function Staff.sweep(ctx, leaving)
 		return
 	end
 	for player, p in ctx.profiles do
-		if p.practice and (p == leaving or not p.eligible or p.jailed or now() - p.practice.touched > 420) then
+		if
+			p.practice
+			and (
+				p == leaving
+				or not p.eligible
+				or p.jailed
+				or p.role ~= p.practice.role
+				or now() - p.practice.touched > 420
+			)
+		then
 			Staff.leave(ctx, player)
 			ctx.notice(player, "You left training. You can check in again at the pier.")
 		end
@@ -112,16 +119,19 @@ local function assessment(ctx, trainer, data)
 		elseif (data.verb == "Pass" or data.verb == "Retry") and practice.stage == "Review" then
 			local passed = data.verb == "Pass"
 			local result = passed and "Passed" or "Retry"
-			record(p, trainer.Name, result)
+			Logbook.assess(p, trainer, passed)
+			local early = practice.early
 			drop(ctx, guest, p)
-			if not passed then
-				ctx.attempt += 1
-				p.practice = { stage = "Waiting", attempt = ctx.attempt, touched = now(), errors = 0 }
+			if passed then
+				ctx.refresh(guest)
+				ctx.extras.dress(guest, p, ctx.settings)
+			else
+				checkIn(ctx, p, early)
 			end
 			ctx.audit(trainer, "training", guest.Name .. " — " .. result)
 			ctx.notice(
 				guest,
-				passed and "Your trainer marked your practice as passed."
+				passed and "You passed training. You can now work every service station."
 					or "Your trainer would like to run another practice. Return to the welcome bell."
 			)
 			return true, guest.Name .. " — " .. result
@@ -132,8 +142,20 @@ end
 function Staff.run(ctx, player, p, data)
 	Staff.sweep(ctx)
 	local verb = data.verb
+	if
+		(verb == "Open" or verb == "Join")
+		and (
+			p.party
+			or p.tableId
+			or p.queued
+			or p.tray
+			or (player.Character and player.Character:GetAttribute("Riding"))
+		)
+	then
+		return false, "Leave your party, finish service and park your ride before training."
+	end
 	if verb == "Open" then
-		if not p.admin or ctx.training or p.tray or p.practice then
+		if not p.admin or ctx.training or p.practice then
 			return false, "Management can lead one session at a time."
 		end
 		if not near(ctx, player, "Training") then
@@ -168,17 +190,21 @@ function Staff.run(ctx, player, p, data)
 		if not p.eligible or p.practice or ctx.leader == player then
 			return false, "Only eligible staff can join practice."
 		end
-		if p.tray or p.tableId or p.queued or (player.Character and player.Character:GetAttribute("Riding")) then
-			return false, "Finish service and park your ride before training."
-		end
 		if not near(ctx, player, "Training") then
 			return false, "Check in at the trainer's desk on the west pier."
+		end
+		local progress = Logbook.status(p)
+		if progress and progress.review then
+			return false, "Management is already reviewing your promotion."
+		end
+		local early = progress ~= nil and not progress.ready
+		if early and data.acceptWarning ~= true then
+			return false, "Attending early may reduce your chances of promotion. Choose Attend anyway to join."
 		end
 		if not ctx.allow(p, "enroll", 1, 6) then
 			return false, "Please wait before checking in again."
 		end
-		ctx.attempt += 1
-		p.practice = { stage = "Waiting", attempt = ctx.attempt, touched = now(), errors = 0 }
+		checkIn(ctx, p, early)
 		ctx.notice(ctx.leader, player.Name .. " is ready to practice.")
 		return true, "Wait for the trainer to call you."
 	end

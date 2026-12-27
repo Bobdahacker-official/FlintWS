@@ -7,7 +7,14 @@ return function()
 	local time = 100
 	local users, db, shared = {}, {}, {}
 	local serial = 0
+	local visits = {}
 	local services = {
+		AnalyticsService = {
+			LogFunnelStepEvent = function(_, _, kind, id, step, label, fields)
+				assert(id and label and fields.CustomField01)
+				table.insert(visits, { kind, step })
+			end,
+		},
 		ReplicatedStorage = { Shared = shared },
 		Players = {
 			GetPlayerByUserId = function(_, id)
@@ -110,9 +117,17 @@ return function()
 	assert(access.owner({ UserId = 16, Name = "AtIanticHolder_0" }))
 	assert(not access.owner({ UserId = 17, Name = "AtianticHolder_O" }))
 	assert(not access.can({ role = "Owner" }, "admin.settings"))
+	env.task = {
+		spawn = function(cb)
+			cb()
+		end,
+	}
+	local metrics = load("Server/Systems/Visits")
+	local book = load("Server/Systems/Logbook")
 	local service = load("Server/Systems/Service")
 	local ware = load("Server/Extras/Serviceware")
 	local ctx = {
+		social = load("Server/Systems/Social"),
 		profiles = {},
 		settings = table.clone(config.Defaults),
 		maxParty = 4,
@@ -125,7 +140,17 @@ return function()
 		notes = {},
 		changes = 0,
 	}
+	function ctx.work(player, kind)
+		book.work(ctx, player, kind)
+	end
+	function ctx.credit(player, t, staff)
+		book.credit(ctx, player, t, staff)
+	end
+	function ctx.step(player, kind, step)
+		metrics.step(ctx, player, kind, step)
+	end
 	function ctx.award(player, n)
+		ctx.step(player, "Shift", 2)
 		ctx.profiles[player].points += n
 	end
 	function ctx.notice(player, n)
@@ -186,6 +211,7 @@ return function()
 			activity = time,
 		}
 		users[id] = user
+		p.book = book.load()
 		ctx.profiles[user] = p
 		ctx.refresh(user)
 		return user, p
@@ -260,6 +286,12 @@ return function()
 	assert(s.shift == "Worker" and s.points > 0)
 	assert(not call("Bill", server, { tableId = 1, tip = 10 }))
 	assert(call("Bill", guest, { tableId = 1, tip = 10 }))
+	local sequence = {}
+	for _, event in visits do
+		local kind, step = event[1], event[2]
+		sequence[kind] = (sequence[kind] or "") .. step
+	end
+	assert(sequence.AtlanticMeal == "1234" and sequence.AtlanticShift == "123")
 	assert(s.tips == 10 and desk.status == "Needs Cleaning")
 	assert(call("Clean", server, { tableId = 1 }))
 	assert(not top:FindFirstChild("Supper") and desk.status == "Available")
@@ -276,7 +308,7 @@ return function()
 		end
 	end
 	services.TextChatService = r.Instance.new("TextChatService")
-	env.script = { Parent = { Service = service, Access = access, Storage = store } }
+	env.script = { Parent = { Visits = metrics, Service = service, Access = access, Storage = store } }
 	local mod = load("Server/Systems/Moderation")
 	local owner, op = player(42)
 	op.owner = true
@@ -333,6 +365,13 @@ return function()
 	assert(select(2, store.checkBan(1)).expires > os.time())
 	assert(admin(owner, "unban", "1") and not select(2, store.checkBan(1)))
 	assert(#log >= 15)
+	require("./quiet")(ctx, call, guest, g, server, s, ware, function(delta)
+		time += delta
+		service.sweep(ctx)
+		return time
+	end)
+	require("./ranksync")(env, services, load)
+	require("./social")()
 	require("./session")(env, services, load)
 	print("Moderation passed: selectors, permissions, cooldowns, actions, bans and audit")
 

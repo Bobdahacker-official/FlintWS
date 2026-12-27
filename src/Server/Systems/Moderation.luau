@@ -106,6 +106,7 @@ local function apply(ctx, actor, target, command, reason, expiry)
 		tp.jailed = command == "jail"
 		tp.untilTime = tp.jailed and workspace:GetServerTimeNow() + 120 or nil
 		if tp.jailed then
+			ctx.social.leave(ctx, target)
 			Service.leave(ctx, tp)
 			Service.Shift(ctx, target, tp, { onDuty = false })
 			tp.frozen = false

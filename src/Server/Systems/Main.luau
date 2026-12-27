@@ -8,6 +8,10 @@ local Moderation = require(script.Parent.Moderation)
 local Service = require(script.Parent.Service)
 local Staff = require(script.Parent.Staff)
 local Storage = require(script.Parent.Storage)
+local Logbook = require(script.Parent.Logbook)
+local Visits = require(script.Parent.Visits)
+local Social = require(script.Parent.Social)
+local RankSync = require(script.Parent.RankSync)
 local Main = {}
 local actions = {
 	Shift = true,
@@ -73,9 +77,17 @@ local function assignRole(ctx, player, p)
 		return false
 	end
 	local wasOnDuty = p.shift ~= "Guest"
+	if ok and p.book.baseRoleId ~= id then
+		-- A confirmed change of membership retires any in-game appointment.
+		p.book.localRole = nil
+		p.rankResult = nil
+		p.book.baseRoleId = id
+		p.book.trained = false
+		p.book.review, p.book.pass = nil, nil
+	end
 	p.roleId = id
 	ctx.refresh(player)
-	if wasOnDuty and not p.eligible then
+	if wasOnDuty and (not p.eligible or p.basic and p.tray) then
 		Service.Shift(ctx, player, p, { onDuty = false })
 	else
 		ctx.extras.dress(player, p, ctx.settings)
@@ -126,15 +138,27 @@ local function snapshot(ctx, p)
 			"frozen",
 			"groupRole",
 			"roleId",
+			"trained",
+			"basic",
 		}
 	do
 		me[key] = p[key]
 	end
 	Staff.summary(p, me)
+	Social.summary(ctx, p, me)
+	me.book = p.book
+	me.progress = Logbook.status(p)
+
 	local players, tickets = {}, {}
 	for player, other in ctx.profiles do
 		local row = Staff.row(ctx, other, p.admin)
 		row.name = player.Name
+		if p.admin then
+			row.progress = Logbook.status(other)
+			if other.role == other.book.localRole and (other.role == "Worker" or other.role == "Senior Worker") then
+				row.pendingRank = if other.syncing then "updating" else other.rankResult or "in game only"
+			end
+		end
 		table.insert(players, row)
 	end
 	table.sort(players, function(a, b)
@@ -152,6 +176,7 @@ local function snapshot(ctx, p)
 	end)
 	return {
 		me = me,
+
 		players = players,
 		tables = ctx.tables,
 		tickets = tickets,
@@ -159,10 +184,91 @@ local function snapshot(ctx, p)
 		training = ctx.training,
 		stock = ctx.stock,
 		settings = ctx.settings,
+		rankSync = p.admin and ctx.rankSync or nil,
+		canSync = p.admin and ctx.canSync or nil,
 		audit = p.admin and ctx.history or {},
 	}
 end
 
+local function appoint(ctx, player, p, title)
+	p.book.localRole, p.book.baseRoleId = title, p.roleId
+	ctx.refresh(player)
+	ctx.extras.dress(player, p, ctx.settings)
+	ctx.changed()
+end
+local function syncRole(ctx, actor, candidate, p)
+	local manager = ctx.profiles[actor]
+	local title = p.role
+	p.syncing = true
+	task.spawn(function()
+		local result = RankSync.assign(p.id, title, function()
+			return ctx.profiles[actor] == manager
+				and manager.admin
+				and not manager.jailed
+				and ctx.profiles[candidate] == p
+				and not p.jailed
+				and p.book.localRole == title
+				and p.role == title
+		end)
+		p.syncing = nil
+		if p.book.localRole == title then
+			p.rankResult = result
+		end
+		ctx.audit(actor, "groupRank", candidate.Name .. "  " .. title .. "  " .. result)
+		if result == "group updated" then
+			ctx.notice(actor, candidate.Name .. " now has the " .. title .. " group role.")
+		elseif result ~= "in game only" then
+			ctx.notice(actor, candidate.Name .. " has the Atlantic rank. Roblox sync result — " .. result .. ".")
+		end
+		ctx.changed()
+	end)
+end
+
+local function retryRank(ctx, actor, manager, data)
+	if not manager.admin or manager.practice or not ctx.allow(manager, "rankRetry", 1, 5) then
+		return false, "Group sync requires management access and a short wait between requests."
+	end
+	for candidate, p in ctx.profiles do
+		if
+			candidate ~= actor
+			and p.id == data.id
+			and not p.jailed
+			and not p.syncing
+			and p.rankResult ~= "group updated"
+			and p.book.localRole == p.role
+			and p.role == data.title
+			and (p.role == "Worker" or p.role == "Senior Worker")
+		then
+			syncRole(ctx, actor, candidate, p)
+			return true, "Checking the approved rank for " .. candidate.Name .. "."
+		end
+	end
+	return false, "There is no pending group update for this appointment."
+end
+
+local function promote(ctx, actor, candidate, title)
+	local manager, p = ctx.profiles[actor], ctx.profiles[candidate]
+	local ladder = { Trainee = "Worker", Worker = "Senior Worker" }
+	if
+		not manager
+		or not manager.admin
+		or manager.jailed
+		or actor == candidate
+		or not p
+		or p.jailed
+		or p.syncing
+		or not title
+		or ladder[p.role] ~= title
+		or not p.trained
+		or not p.book.review
+		or p.book.review.title ~= title
+	then
+		return false, "Check the recommendation and current ranks."
+	end
+	appoint(ctx, candidate, p, title)
+	syncRole(ctx, actor, candidate, p)
+	return true, candidate.Name .. " is now a " .. title .. "."
+end
 local function run(ctx, player, p, action, data)
 	if action == "Sync" then
 		return true, ""
@@ -175,6 +281,31 @@ local function run(ctx, player, p, action, data)
 	end
 	if p.practice and (actions[action] or action == "Segway") then
 		return false, "Finish or leave practice before returning to service."
+	end
+	if action == "RankRetry" then
+		return retryRank(ctx, player, p, data)
+	end
+	if action == "Social" then
+		return Social.run(ctx, player, p, data)
+	end
+	if action == "Apply" then
+		if p.role ~= "Member" and p.role ~= "Customer" then
+			return false, "Join Atlantic first and check your group role."
+		end
+		if p.book.applied then
+			return false, "Your previous application was processed. Check with management."
+		end
+		if p.book.meals < 1 or p.tableId or p.queued or p.practice then
+			return false, "Finish dinner before applying."
+		end
+		p.book.applied = true
+		p.book.trained = false
+		appoint(ctx, player, p, "Trainee")
+		ctx.audit(player, "apply", "Joined as a Trainee")
+		return true, "Welcome to the team. Clock in to seat guests, take orders and clear tables."
+	end
+	if action == "Book" then
+		return Logbook.run(ctx, player, p, data)
 	end
 	if action == "Career" and data.verb == "Refresh" then
 		if not ctx.allow(p, "roleCheck", 1, 15) then
@@ -258,6 +389,7 @@ local function join(ctx, player)
 		muted = false,
 		session = session,
 		points = data.points or 0,
+		book = Logbook.load(data.book),
 		career = {
 			history = if type(data.career) == "table" and type(data.career.history) == "table"
 				then data.career.history
@@ -318,6 +450,7 @@ local function leave(ctx, player)
 	end
 	ctx.saving += 1
 	Staff.sweep(ctx, p)
+	Social.leave(ctx, player)
 	Service.leave(ctx, p)
 	ctx.profiles[player] = nil
 	Storage.save(p, true)
@@ -327,6 +460,7 @@ local function jobs(ctx)
 	task.spawn(function()
 		while task.wait(1) and not ctx.closing do
 			Staff.sweep(ctx)
+			Social.sweep(ctx)
 			local ok, err = pcall(Service.sweep, ctx)
 			if not ok then
 				warn("Atlantic service", err)
@@ -351,7 +485,8 @@ local function jobs(ctx)
 		end
 	end)
 	task.spawn(function()
-		while task.wait(120) and not ctx.closing do
+		while task.wait(60) and not ctx.closing do
+			ctx.rankSync, ctx.canSync = RankSync.status()
 			for player, p in ctx.profiles do
 				task.spawn(assignRole, ctx, player, p)
 				task.wait(0.1)
@@ -373,6 +508,7 @@ end
 function Main.start(extras)
 	local ctx = {
 		profiles = {},
+		social = Social,
 		tables = {},
 		tickets = {},
 		sequence = 0,
@@ -385,6 +521,7 @@ function Main.start(extras)
 		filter = filter,
 		allow = allow,
 	}
+	ctx.rankSync, ctx.canSync = RankSync.status()
 	local folder = Instance.new("Folder")
 	folder.Name = "Atlantic"
 	local event = Instance.new("RemoteEvent")
@@ -409,11 +546,24 @@ function Main.start(extras)
 	ctx.refresh = function(player)
 		Access.refresh(player, ctx.profiles[player])
 	end
+	ctx.work = function(player, kind)
+		Logbook.work(ctx, player, kind)
+	end
+	ctx.promote = function(actor, candidate, title)
+		return promote(ctx, actor, candidate, title)
+	end
+	ctx.credit = function(player, t, staff)
+		Logbook.credit(ctx, player, t, staff)
+	end
+	ctx.step = function(player, kind, step)
+		Visits.step(ctx, player, kind, step)
+	end
 	ctx.award = function(player, amount)
 		local p = ctx.profiles[player]
 		if not p or p.shift == "Guest" then
 			return
 		end
+		ctx.step(player, "Shift", 2)
 		p.points += amount * (p.passes.Double and 2 or 1)
 	end
 	local pending = false

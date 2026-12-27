@@ -81,17 +81,15 @@ local titles = {
 	KDS = "Kitchen tickets",
 	Station = "Kitchen",
 	Shift = "Staff room",
-	Careers = "Staff office",
+	Careers = "Staff training",
 	Store = "Passes",
 	Tip = "Tip jar",
 	Emotes = "Greetings",
 	Jukebox = "Piano lounge",
 	Admin = "Management",
-	Setup = "Founder setup",
 	Camera = "Cameras",
 }
 local W, H, width, height = 0, 0, 0, 0
-local setupShown = false
 local busy = {}
 local function dimensions()
 	local size = canvas.AbsoluteSize
@@ -166,8 +164,8 @@ local function topBar()
 		{ "Atlantic", "Home", U.navy },
 		{ "Menu", "Menu", U.navy },
 		{
-			me.tray and "Tray" or me.shift == "Guest" and "Shift" or "Tickets",
-			me.tray and "Table" or me.shift == "Guest" and "Shift" or "KDS",
+			me.practice and "Training" or me.tray and "Tray" or me.shift == "Guest" and "Shift" or "Tickets",
+			me.practice and "Careers" or me.tray and "Table" or me.shift == "Guest" and "Shift" or "KDS",
 			U.blue,
 		},
 	}
@@ -258,18 +256,13 @@ function app.redraw(reset)
 	scroll.CanvasSize = U.px(0, b.y)
 	scroll.CanvasPosition = Vector2.new(0, math.clamp(offset, 0, math.max(0, b.y - viewHeight)))
 end
-local function dismissSetup()
-	if app.route == "Setup" then
-		app.draft = nil
-		app.send("Setup", { close = true })
-	end
-end
+local dutyPages = { Host = true, KDS = true, Station = true, Table = true, Order = true, Tip = true }
 function app.go(route)
+	if app.state.me.practice and dutyPages[route] then
+		route = "Careers"
+	end
 	if not pages[route] then
 		return
-	end
-	if app.route == "Setup" and route ~= "Setup" then
-		dismissSetup()
 	end
 	if app.stopCamera then
 		app.stopCamera()
@@ -283,7 +276,6 @@ function app.go(route)
 	end
 end
 function app.close()
-	dismissSetup()
 	if app.stopCamera then
 		app.stopCamera()
 	end
@@ -304,7 +296,7 @@ end)
 
 local subscriptions = {
 	Host = { "tables", "queue" },
-	Careers = { "players", "training", "queue", "tickets", "tables" },
+	Careers = { "players", "training" },
 	Shift = { "players", "training" },
 	Menu = { "tables", "stock" },
 	Table = { "tables", "tickets" },
@@ -334,6 +326,7 @@ local function equal(a, b)
 	end
 	return true
 end
+local music = game:GetService("SoundService"):WaitForChild("BackgroundMusic")
 local pending = false
 local function update(state)
 	if not state or not state.me then
@@ -341,13 +334,12 @@ local function update(state)
 	end
 	local old = app.state
 	app.state = state
+	-- Playing pauses and resumes locally without seeking back to the start.
+	if not old or old.me.preferences.music ~= state.me.preferences.music then
+		music.Playing = state.me.preferences.music == true
+	end
 	U.sound = state.me.preferences.sound ~= false
 	U.motion = state.me.preferences.motion ~= false
-	if state.me.owner and state.me.setup and not setupShown then
-		setupShown = true
-		app.go("Setup")
-		return
-	end
 	if not old or not equal(state.me, old.me) or not equal(state.settings, old.settings) then
 		pending = true
 	elseif app.route and subscriptions[app.route] then
@@ -428,7 +420,9 @@ event.OnClientEvent:Connect(function(kind, payload)
 	if kind == "State" then
 		update(payload)
 	elseif kind == "Prompt" and app.state then
-		if app.route == "Setup" then
+		if payload.action == "Training" then
+			app.trainingStation = payload.id
+			app.go("Careers")
 			return
 		end
 		if payload.action == "Table" then

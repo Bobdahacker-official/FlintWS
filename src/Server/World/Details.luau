@@ -330,29 +330,7 @@ return function(root, kit)
 		end
 		sign(g, C(-58, 11.65, 39.01) * south, 19.3, 0.87, "THE REEF", gold, navy)
 	end
-	local function flowers(g, cf, size)
-		local function p(x, y, z)
-			return cf * C(x * size, y * size, z * size)
-		end
-		oval(g, "Bud vase", p(0, 0.46, 0), 0.73 * size, 0.91 * size, 0.73 * size, bay, paint)
-		drum(g, "Gilt neck", p(0, 0.95, 0), 0.36 * size, 0.34 * size, brass, brasswork)
-		for i = 1, 5 do
-			local x, z = 0.38 * cos(i * 2.4), 0.35 * sin(i * 2.4)
-			local tip = V(x, 1.86 + 0.22 * cos(i), z) * size
-			link(g, "Stem", cf, V(0, size, 0), tip, 0.034 * size, pine, paint)
-			oval(g, "Peony", cf * C(tip), 0.52 * size, 0.41 * size, 0.49 * size, i % 2 == 0 and coral or ivory, cloth)
-			oval(
-				g,
-				"Leaf",
-				p(x * 1.2, 1.34, z * 1.2) * yaw(i * 2.4) * roll(0.38),
-				0.71 * size,
-				0.21 * size,
-				0.32 * size,
-				kelp,
-				paint
-			)
-		end
-	end
+	local flowers = kit.planting.bouquet
 	local function service()
 		for _, room in { root.Dining, root.Mezzanine, root.Promenade } do
 			for _, t in room:GetChildren() do
@@ -373,7 +351,16 @@ return function(root, kit)
 					for j = 1, 12 do
 						local base = f * yaw(j * pi / 6)
 						link(t, "Umbrella rib", base, V(0, 5.91, 0), V(6.19, 5.31, 0), 0.065, oak, wood)
-						oval(t, "Scallop", base * C(6.03, 5.22, 0), 0.41, 0.92, 3.15, j % 2 == 1 and cream or bay, cloth)
+						oval(
+							t,
+							"Scallop",
+							base * C(6.03, 5.22, 0),
+							0.41,
+							0.92,
+							3.15,
+							j % 2 == 1 and cream or bay,
+							cloth
+						)
 					end
 				end
 			end
@@ -459,13 +446,7 @@ return function(root, kit)
 			end
 			for _, x in { 43, 65 } do
 				local p = C(s * x, 0, 85)
-				kit.block(g, "Planter box", p * C(0, 1.41, 0), 12.7, 2.82, 3.84, navy, wood, true)
-				box(g, "Lip", p * C(0, 2.82, 0), 13.11, 0.42, 4.12, brass, brasswork)
-				for i = -4, 4 do
-					local shrub = p * C(i * 1.29, 3.59 + sin(i) * 0.28, sin(2 * i) * 0.58)
-					oval(g, "Sea holly", shrub, 2.73, 2.31, 2.59, i % 2 == 0 and pine or kelp, M.Grass)
-					oval(g, "Blossom", shrub * C(0, 1.02, 0.42), 0.92, 0.95, 1, i % 3 == 0 and coral or cream, cloth)
-				end
+				kit.planting.trough(g, p)
 			end
 		end
 		-- Overhead entrance soffit and recessed lighting.

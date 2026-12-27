@@ -54,9 +54,9 @@ function Extras.dress(player, profile, settings)
 	if not head then
 		return
 	end
-	local title = if profile.admin then profile.role else ""
+	local title = if profile.role == "Guest" then "" else profile.role
 	if profile.shift ~= "Guest" then
-		title = profile.shift .. "   /   " .. (profile.admin and profile.role or profile.badge)
+		title ..= "   /   On duty"
 	end
 	if vip then
 		title = if title == "" then "VIP" else "VIP   /   " .. title

@@ -107,7 +107,7 @@ local function apply(ctx, actor, target, command, reason, expiry)
 		tp.untilTime = tp.jailed and workspace:GetServerTimeNow() + 120 or nil
 		if tp.jailed then
 			Service.leave(ctx, tp)
-			Service.Shift(ctx, target, tp, { role = "Guest" })
+			Service.Shift(ctx, target, tp, { onDuty = false })
 			tp.frozen = false
 			local root = ctx.root(target)
 			if root then
@@ -293,7 +293,7 @@ function Moderation.bind(ctx)
 	end
 	for node in Access.nodes do
 		local name = node:sub(7)
-		if name == "panel" or name == "group" or name == "settings" then
+		if name == "panel" or name == "group" then
 			continue
 		end
 		local command = Instance.new("TextChatCommand")

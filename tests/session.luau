@@ -66,8 +66,27 @@ return function(env, services, load)
 	end
 	services.MarketplaceService.PromptGamePassPurchaseFinished = signal()
 	services.TextService = {}
-	services.GroupService.GetRolesInGroupAsync = function(_, id)
-		return { Roles = { { Rank = if id == 85 then 110 else 1 } } }
+	local assignments = {
+		[85] = { 932618391, 932402335, 932468405 },
+		[86] = { 932468405 },
+		[87] = { 932316293 },
+		[88] = { 932046319, 932402335 },
+		[89] = { 932618391 },
+		[90] = {},
+		[91] = { 932510357 },
+		[92] = { 12884901889 },
+		[93] = { 777777 },
+	}
+	services.GroupService.GetRolesInGroupAsync = function(_, id, groupId)
+		assert(groupId == 247504929)
+		if id == 94 then
+			error("Group lookup unavailable")
+		end
+		local result = { IsMember = assignments[id] ~= nil, Roles = {} }
+		for _, roleId in assignments[id] or {} do
+			table.insert(result.Roles, { Id = roleId, Rank = 1, Name = "Role" })
+		end
+		return result
 	end
 	local modules = env.script.Parent
 	modules.Guard = {
@@ -89,9 +108,6 @@ return function(env, services, load)
 		dress = function(player, p)
 			player.dressed = p.shift
 		end,
-		settings = function(s)
-			founder.group = s.groupId
-		end,
 		refresh = function()
 			founder.refreshed = true
 		end,
@@ -100,25 +116,46 @@ return function(env, services, load)
 	assert(ctx.ready and ctx.moderationBound)
 	local send = request.OnServerInvoke
 	local profile = send(founder, "Sync", {}).state.me
-	assert(profile.owner and profile.admin and profile.setup)
-	assert(not send(guest, "Settings", {}).ok)
-	local settings =
-		{ groupId = 14, minRank = 4, level = 3, open = true, images = { Logo = "128", Emblem = "rbxassetid://111" } }
-	assert(send(founder, "Setup", settings).ok)
-	assert(founder.group == 14 and ctx.settings.images.Logo == "rbxassetid://128")
-	assert(not send(founder, "Setup", settings).ok)
-	assert(send(guest, "Sync", {}).state.me.role == "Supervisor")
+	assert(profile.owner and profile.admin and profile.setup == nil)
+	for _, action in { "Settings", "Setup" } do
+		assert(not send(guest, action, {}).ok)
+		assert(not send(founder, action, { groupId = 0, open = false }).ok)
+	end
+	assert(ctx.settings.groupId == 247504929 and ctx.settings.open and table.isfrozen(ctx.settings))
+	assert(send(guest, "Sync", {}).state.me.role == "Management")
+	for id, expected in
+		{ [90] = "Member", [91] = "Senior Worker", [92] = "Member", [93] = "Member", [94] = "Guest", [95] = "Guest" }
+	do
+		local trainee = user(id, "visitor" .. id)
+		players.PlayerAdded.fire(trainee)
+		local bound = ctx.profiles[trainee]
+		assert(bound.role == expected and not bound.admin)
+		assert(send(trainee, "Shift", { onDuty = true }).ok == (id == 91))
+		if id == 91 then
+			assignments[id] = { 932618391 }
+			local sync = send(trainee, "Career", { verb = "Refresh" })
+			assert(sync.ok and sync.state.me.role == "Customer" and sync.state.me.shift == "Guest" and not bound.staff)
+		end
+		players.PlayerRemoving.fire(trainee)
+	end
 	assert(not send(guest, "Purchase", { pass = "VIP" }).ok)
 	assert(not send(guest, "Preferences", { jar = "Coral" }).ok)
 	assert(send(guest, "Preferences", { sound = false }).ok and guest.AtlanticAudio == false)
+	assert(profile.preferences.music == true)
+	assert(send(founder, "Preferences", { music = false }).ok)
+	assert(ctx.profiles[guest].preferences.music and not ctx.profiles[guest].preferences.sound)
 	players.PlayerRemoving.fire(founder)
 	players.PlayerAdded.fire(founder)
 	local again = send(founder, "Sync", {}).state.me
 	assert(again.owner and again.admin and not again.setup)
 	assert(not send(founder, "Sync", {}).ok)
 	assert(not send(founder, "Queue", { size = math.huge }).ok)
-	require("./careers")(ctx, services, send, user, guest, modules.Staff)
+	assert(again.preferences.music == false and again.preferences.sound)
+	assert(send(founder, "Preferences", { music = true }).state.me.preferences.music)
+	require("./careers")(ctx, services, send, user, guest)
 	env.game.shutdown()
 	assert(next(ctx.profiles) == nil)
-	print("Join, founder setup, rank refresh, preferences, remote cooldown and shutdown passed")
+	print(
+		"Fixed house policy, multi-role membership, duty loss, independent music preferences and session restore passed"
+	)
 end

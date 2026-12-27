@@ -54,7 +54,7 @@ local function member(id)
 	return nil
 end
 local function onDuty(p)
-	return p.shift ~= "Guest"
+	return p.eligible and p.shift ~= "Guest" and not p.jailed and not p.practice
 end
 local function findQueue(ctx, id)
 	for i, entry in ctx.queue do
@@ -118,23 +118,19 @@ local function byTable(ctx, player, id)
 end
 
 function Service.Shift(ctx, player, p, data)
-	local role = data.role
-	if role ~= "Guest" and role ~= "Host" and role ~= "Server" and role ~= "Chef" then
-		return false, "Choose a shift first."
+	if type(data.onDuty) ~= "boolean" then
+		return false, "Choose whether to clock in or out."
 	end
-	if role ~= "Guest" and not p.eligible then
-		return false, "A staff rank is required to clock in."
+	if data.onDuty and (not p.eligible or p.jailed) then
+		return false, "The Trainee role or higher is required to clock in."
 	end
-	if role ~= "Guest" and not p.jobs[role] then
-		return false, "Complete " .. role .. " training in the staff office."
-	end
-	if role ~= "Server" then
+	if not data.onDuty then
 		returnTray(ctx, p)
 	end
-	p.shift = role
+	p.shift = if data.onDuty then p.role else "Guest"
 	ctx.refresh(player)
 	ctx.extras.dress(player, p, ctx.settings)
-	return true, role == "Guest" and "Your shift has ended." or ("Clocked in as " .. role .. ".")
+	return true, data.onDuty and ("Clocked in as " .. p.role .. ".") or "Your shift has ended."
 end
 
 function Service.Queue(ctx, player, p, data)
@@ -179,8 +175,8 @@ function Service.Seat(ctx, player, p, data)
 	end
 	local _, entry = findQueue(ctx, id)
 	if id ~= p.id then
-		if p.shift ~= "Host" or not entry then
-			return false, "Clock in as Host to seat a waiting party."
+		if not onDuty(p) or not entry then
+			return false, "Clock in to seat a waiting party."
 		end
 	elseif not byTable(ctx, player, desk.id) then
 		return false, "Walk over to that table to take a seat."
@@ -207,7 +203,7 @@ local function orderAllowed(ctx, player, p, desk)
 		and not p.jailed
 		and desk
 		and desk.status == "Seated"
-		and (desk.userId == p.id or p.shift == "Server")
+		and (desk.userId == p.id or onDuty(p))
 		and byTable(ctx, player, desk.id)
 end
 function Service.Order(ctx, player, p, data)
@@ -234,7 +230,7 @@ function Service.Order(ctx, player, p, data)
 	for _, key in data.items do
 		required[key] = (required[key] or 0) + 1
 		if required[key] > ctx.stock[key] then
-			return false, Config.ById[key].name .. " needs a fresh batch. Ask a supervisor to restock."
+			return false, Config.ById[key].name .. " needs a fresh batch. Ask Management to restock."
 		end
 	end
 	for key, count in required do
@@ -277,8 +273,8 @@ local function advance(ctx, t, player)
 end
 function Service.Cook(ctx, player, p, data)
 	local t = ctx.tickets[data.ticketId]
-	if p.shift ~= "Chef" or not t then
-		return false, "Clock in as Chef and choose an active ticket."
+	if not onDuty(p) or not t then
+		return false, "Clock in and choose an active ticket."
 	end
 	local station = data.station
 	if station ~= t.stage or t.stations[t.step] ~= station then
@@ -289,7 +285,6 @@ function Service.Cook(ctx, player, p, data)
 	end
 	local desk = ctx.tables[t.tableId]
 	if station == "Plate" then
-		p.career.counts.Chef += 1
 		return advance(ctx, t, player)
 	end
 	if not t.started then
@@ -314,8 +309,8 @@ function Service.Cook(ctx, player, p, data)
 end
 function Service.Pickup(ctx, player, p, data)
 	local t = ctx.tickets[data.ticketId]
-	if p.shift ~= "Server" or not t or t.stage ~= "Ready" then
-		return false, "Clock in as Server to carry a plated order."
+	if not onDuty(p) or not t or t.stage ~= "Ready" then
+		return false, "Clock in to carry a plated order."
 	end
 	if p.tray then
 		return false, "Deliver your tray first."
@@ -330,7 +325,7 @@ function Service.Pickup(ctx, player, p, data)
 end
 function Service.Serve(ctx, player, p, data)
 	local t = ctx.tickets[p.tray]
-	if p.shift ~= "Server" or not t or t.tableId ~= data.tableId or t.stage ~= "Delivery" or t.carrierId ~= p.id then
+	if not onDuty(p) or not t or t.tableId ~= data.tableId or t.stage ~= "Delivery" or t.carrierId ~= p.id then
 		return false, "Check the table number on your tray."
 	end
 	if not byTable(ctx, player, t.tableId) then
@@ -342,12 +337,9 @@ function Service.Serve(ctx, player, p, data)
 	returnTray(ctx, p)
 	desk.status, desk.updated = "Served", now()
 	ctx.extras.plate(t.tableId, t.items)
-	p.career.counts.Server += 1
 	ctx.award(player, 6)
 	local host = member(desk.hostId)
 	if host and ctx.profiles[host] then
-		local hostProfile = ctx.profiles[host]
-		hostProfile.career.counts.Host += 1
 		ctx.award(host, 3)
 	end
 	local guest = member(desk.userId)
@@ -370,7 +362,7 @@ function Service.Bill(ctx, player, p, data)
 	if not integer(tip, 0, 100) then
 		return false, "Choose a whole tip from 0 to 100."
 	end
-	if desk.userId ~= p.id and (p.shift ~= "Server" or tip ~= 0) then
+	if desk.userId ~= p.id and (not onDuty(p) or tip ~= 0) then
 		return false, "Only the seated guest may add a tip."
 	end
 	local server = member(t.serverId)
@@ -387,8 +379,8 @@ function Service.Bill(ctx, player, p, data)
 end
 function Service.Clean(ctx, player, p, data)
 	local desk = ctx.tables[data.tableId]
-	if p.shift ~= "Server" or not desk or desk.status ~= "Needs Cleaning" then
-		return false, "Clock in as Server to clear a used table."
+	if not onDuty(p) or not desk or desk.status ~= "Needs Cleaning" then
+		return false, "Clock in to clear a used table."
 	end
 	if not byTable(ctx, player, desk.id) and not ctx.station(player, "Wash") then
 		return false, "Clean at the table or dish pit."

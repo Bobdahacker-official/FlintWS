@@ -73,11 +73,8 @@ return function()
 	shared.Config = load("Shared/Config")
 	local config = shared.Config
 	local store = load("Server/Systems/Storage")
-	assert(store.firstVisit(42) and not store.firstVisit(42))
-	assert(db.AtlanticRestaurant_FounderSetup_v1["42"])
-	assert(store.saveSettings(config.Defaults, 0) and not store.saveSettings(config.Defaults, 0))
-	local ok, settings = store.loadSettings()
-	assert(ok and settings.version == 1)
+	-- Simulate an old override left by a previous release.
+	db.AtlanticRestaurant_Settings_v1 = { restaurant = { version = 4, settings = { groupId = 0, open = false } } }
 	local session = assert(store.open(101))
 	assert(not store.open(101))
 	local data = { session = session, id = 101, points = 55, tips = 14, preferences = { motion = false } }
@@ -107,8 +104,12 @@ return function()
 		assert(access.owner({ UserId = 103, Name = name:upper() }))
 	end
 	assert(not access.owner({ UserId = 104, Name = "Guest", DisplayName = config.Founders[1] }))
-	assert(access.can({ role = "Supervisor" }, "admin.warn") and not access.can({ role = "Supervisor" }, "admin.ban"))
+	assert(access.can({ role = "Management" }, "admin.warn") and not access.can({ role = "Management" }, "admin.ban"))
 	assert(not access.can({ role = "Guest", passes = { Security = true } }, "admin.panel"))
+	assert(access.owner({ UserId = 15, Name = "AtlanticHolder_0" }))
+	assert(access.owner({ UserId = 16, Name = "AtIanticHolder_0" }))
+	assert(not access.owner({ UserId = 17, Name = "AtianticHolder_O" }))
+	assert(not access.can({ role = "Owner" }, "admin.settings"))
 	local service = load("Server/Systems/Service")
 	local ware = load("Server/Extras/Serviceware")
 	local ctx = {
@@ -134,7 +135,7 @@ return function()
 		ctx.changes += 1
 	end
 	function ctx.refresh(player)
-		access.refresh(player, ctx.profiles[player], ctx.settings)
+		access.refresh(player, ctx.profiles[player])
 	end
 	function ctx.near(player, part)
 		return player.near == part
@@ -175,7 +176,15 @@ return function()
 				self[k] = v
 			end,
 		}
-		local p = { id = id, shift = "Guest", rank = 0, points = 0, tips = 0, passes = {}, activity = time }
+		local p = {
+			id = id,
+			shift = "Guest",
+			roleId = if id == 2 then 932316293 else 629523038,
+			points = 0,
+			tips = 0,
+			passes = {},
+			activity = time,
+		}
 		users[id] = user
 		ctx.profiles[user] = p
 		ctx.refresh(user)
@@ -189,24 +198,23 @@ return function()
 	local desk, top = ctx.tables[1], ctx.tops[1]
 	assert(call("Queue", guest, { size = 3 }))
 	assert(not call("Seat", server, { tableId = 1, userId = 1 }))
-	assert(call("Shift", server, { role = "Host" }))
+	assert(not call("Shift", guest, { onDuty = true }))
+	assert(not call("Shift", server, { role = "Management" }))
+	assert(call("Shift", server, { onDuty = true }))
+	assert(s.shift == "Worker" and s.staff and not s.admin)
 	assert(not call("Seat", server, { tableId = 2, userId = 1 }))
 	assert(call("Seat", server, { tableId = 1, userId = 1 }))
 	assert(not g.queued and #ctx.queue == 0 and desk.status == "Seated")
 	local order = { tableId = 1, items = { "salmon", "cake", "tea", "fries", "chowder", "lime" }, note = "No ice" }
 	assert(not call("Order", server, order))
 	server.near, guest.near = top, top
-	assert(not call("Order", server, order)) -- Host cannot take a server's order.
-	assert(call("Shift", server, { role = "Server" }))
 	assert(not call("Order", guest, { tableId = 1, items = { "fries", [3] = "tea" } }))
 	assert(not call("Order", server, { tableId = 1, items = { "unknown" } }))
-	assert(call("Order", guest, order))
+	assert(call("Order", server, order))
 	local t = ctx.tickets[1]
 	assert(desk.status == "Ordering" and t.note == "No ice" and t.total == 63)
-	server.station = "Prep"
-	assert(not call("Cook", server, { station = "Prep", ticketId = 1 }))
-	server.station = nil
-	assert(call("Shift", server, { role = "Chef" }))
+	guest.station = "Prep"
+	assert(not call("Cook", guest, { station = "Prep", ticketId = 1 }))
 	local function cook()
 		return call("Cook", server, { station = t.stage, ticketId = 1 })
 	end
@@ -229,13 +237,13 @@ return function()
 		assert(t.quality == "Perfect")
 	end
 	assert(t.stage == "Ready")
-	assert(not call("Pickup", server, { ticketId = 1 }))
+	assert(not call("Pickup", guest, { ticketId = 1 }))
 	local pass = r.Instance.new("Part")
 	ware.display(pass, ctx.tickets)
 	assert(pass["Lamp 1"]:GetAttribute("Ticket") == 1)
 	ware.display(pass, {})
 	assert(not pass:FindFirstChild("Lamp 1"))
-	assert(call("Shift", server, { role = "Server" }))
+	assert(s.shift == "Worker")
 	assert(call("Pickup", server, { ticketId = 1 }))
 	assert(not call("Pickup", server, { ticketId = 1 }))
 	assert(server.Character:GetAttribute("AtlanticTray"))
@@ -249,12 +257,13 @@ return function()
 	assert(not call("Serve", server, { tableId = 2 }))
 	assert(call("Serve", server, { tableId = 1 }))
 	assert(desk.status == "Served" and top.Supper and not s.tray)
-	assert(s.career.counts.Server == 1 and s.career.counts.Host == 1 and s.career.counts.Chef == 1)
+	assert(s.shift == "Worker" and s.points > 0)
 	assert(not call("Bill", server, { tableId = 1, tip = 10 }))
 	assert(call("Bill", guest, { tableId = 1, tip = 10 }))
 	assert(s.tips == 10 and desk.status == "Needs Cleaning")
 	assert(call("Clean", server, { tableId = 1 }))
 	assert(not top:FindFirstChild("Supper") and desk.status == "Available")
+	assert(call("Shift", server, { onDuty = false }) and not s.staff and s.role == "Worker")
 	assert(call("Seat", guest, { tableId = 1 }))
 	time += 601
 	service.sweep(ctx)

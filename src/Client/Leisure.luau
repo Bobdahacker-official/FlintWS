@@ -103,10 +103,14 @@ return function(a)
 			})
 		end
 		directory("Behind the scenes", staff)
-		b:heading("Preferences")
+		b:heading("Settings")
+		local musicOn = me.preferences.music == true
+		b:card("Background music", "Expedition by Hyper Potions & Nokae", musicOn and "Mute" or "Unmute", function()
+			preferences("music", not musicOn)
+		end, musicOn and U.white or U.gold)
 		b:actions({
 			{
-				U.sound and "Sound on" or "Sound off",
+				U.sound and "Effects on" or "Effects off",
 				function()
 					preferences("sound", not U.sound)
 				end,

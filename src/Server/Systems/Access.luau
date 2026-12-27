@@ -4,36 +4,43 @@ local Marketplace = game:GetService("MarketplaceService")
 local Config = require(game:GetService("ReplicatedStorage").Shared.Config)
 local Access = {}
 local ids = {}
-local ranks = { Guest = 0, Trainee = 1, Server = 2, Chef = 3, Supervisor = 4, Manager = 5, Executive = 6, Owner = 7 }
+local roles, ranks, names = {}, {}, {}
+for order, role in Config.GroupRoles do
+	roles[role.id] = role.name
+	ranks[role.name] = order
+end
+ranks.Owner = #Config.GroupRoles + 1
 Access.ranks = ranks
+for _, name in Config.Founders do
+	names[string.lower(name)] = true
+end
 -- Named permissions and separate command cooldowns follow the EssentialsX
 -- permission model. Paid perks never add moderation permissions.
 Access.nodes = {
-	["admin.panel"] = "Supervisor",
-	["admin.warn"] = "Supervisor",
-	["admin.mute"] = "Supervisor",
-	["admin.unmute"] = "Supervisor",
-	["admin.freeze"] = "Supervisor",
-	["admin.unfreeze"] = "Supervisor",
-	["admin.jail"] = "Supervisor",
-	["admin.unjail"] = "Supervisor",
-	["admin.escort"] = "Supervisor",
-	["admin.to"] = "Supervisor",
-	["admin.bring"] = "Supervisor",
-	["admin.restock"] = "Supervisor",
-	["admin.cleartools"] = "Supervisor",
-	["admin.respawn"] = "Supervisor",
-	["admin.kick"] = "Manager",
-	["admin.tempban"] = "Manager",
-	["admin.announce"] = "Manager",
-	["admin.ban"] = "Executive",
-	["admin.unban"] = "Executive",
-	["admin.group"] = "Executive",
-	["admin.settings"] = "Owner",
+	["admin.panel"] = "Management",
+	["admin.warn"] = "Management",
+	["admin.mute"] = "Management",
+	["admin.unmute"] = "Management",
+	["admin.freeze"] = "Management",
+	["admin.unfreeze"] = "Management",
+	["admin.jail"] = "Management",
+	["admin.unjail"] = "Management",
+	["admin.escort"] = "Management",
+	["admin.to"] = "Management",
+	["admin.bring"] = "Management",
+	["admin.restock"] = "Management",
+	["admin.cleartools"] = "Management",
+	["admin.respawn"] = "Management",
+	["admin.kick"] = "Top Management",
+	["admin.tempban"] = "Top Management",
+	["admin.announce"] = "Top Management",
+	["admin.ban"] = "Top Management",
+	["admin.unban"] = "Top Management",
+	["admin.group"] = "Top Management",
 }
 function Access.can(profile, node)
 	local required = Access.nodes[node]
-	return required ~= nil and profile ~= nil and ranks[profile.groupRole or profile.role] >= ranks[required]
+	return required ~= nil and profile ~= nil and (ranks[profile.role] or 0) >= ranks[required]
 end
 function Access.resolve(onResolved)
 	for _, name in Config.Founders do
@@ -47,60 +54,48 @@ function Access.resolve(onResolved)
 	end
 end
 function Access.owner(player)
-	return ids[player.UserId] == true or table.find(Config.Founders, string.lower(player.Name)) ~= nil
+	return ids[player.UserId] == true or names[string.lower(player.Name)] == true
 end
 
-function Access.group(player, settings)
-	if settings.groupId <= 0 then
-		return 0
-	end
+-- GetRolesInGroupAsync can omit the base membership role. Match only IDs
+-- belonging to this group, even when the same legacy rank appears repeatedly.
+local guestId, memberId = Config.GroupRoles[1].id, Config.GroupRoles[2].id
+function Access.group(player)
 	local ok, result = pcall(function()
-		return GroupService:GetRolesInGroupAsync(player.UserId, settings.groupId)
+		return GroupService:GetRolesInGroupAsync(player.UserId, Config.Defaults.groupId)
 	end)
-	if ok and type(result) == "table" and type(result.Roles) == "table" then
-		local rank = 0
-		for _, role in result.Roles do
-			rank = math.max(rank, role.Rank)
-		end
-		return rank
+	if not ok or type(result) ~= "table" or type(result.IsMember) ~= "boolean" then
+		return guestId, false
 	end
-	local oldOk, rank = pcall(function()
-		return player:GetRankInGroupAsync(settings.groupId)
-	end)
-	return oldOk and rank or 0
-end
-function Access.refresh(player, p, settings)
-	local groupRole = "Guest"
-	if not p.career then
-		p.career = { applied = false, grade = 0, counts = { Host = 0, Server = 0, Chef = 0 }, certified = {} }
+	if not result.IsMember then
+		return guestId, true
 	end
-	local eligible = p.owner or settings.groupId == 0 or p.rank >= settings.minRank
-	if eligible then
-		for _, title in Config.GroupRoles do
-			if title.rank > p.rank then
-				break
+	if type(result.Roles) ~= "table" then
+		return guestId, false
+	end
+	local best = memberId
+	for _, entry in result.Roles do
+		if type(entry) == "table" then
+			local role = roles[entry.Id]
+			if role and ranks[role] > ranks[roles[best]] then
+				best = entry.Id
 			end
-			groupRole = title.role
 		end
 	end
-	p.eligible = eligible
-	p.groupRole = p.owner and "Owner" or groupRole
-	p.role = if p.groupRole == "Guest" and p.shift ~= "Guest" and eligible then "Trainee" else p.groupRole
-	local nextGrade = Config.ServiceGrades[p.career.grade + 1]
-	p.nextPoints = nextGrade and nextGrade.points or 0
-	local grade = Config.ServiceGrades[p.career.grade]
-	p.badge = grade and grade.title or "Trainee"
-	p.jobs = {}
-	for _, roleName in { "Host", "Server", "Chef" } do
-		local threshold = roleName == "Chef" and ranks.Chef or ranks.Server
-		p.jobs[roleName] = eligible
-			and (settings.groupId == 0 or ranks[p.groupRole] >= threshold or p.career.certified[roleName] == true)
+	return best, true
+end
+
+function Access.refresh(player, p)
+	p.role = if p.owner then "Owner" else roles[p.roleId] or "Guest"
+	p.groupRole = p.role
+	p.eligible = ranks[p.role] >= ranks.Trainee
+	if p.shift ~= "Guest" then
+		p.shift = if p.eligible then p.role else "Guest"
 	end
-	player:SetAttribute("StaffTitle", p.badge)
-	player:SetAttribute("GroupRank", p.rank)
+	player:SetAttribute("GroupRoleId", p.roleId)
 	player:SetAttribute("GroupRole", p.groupRole)
 	p.admin = Access.can(p, "admin.panel")
-	p.staff = p.admin or (p.shift ~= "Guest" and p.jobs[p.shift] == true)
+	p.staff = p.admin or p.shift ~= "Guest"
 	p.security = p.admin or p.passes.Security == true
 	p.access = {}
 	for node in Access.nodes do
@@ -146,7 +141,7 @@ function Access.bind(ctx)
 		for name, pass in Config.Passes do
 			if id == pass.id then
 				p.passes[name] = true
-				Access.refresh(player, p, ctx.settings)
+				Access.refresh(player, p)
 				ctx.extras.dress(player, p, ctx.settings)
 				ctx.notice(player, pass.name .. " is ready.")
 				ctx.changed()

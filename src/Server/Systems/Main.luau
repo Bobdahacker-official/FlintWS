@@ -24,7 +24,6 @@ local cooldowns = {
 	Purchase = 3,
 	Pickup = 1,
 	Admin = 0.25,
-	Settings = 2,
 	Order = 1.5,
 	Queue = 0.5,
 	Sync = 1,
@@ -64,102 +63,28 @@ local function filter(player, raw: any, max)
 	end
 	return nil
 end
-local function number(n, min, max)
-	return type(n) == "number" and n % 1 == 0 and n >= min and n <= max
-end
-local function validate(data)
-	if type(data) ~= "table" then
-		return nil
+-- Role checks yield. Only the latest request for the current session may
+-- update access, and losing eligibility must return a carried order.
+local function assignRole(ctx, player, p)
+	p.lookup = (p.lookup or 0) + 1
+	local serial = p.lookup
+	local id, ok = Access.group(player)
+	if ctx.profiles[player] ~= p or p.lookup ~= serial then
+		return false
 	end
-	if
-		not number(data.groupId, 0, 9e15)
-		or not number(data.minRank, 1, 255)
-		or not number(data.level, 0, 3)
-		or type(data.open) ~= "boolean"
-		or type(data.images) ~= "table"
-	then
-		return nil
-	end
-	local s = { groupId = data.groupId, minRank = data.minRank, level = data.level, open = data.open, images = {} }
-	for key in Config.Defaults.images do
-		local asset = data.images[key] or ""
-		if type(asset) ~= "string" or #asset > 32 then
-			return nil
-		end
-		if asset ~= "" then
-			local id = asset:match("^rbxassetid://(%d+)$") or asset:match("^(%d+)$")
-			if not id or not number(tonumber(id), 1, 9e15) then
-				return nil
-			end
-			asset = "rbxassetid://" .. id
-		end
-		s.images[key] = asset
-	end
-	return s
-end
-local function assignRank(ctx, player, p)
-	local s = ctx.settings
-	local rank = Access.group(player, s)
-	if s ~= ctx.settings or ctx.profiles[player] ~= p then
-		return
-	end
-	p.rank = rank
+	local wasOnDuty = p.shift ~= "Guest"
+	p.roleId = id
 	ctx.refresh(player)
-	if p.shift ~= "Guest" and not p.jobs[p.shift] then
-		Service.Shift(ctx, player, p, { role = "Guest" })
+	if wasOnDuty and not p.eligible then
+		Service.Shift(ctx, player, p, { onDuty = false })
+	else
+		ctx.extras.dress(player, p, ctx.settings)
 	end
-	ctx.extras.dress(player, p, s)
+	Staff.sweep(ctx)
 	ctx.changed()
+	return ok
 end
-local function update(ctx, record)
-	if type(record) ~= "table" or type(record.version) ~= "number" or record.version <= ctx.version then
-		return
-	end
-	local settings = validate(record.settings)
-	if not settings then
-		return
-	end
-	local refreshGroup = ctx.settings.groupId ~= settings.groupId or ctx.settings.minRank ~= settings.minRank
-	ctx.version, ctx.settings = record.version, settings
-	for player, p in ctx.profiles do
-		if refreshGroup then
-			p.rank = 0
-			ctx.refresh(player)
-			if p.shift ~= "Guest" and not p.jobs[p.shift] then
-				Service.Shift(ctx, player, p, { role = "Guest" })
-			end
-		end
-		task.spawn(assignRank, ctx, player, p)
-	end
-	ctx.extras.settings(settings)
-	ctx.changed()
-end
-local function settings(ctx, player, p, action, data)
-	if not p.owner or (action == "Setup" and not p.setup) then
-		return false, "Founder access is required."
-	end
-	if action == "Setup" and data.close == true then
-		p.setup = false
-		ctx.audit(player, "closed", "Founder setup")
-		return true, ""
-	end
-	local result = validate(data)
-	if not result then
-		return false, "Check group ID, rank (1–255), safety level and image IDs."
-	end
-	local version = ctx.version
-	if not Storage.saveSettings(result, version) then
-		local ok, new = Storage.loadSettings()
-		if ok then
-			update(ctx, new)
-		end
-		return false, "Could not save. Check the current settings and try again."
-	end
-	p.setup = false
-	update(ctx, { version = version + 1, settings = result })
-	ctx.audit(player, "updated", "Restaurant settings")
-	return true, "Restaurant settings saved."
-end
+
 local function preferences(player, p, data)
 	local jar = data.jar
 	if jar ~= nil then
@@ -168,7 +93,7 @@ local function preferences(player, p, data)
 		end
 		p.preferences.jar = jar
 	end
-	for _, key in { "motion", "sound" } do
+	for _, key in { "motion", "sound", "music" } do
 		if type(data[key]) == "boolean" then
 			p.preferences[key] = data[key]
 		end
@@ -191,24 +116,16 @@ local function snapshot(ctx, p)
 			"security",
 			"owner",
 			"staff",
-			"setup",
 			"eligible",
 			"tray",
 			"tableId",
 			"queued",
 			"preferences",
-			"nextPoints",
 			"muted",
 			"jailed",
 			"frozen",
-			"jobs",
-			"career",
-			"review",
-			"attending",
-			"lesson",
-			"rank",
-			"badge",
 			"groupRole",
+			"roleId",
 		}
 	do
 		me[key] = p[key]
@@ -256,6 +173,18 @@ local function run(ctx, player, p, action, data)
 	if p.jailed then
 		return false, "Please wait until your time-out ends."
 	end
+	if p.practice and (actions[action] or action == "Segway") then
+		return false, "Finish or leave practice before returning to service."
+	end
+	if action == "Career" and data.verb == "Refresh" then
+		if not ctx.allow(p, "roleCheck", 1, 15) then
+			return false, "Wait a moment before checking again."
+		end
+		if not assignRole(ctx, player, p) then
+			return false, "Roblox couldn't confirm group membership. Please check again shortly."
+		end
+		return true, "Your role is " .. p.role .. "."
+	end
 	if action == "Career" then
 		return Staff.run(ctx, player, p, data)
 	end
@@ -264,9 +193,6 @@ local function run(ctx, player, p, action, data)
 	end
 	if action == "Admin" then
 		return Moderation.run(ctx, player, p, data)
-	end
-	if action == "Settings" or action == "Setup" then
-		return settings(ctx, player, p, action, data)
 	end
 	if action == "Purchase" then
 		return Access.purchase(player, p, data)
@@ -325,17 +251,26 @@ local function join(ctx, player)
 	local p = {
 		id = player.UserId,
 		owner = owner,
-		setup = false,
 		shift = "Guest",
 		role = "Guest",
-		rank = 0,
+		roleId = Config.GroupRoles[1].id,
 		queued = false,
 		muted = false,
 		session = session,
 		points = data.points or 0,
-		career = data.career,
+		career = {
+			history = if type(data.career) == "table" and type(data.career.history) == "table"
+				then data.career.history
+				else {},
+		},
 		tips = data.tips or 0,
-		preferences = { sound = pref.sound ~= false, motion = pref.motion ~= false, jar = pref.jar or "Brass" },
+		preferences = {
+			sound = pref.sound ~= false,
+			-- Respect the previous sound setting until this player chooses a music preference.
+			music = if type(pref.music) == "boolean" then pref.music else pref.sound ~= false,
+			motion = pref.motion ~= false,
+			jar = pref.jar or "Brass",
+		},
 		activity = workspace:GetServerTimeNow(),
 		passes = {},
 		rates = {},
@@ -343,10 +278,7 @@ local function join(ctx, player)
 		delivery = {},
 		inFlight = 0,
 	}
-	if owner or Access.owner(player) then
-		p.owner = true
-		p.setup = Storage.firstVisit(p.id)
-	end
+	p.owner = owner or Access.owner(player)
 	if not player.Parent or ctx.closing then
 		Storage.save(p, true)
 		return
@@ -359,13 +291,14 @@ local function join(ctx, player)
 	end)
 	player.CharacterRemoving:Connect(function(character)
 		if p.character == character then
+			Staff.leave(ctx, player)
 			Service.drop(ctx, p)
 		end
 	end)
 	if player.Character then
 		task.spawn(Guard.character, ctx, player, player.Character)
 	end
-	task.spawn(assignRank, ctx, player, p)
+	task.spawn(assignRole, ctx, player, p)
 	task.spawn(function()
 		Access.collect(player, p)
 		if ctx.profiles[player] ~= p then
@@ -415,9 +348,13 @@ local function jobs(ctx)
 					end
 				end)
 			end
-			local ok, record = Storage.loadSettings()
-			if ok then
-				update(ctx, record)
+		end
+	end)
+	task.spawn(function()
+		while task.wait(120) and not ctx.closing do
+			for player, p in ctx.profiles do
+				task.spawn(assignRole, ctx, player, p)
+				task.wait(0.1)
 			end
 		end
 	end)
@@ -445,10 +382,8 @@ function Main.start(extras)
 		saving = 0,
 		extras = extras,
 		settings = Config.Defaults,
-		version = 0,
 		filter = filter,
 		allow = allow,
-		assignRank = assignRank,
 	}
 	local folder = Instance.new("Folder")
 	folder.Name = "Atlantic"
@@ -472,24 +407,14 @@ function Main.start(extras)
 		return Access.can(ctx.profiles[player], node)
 	end
 	ctx.refresh = function(player)
-		Access.refresh(player, ctx.profiles[player], ctx.settings)
+		Access.refresh(player, ctx.profiles[player])
 	end
 	ctx.award = function(player, amount)
 		local p = ctx.profiles[player]
 		if not p or p.shift == "Guest" then
 			return
 		end
-		local before = {}
-		Staff.summary(p, before)
 		p.points += amount * (p.passes.Double and 2 or 1)
-		ctx.refresh(player)
-		local after = {}
-		Staff.summary(p, after)
-		if after.independent and not before.independent then
-			ctx.notice(player, "Your next title is ready to collect under Progress.")
-		elseif after.ready and not before.ready then
-			ctx.notice(player, "You can request a promotion under Progress.")
-		end
 	end
 	local pending = false
 	ctx.changed = function()
@@ -526,38 +451,12 @@ function Main.start(extras)
 			return
 		end
 		p.owner = true
-		p.setup = Storage.firstVisit(id)
 		if ctx.profiles[player] == p then
 			ctx.refresh(player)
 			extras.dress(player, p, ctx.settings)
 			ctx.changed()
 		end
 	end)
-	local ok, record = Storage.loadSettings()
-	if ok and type(record) == "table" and type(record.version) == "number" and validate(record.settings) then
-		ctx.settings, ctx.version = validate(record.settings), record.version
-	elseif not ok then
-		-- Protect staff areas until an active restaurant configuration can be read.
-		ctx.settings = table.clone(Config.Defaults)
-		ctx.settings.open = false
-		ctx.settings.groupId = -1
-		task.spawn(function()
-			while task.wait(8) and ctx.settings.groupId == -1 and not ctx.closing do
-				local success, latest = Storage.loadSettings()
-				if success then
-					if latest then
-						update(ctx, latest)
-					else
-						ctx.settings = Config.Defaults
-						for player in ctx.profiles do
-							ctx.refresh(player)
-						end
-						ctx.changed()
-					end
-				end
-			end
-		end)
-	end
 	Guard.bind(ctx)
 	Service.restock(ctx)
 	Access.bind(ctx)

@@ -1,6 +1,9 @@
 local luau = require("@lune/luau")
 local fs = require("@lune/fs")
 return function(game)
+	local music = game.SoundService.BackgroundMusic
+	assert(music:IsA("Sound") and music.SoundId == "rbxassetid://7023887630")
+	assert(music.Looped and math.abs(music.Volume - 0.2) < 0.001)
 	local venue = game.Workspace.Atlantic
 	require("./walk")(venue)
 	require("./doors")(game)
@@ -23,8 +26,15 @@ return function(game)
 	end
 	local parts, seats, prompts, scripts, signs = 0, 0, 0, 0, 0
 	local tables, chairs, actions, stations, widgets, slots = {}, {}, {}, {}, {}, {}
+	local plantings, training, plants = {}, {}, 0
 	local spawn, piano
 	for _, obj in game:GetDescendants() do
+		if obj:GetAttribute("Planting") then
+			local kind = obj:GetAttribute("Planting")
+			plants += 1
+			plantings[kind] = (plantings[kind] or 0) + 1
+			assert(obj:FindFirstChildOfClass("WedgePart"), "Missing foliage in " .. kind)
+		end
 		if obj:IsA("LuaSourceContainer") then
 			scripts += 1
 			assert(#obj.Source > 0 and luau.compile(obj.Source), obj:GetFullName())
@@ -58,6 +68,10 @@ return function(game)
 			local id = obj:GetAttribute("Id")
 			actions[action] = (actions[action] or 0) + 1
 			assert(obj.MaxActivationDistance > 0 and obj.ActionText ~= "" and obj.ObjectText ~= "")
+			if action == "Training" then
+				assert(not training[id] and obj.MaxActivationDistance <= 9)
+				training[id] = obj.Parent
+			end
 			if action == "Station" then
 				stations[id] = true
 			end
@@ -71,6 +85,14 @@ return function(game)
 			slots[obj:GetAttribute("ImageSlot")] = true
 		end
 	end
+	for _, kind in { "Beach rose", "Kentia palm", "Sea oats", "Bird of paradise", "Mixed border", "Cut flowers" } do
+		assert(plantings[kind], "Missing planting: " .. kind)
+	end
+	for _, post in { "Training", "Welcome", "Order", "Serve" } do
+		assert(training[post] and training[post]:IsDescendantOf(venue["Service school"]), post)
+	end
+	assert(actions.Training == 4)
+	print("Checked four practice stations and " .. plants .. " planting groups")
 	assert(piano and spawn and spawn.Neutral)
 	for id = 1, 28 do
 		local top = tables[id]

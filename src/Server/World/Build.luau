@@ -171,8 +171,11 @@ return function(workspace, lighting)
 		block(parent, "Mat", cf * CF(0, 0, -0.17), w + 0.27, h + 0.27, 0.12, ivory, smooth, false)
 		local p = block(parent, "Coast study", cf * CF(0, 0, -0.29), w, h, 0.14, navy, smooth, false)
 		local gui = face(p, "Frame")
-		local palettes =
-			{ { rgb(252, 200, 150), red, navy, teal }, { pane, ivory, teal, navy }, { rgb(222, 164, 139), gold, coffee, navy } }
+		local palettes = {
+			{ rgb(252, 200, 150), red, navy, teal },
+			{ pane, ivory, teal, navy },
+			{ rgb(222, 164, 139), gold, coffee, navy },
+		}
 		local palette = palettes[index % 3 + 1]
 		local function shape(name, x, y, width, height, c, z)
 			return object("Frame", gui, name, {
@@ -197,24 +200,8 @@ return function(workspace, lighting)
 		shape("Beacon", 0.18, 0.24, 0.046, 0.24, ivory, 4)
 		shape("Lantern", 0.174, 0.215, 0.058, 0.045, red, 5)
 	end
-	local function planter(parent, cf, s)
-		drum(parent, "Stone pot", cf * CF(0, 1 * s, 0), 2.3 * s, 2 * s, sand, marble, true)
-		drum(parent, "Pot rim", cf * CF(0, 1.92 * s, 0), 2.53 * s, 0.28 * s, linen, marble)
-		drum(parent, "Mulch", cf * CF(0, 2.08 * s, 0), 2.1 * s, 0.1 * s, coffee, slate)
-		for i = 1, 8 do
-			local base = cf * turn(i * 2.4)
-			ball(
-				parent,
-				"Sea grass",
-				base * CF(0.58 * s, (2.72 + i % 3 * 0.28) * s, 0) * angles(0, 0, -0.25 - i % 3 * 0.29),
-				0.62 * s,
-				(2.45 + i % 3 * 0.55) * s,
-				0.39 * s,
-				i % 2 == 0 and leaf or mint,
-				smooth
-			)
-		end
-	end
+	local planting = require(script.Parent.Botany)
+	local planter = planting.planter
 	local function seat(parent, cf, c, tableNumber)
 		local chair = model(parent, "Chair")
 		local seatPart = block(chair, "Seat", cf * CF(0, 1.36, 0), 2.6, 0.42, 2.36, c, fabric, true, nil, "Seat")
@@ -259,11 +246,32 @@ return function(workspace, lighting)
 			)
 			for _, j in { -1, 1 } do
 				leafPart("Stile", j * (width / 4 - 0.09), height / 2, 0, 0.14, height - 0.08, 0.31, navy, metal, true)
-				leafPart("Rail", 0, height / 2 + j * (height / 2 - 0.12), 0, width / 2 - 0.34, 0.19, 0.32, brass, metal, false)
+				leafPart(
+					"Rail",
+					0,
+					height / 2 + j * (height / 2 - 0.12),
+					0,
+					width / 2 - 0.34,
+					0.19,
+					0.32,
+					brass,
+					metal,
+					false
+				)
 				leafPart("Pull", -s * (width / 4 - 0.48), 4, j * 0.23, 0.15, 2.6, 0.22, gold, metal, false)
 			end
 			leafPart("Safety stripe", 0, 3.3, 0, width / 2 - 0.33, 0.22, 0.22, brass, metal, false)
-			block(pair, "Door jamb", base * CF(s * (width / 2 + 0.19), height / 2, 0), 0.36, height, 0.78, navy, metal, true)
+			block(
+				pair,
+				"Door jamb",
+				base * CF(s * (width / 2 + 0.19), height / 2, 0),
+				0.36,
+				height,
+				0.78,
+				navy,
+				metal,
+				true
+			)
 		end
 		block(pair, "Track", base * CF(0, height + 0.23, 0), width + 0.74, 0.44, 0.8, brass, metal)
 	end
@@ -300,7 +308,15 @@ return function(workspace, lighting)
 		local base = CF(-243, 1, -80)
 		ball(sea, "Breakwater", base * CF(0, -7, 0), 80, 22, 70, stone, slate)
 		for i = 0, 4 do
-			drum(sea, "Lighthouse", base * CF(0, 10 + 10 * i, 0), 18 - i * 1.75, 10, i % 2 == 0 and ivory or red, mat.Brick)
+			drum(
+				sea,
+				"Lighthouse",
+				base * CF(0, 10 + 10 * i, 0),
+				18 - i * 1.75,
+				10,
+				i % 2 == 0 and ivory or red,
+				mat.Brick
+			)
 		end
 		drum(sea, "Gallery", base * CF(0, 56, 0), 17, 2, ink, metal)
 		light(drum(sea, "Beacon", base * CF(0, 61, 0), 9, 8, glow, neon), honey, 3, 38)
@@ -383,7 +399,7 @@ return function(workspace, lighting)
 			block(pier, "Runner border", CF(5.66 * s, 0.094, 85), 0.12, 0.044, 30, gold, fabric, false)
 			for i = 0, 3 do
 				local p = CF(s * (12 + 20 * i), 0, 95)
-				planter(pier, p, 1.48)
+				planter(pier, p, 1.48, if i == 0 or i == 3 then "Beach rose" else "Sea oats")
 				local l = p * CF(0, 0, -4)
 				drum(pier, "Lamppost", l * CF(0, 6, 0), 0.42, 12, navy, metal, true)
 				drum(pier, "Housing", l * CF(0, 11.67, 0), 1.64, 0.42, brass, metal)
@@ -510,7 +526,7 @@ return function(workspace, lighting)
 					block(shell, "Capital", post * CF(0, y, 0), 1.66, 0.49, 1.66, brass, metal)
 				end
 			end
-			planter(pier, CF(s * 10, 0, 77), 1.87)
+			planter(pier, CF(s * 10, 0, 77), 1.68, "Kentia palm")
 			local stoneBase = CF(s * 21, 0, 81)
 			drum(pier, "Porch column", stoneBase * CF(0, 6.3, 0), 1.57, 12.6, ivory, marble, true)
 			for _, y in { 0.59, 11.8 } do
@@ -591,7 +607,19 @@ return function(workspace, lighting)
 			end
 			for _, x in { -1.86, 1.86 } do
 				if booth then
-					local s = block(t, "Booth seat", row * CF(x, 1.49, 3.76), 3.71, 0.42, 2.26, teal, fabric, true, nil, "Seat")
+					local s = block(
+						t,
+						"Booth seat",
+						row * CF(x, 1.49, 3.76),
+						3.71,
+						0.42,
+						2.26,
+						teal,
+						fabric,
+						true,
+						nil,
+						"Seat"
+					)
 					s:SetAttribute("TableId", id)
 				else
 					seat(t, row * CF(x, patio and 0 or 0.125, 3.77), patio and ivory or (isVip and red or teal), id)
@@ -614,7 +642,15 @@ return function(workspace, lighting)
 		if patio then
 			drum(t, "Parasol", base * CF(0, 5.76, 0), 0.19, 5.2, walnut, wood)
 			for i = 0, 4 do
-				drum(t, "Canvas", base * CF(0, 8.5 + i * 0.37, 0), 12.6 - 2.49 * i, 0.37, i % 2 == 0 and teal or ivory, fabric)
+				drum(
+					t,
+					"Canvas",
+					base * CF(0, 8.5 + i * 0.37, 0),
+					12.6 - 2.49 * i,
+					0.37,
+					i % 2 == 0 and teal or ivory,
+					fabric
+				)
 			end
 			ball(t, "Finial", base * CF(0, 10.37, 0), 0.61, 0.61, 0.61, brass, metal)
 		else
@@ -635,7 +671,7 @@ return function(workspace, lighting)
 		for _, x in { -127, -88 } do
 			for _, z in { -29, 38 } do
 				drum(pier, "String pole", CF(x, 7, z), 0.33, 14, navy, metal, true)
-				planter(pier, CF(x + 2, 0, z), 1.2)
+				planter(pier, CF(x + 2, 0, z), 1.2, "Sea oats")
 			end
 			local previous = V(x, 14, -29)
 			for i = 1, 20 do
@@ -681,10 +717,10 @@ return function(workspace, lighting)
 		end
 		sign(vip, CF(36, 7, 31.3) * turn(pi), 8.6, 2.2, "VIP LOUNGE", gold)
 		for _, z in { -24, 2, 30 } do
-			planter(vip, CF(79, 17, z), 1.4)
+			planter(vip, CF(79, 17, z), 1.4, if z == 2 then "Kentia palm" else "Bird of paradise")
 		end
-		planter(hall, CF(31, 0, 2), 1.1)
-		planter(hall, CF(41, 0, 2), 1.1)
+		planter(hall, CF(31, 0, 2), 1.1, "Bird of paradise")
+		planter(hall, CF(41, 0, 2), 1.1, "Bird of paradise")
 	end
 	local function aquarium()
 		local tank = model(lobby, "Reef")
@@ -695,7 +731,13 @@ return function(workspace, lighting)
 			block(tank, "Glass", base * CF(0, 7, j * 2.56), 40, 8, 0.14, pane, glass, true, 0.81)
 			block(tank, "Pillar", base * CF(j * 20.25, 7, 0), 0.5, 8, 5.26, navy, metal)
 			block(tank, "Frame", base * CF(0, 7 + j * 4, 0), 41.3, 0.23, 5.81, brass, metal)
-			light(block(tank, "Strip", base * CF(j * 9.9, 10.79, 0), 19.71, 0.29, 1.3, pane, neon, false), pane, 1.6, 16, true)
+			light(
+				block(tank, "Strip", base * CF(j * 9.9, 10.79, 0), 19.71, 0.29, 1.3, pane, neon, false),
+				pane,
+				1.6,
+				16,
+				true
+			)
 		end
 		block(tank, "Coping", base * CF(0, 11.6, 0), 41, 0.94, 5.6, navy, wood)
 		block(tank, "Reef bed", base * CF(0, 3.29, 0), 39.98, 0.57, 4.79, sand, slate, false)
@@ -716,7 +758,17 @@ return function(workspace, lighting)
 		for _, j in { -1, 1 } do
 			block(desk, "Page", CF(1.33 + j * 1.03, 4.32, 47), 2.01, 0.21, 2.62, ivory, smooth, false)
 			for i = 1, 6 do
-				block(desk, "Ruling", CF(1.33 + j * 1.03, 4.45, 45.82 + i * 0.34), 1.5, 0.05, 0.05, stone, smooth, false)
+				block(
+					desk,
+					"Ruling",
+					CF(1.33 + j * 1.03, 4.45, 45.82 + i * 0.34),
+					1.5,
+					0.05,
+					0.05,
+					stone,
+					smooth,
+					false
+				)
 			end
 		end
 		local jar = drum(desk, "Tip jar", CF(5.35, 4.96, 47), 1.4, 1.72, lagoon, glass)
@@ -769,10 +821,10 @@ return function(workspace, lighting)
 			end
 			drum(lobby, "Cocktail table", CF(x, 2, 53.5), 5.4, 0.26, ivory, marble, true)
 			drum(lobby, "Foot", CF(x, 0.94, 53.5), 1.18, 1.86, brass, metal, true)
-			planter(lobby, CF(x, 2.13, 53.5), 0.61)
+			planter(lobby, CF(x, 2.13, 53.5), 0.50, "Bird of paradise")
 		end
 		for _, x in { -79, -58, -40, 40, 79 } do
-			planter(lobby, CF(x, 0, 66), 1.39)
+			planter(lobby, CF(x, 0, 66), 1.39, "Bird of paradise")
 		end
 		for _, s in { -1, 1 } do
 			art(lobby, CF(s * 16.1, 7, 69), 9, 7, s + 1)
@@ -805,7 +857,7 @@ return function(workspace, lighting)
 		end
 		seat(stage, base * CF(0, 1.12, 6.48), ink)
 		for _, x in { 43, 81 } do
-			planter(lobby, CF(x, 0, 53), 1.86)
+			planter(lobby, CF(if x > 75 then 78 else x, 0, 53), 1.86, "Kentia palm")
 		end
 	end
 	local south = turn(pi)
@@ -836,15 +888,27 @@ return function(workspace, lighting)
 				for j = -9, 9 do
 					block(m, "Baffle", base * CF(0.78 * j, 9.37, 3.31), 0.45, 0.68, 0.19, coal, metal, false)
 				end
-				light(block(m, "Hood lamp", base * CF(0, 8.78, 0), 11, 0.22, 1.65, glow, neon, false), glow, 1.4, 10, true)
+				light(
+					block(m, "Hood lamp", base * CF(0, 8.78, 0), 11, 0.22, 1.65, glow, neon, false),
+					glow,
+					1.4,
+					10,
+					true
+				)
 				if kind == "Grill" then
 					block(m, "Coals", base * CF(0, 4.12, 0), 15.4, 0.24, 5.14, red, neon, false)
 					for j = -15, 15 do
 						block(m, "Grate", base * CF(j * 0.49, 4.38, 0), 0.34, 0.28, 5.28, ink, metal, false)
 					end
 					for j = -1, 1 do
-						local ember = block(m, "Ember", base * CF(j * 4.9, 4.42, 0), 0.14, 0.07, 1.49, coral, neon, false)
-						object("Smoke", ember, "Sizzle", { Color = ivory, Opacity = 0.075, Size = 0.8, RiseVelocity = 1.35 })
+						local ember =
+							block(m, "Ember", base * CF(j * 4.9, 4.42, 0), 0.14, 0.07, 1.49, coral, neon, false)
+						object(
+							"Smoke",
+							ember,
+							"Sizzle",
+							{ Color = ivory, Opacity = 0.075, Size = 0.8, RiseVelocity = 1.35 }
+						)
 					end
 				else
 					for j = -1, 1 do
@@ -983,7 +1047,7 @@ return function(workspace, lighting)
 		local monitor = sign(office, CF(70, 5.46, -39), 5.26, 3.48, "MANAGEMENT", gold)
 		drum(office, "Monitor stand", CF(70, 3.64, -39), 0.42, 0.32, ink, metal)
 		prompt(monitor, "Admin", "Open panel", "Management")
-		planter(office, CF(80, 0, -44), 1.48)
+		planter(office, CF(80, 0, -44), 1.42, "Bird of paradise")
 		block(office, "Console", CF(51, 1.84, -66), 18, 3.68, 5, coal, metal)
 		local views = { "PIER", "DINING", "KITCHEN", "LOBBY" }
 		for i, name in views do
@@ -1000,7 +1064,7 @@ return function(workspace, lighting)
 			seat(office, CF(67, 0, -63 + 3.38 * i) * turn(-pi / 2), teal)
 		end
 		art(office, CF(73, 6, -69.2) * south, 12, 6.5, 3)
-		planter(office, CF(80, 0, -65), 1.32)
+		planter(office, CF(80, 0, -65), 1.32, "Bird of paradise")
 		local quiet = sign(office, CF(73, 5, -49.8), 11, 3, "TAKE A BREATH", ivory, teal)
 		prompt(quiet, "Lounge", "Take a moment", "Quiet lounge", nil, 12)
 	end
@@ -1011,7 +1075,12 @@ return function(workspace, lighting)
 		hidden("Quiet room", "Zone", "Jail", CF(73.5, 7.8, -59.5), 21, 16, 21)
 		hidden("Upper level", "Zone", "VIP", CF(57, 25, 5), 54, 17, 69)
 		for key, cf in
-			{ Jail = CF(73, 0, -59) * south, Exit = CF(0, 0, 57), StaffExit = CF(0, 0, -17) * south, VIPExit = CF(36, 0, -5) }
+			{
+				Jail = CF(73, 0, -59) * south,
+				Exit = CF(0, 0, 57),
+				StaffExit = CF(0, 0, -17) * south,
+				VIPExit = CF(36, 0, -5),
+			}
 		do
 			hidden(key, "Marker", key, cf, 1, 0.1, 1)
 		end
@@ -1029,7 +1098,15 @@ return function(workspace, lighting)
 			drum(shell, "Lens", cf * CF(0, 0, 0.21) * angles(pi / 2, 0, 0), 0.57, 0.21, steel, glass)
 			ball(shell, "Recording", cf * CF(0.45, 0.29, 0.27), 0.14, 0.14, 0.14, coral, neon)
 			local barHeight = (name == "Kitchen" and 15.68 or 34) - (cf.Position - cf.LookVector * 1.42).Y
-			drum(shell, "Mount", CF(cf.Position - cf.LookVector * 1.42 + V(0, barHeight / 2, 0)), 0.19, barHeight, ink, metal)
+			drum(
+				shell,
+				"Mount",
+				CF(cf.Position - cf.LookVector * 1.42 + V(0, barHeight / 2, 0)),
+				0.19,
+				barHeight,
+				ink,
+				metal
+			)
 		end
 	end
 	local function sky()
@@ -1046,7 +1123,14 @@ return function(workspace, lighting)
 			"Atmosphere",
 			lighting,
 			"Sea air",
-			{ Density = 0.26, Offset = 0.05, Color = rgb(220, 231, 239), Decay = rgb(169, 168, 161), Glare = 0.17, Haze = 1.19 }
+			{
+				Density = 0.26,
+				Offset = 0.05,
+				Color = rgb(220, 231, 239),
+				Decay = rgb(169, 168, 161),
+				Glare = 0.17,
+				Haze = 1.19,
+			}
 		)
 		object("BloomEffect", lighting, "Lantern bloom", { Intensity = 0.22, Size = 19, Threshold = 1.1 })
 		object("SunRaysEffect", lighting, "Afternoon", { Intensity = 0.035, Spread = 0.81 })
@@ -1083,8 +1167,9 @@ return function(workspace, lighting)
 		sign = sign,
 		face = face,
 		typeLine = typeLine,
-		planter = planter,
+		planting = planting,
 		object = object,
 	})
+	require(script.Parent.TrainingStation)(root)
 	return root
 end

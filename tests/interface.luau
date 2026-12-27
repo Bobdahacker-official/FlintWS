@@ -89,29 +89,24 @@ return function(w, h)
 		})
 	end
 	local player = node("Player")
-	player.DisplayName = "Founder"
-	player.UserId, player.Name, player.PlayerGui = 42, "abgreplicationerr", node("PlayerGui")
+	player.DisplayName = "Marina"
+	player.UserId, player.Name, player.PlayerGui = 42, "Marina", node("PlayerGui")
 	local config = require("../src/Shared/Config")
 	local me = {
 		id = 42,
-		shift = "Chef",
-		rank = 0,
-		badge = "Trainee",
+		shift = "Guest",
 		groupRole = "Owner",
-		jobs = { Host = true, Server = true, Chef = true },
-		career = { applied = false, certified = {}, counts = { Host = 0, Server = 0, Chef = 0 }, grade = 0 },
+		career = { history = {} },
 		role = "Owner",
 		owner = true,
 		admin = true,
 		security = true,
 		staff = true,
 		eligible = true,
-		setup = true,
 		access = {},
-		preferences = { motion = false, sound = false, jar = "Brass" },
+		preferences = { motion = false, sound = false, music = false, jar = "Brass" },
 		passes = {},
 		points = 14,
-		nextPoints = 20,
 		tips = 75,
 	}
 	for n in config.Passes do
@@ -134,24 +129,48 @@ return function(w, h)
 	end
 	local net = node("Folder")
 	net.Request = node("RemoteFunction")
+	-- Simulate Roblox's remote serialization. Server-side mutations only become
+	-- visible on a new snapshot, including changes nested inside live sessions.
+	local function clone(root)
+		if type(root) ~= "table" then
+			return root
+		end
+		local out = {}
+		for k, v in root do
+			out[k] = clone(v)
+		end
+		return out
+	end
+	local sent
 	function net.Request:InvokeServer(action, data)
 		table.insert(calls, action)
-		if action == "Setup" then
-			me.setup = false
+		sent = clone(data)
+		if action == "Shift" then
+			assert(me.eligible and type(data.onDuty) == "boolean" and data.role == nil)
+			me.shift = data.onDuty and me.groupRole or "Guest"
+			me.staff = data.onDuty or me.admin
+		elseif action == "Preferences" then
+			assert(type(data.music) == "boolean")
+			me.preferences.music = data.music
 		end
-		return { ok = true, state = state, message = "" }
+		return { ok = true, state = clone(state), message = "" }
 	end
 	net.Event = node("RemoteEvent")
 	local rs = node("ReplicatedStorage")
 	rs.Atlantic = net
 	rs.Shared = node("Folder")
 	rs.Shared.Config = config
-	rs.Shared.Careers = require("../src/Shared/Careers")
 	local run, input = node("RunService"), node("UserInputService")
 	function input:GetFocusedTextBox()
 		return nil
 	end
 	local services = {
+		GroupService = {
+			PromptJoinAsync = function(_, id)
+				assert(id == 247504929)
+				return { Name = "Joined" }
+			end,
+		},
 		ReplicatedStorage = rs,
 		RunService = run,
 		UserInputService = input,
@@ -166,6 +185,8 @@ return function(w, h)
 			end,
 		},
 	}
+	local music = node("Sound")
+	services.SoundService.BackgroundMusic = music
 	env.Instance = { new = node }
 	env.game = {
 		GetService = function(_, name)
@@ -183,6 +204,10 @@ return function(w, h)
 		return value
 	end
 	env.script = { Parent = node("Scripts") }
+	rs.Shared.Careers = luau.load(
+		fs.readFile("src/Shared/Careers.luau"),
+		{ debugName = "Careers", environment = env, injectGlobals = true }
+	)()
 	local function load(name, suffix)
 		local src = fs.readFile("src/Client/" .. name .. ".luau")
 		return luau.load(src .. (suffix or ""), { debugName = name, environment = env, injectGlobals = true })()
@@ -201,11 +226,37 @@ return function(w, h)
 		end
 		error("Missing button " .. name)
 	end
-	assert(a.route == "Setup")
-	click("Use current settings")
-	assert(calls[#calls] == "Setup" and not a.route)
-	net.Event.OnClientEvent.fire("State", state)
+	local function update()
+		net.Event.OnClientEvent.fire("State", clone(state))
+		run.Heartbeat.fire()
+	end
+	local function visible(name)
+		for _, button in buttons do
+			local live = button
+			if button.Text == name then
+				while live and live.Visible and live ~= player.PlayerGui do
+					live = live.Parent
+				end
+				if live == player.PlayerGui then
+					return true
+				end
+			end
+		end
+		return false
+	end
 	run.Heartbeat.fire()
+	assert(not a.route and calls[1] == "Sync" and #calls == 1)
+	assert(visible("Admin"))
+	assert(music.Playing == false)
+	a.go("Home")
+	click("Unmute")
+	run.Heartbeat.fire()
+	assert(music.Playing and not me.preferences.sound and calls[#calls] == "Preferences")
+	click("Mute")
+	run.Heartbeat.fire()
+	assert(not music.Playing and not me.preferences.sound)
+	a.close()
+	update()
 	assert(not a.route)
 	local function f2()
 		input.InputBegan.fire({ KeyCode = r.Enum.KeyCode.F2 }, false)
@@ -215,7 +266,8 @@ return function(w, h)
 	click("Manage")
 	click("Warn")
 	assert(calls[#calls] == "Admin")
-	for _, tab in { "Server", "Audit", "Settings", "Players" } do
+	assert(not visible("Settings"))
+	for _, tab in { "Server", "Audit", "Players" } do
 		click(tab)
 	end
 	f2()
@@ -227,34 +279,111 @@ return function(w, h)
 		assert(a.route == route, route)
 	end
 	a.go("Shift")
-	click("Training and promotions")
+	click("Check role")
+	assert(calls[#calls] == "Career" and sent.verb == "Refresh")
+	click("Staff training")
 	assert(a.route == "Careers")
-	click("Start interview")
-	assert(calls[#calls] == "Career")
-	me.lesson = {
-		course = "Application",
-		index = 1,
-		total = 3,
-		token = 1,
-		question = "A guest has an allergy. How do you help?",
-		options = { "Check with the kitchen", "Guess", "Ignore" },
-	}
-	a.redraw(true)
-	click("Choose")
-	assert(calls[#calls] == "Career")
-	me.lesson = nil
-	me.career.applied = true
-	a.redraw(true)
-	click("Train")
-	assert(calls[#calls] == "Career")
-	click("Progress")
-	click("Team")
-	click("Host")
-	assert(calls[#calls] == "Career")
-	click("Training")
-	a.go("Menu")
+	click("Open session")
+	assert(calls[#calls] == "Career" and sent.verb == "Open")
+	state.training = { id = me.id, host = player.Name, phase = "Open", ends = 1400 }
+	local member = state.players[1]
+	member.practice = { stage = "Waiting", errors = 0, attempt = 2 }
+	update()
+	click("Call to welcome bell")
+	assert(sent.verb == "Call" and sent.id == member.id and sent.attempt == 2)
+	member.practice.stage = "Greeted"
+	update()
+	click("Choose an order")
+	click("Cedar plank salmon")
+	click("Peach iced tea")
+	click("Send order to " .. member.name)
+	assert(sent.verb == "Assign" and sent.main == "salmon" and sent.drink == "tea")
+	member.practice.stage = "Review"
+	member.practice.items = { "salmon", "tea" }
+	update()
+	click("Pass")
+	assert(sent.verb == "Pass" and sent.id == member.id)
+	member.practice = nil
+	state.training = nil
+	update()
+	a.close()
+	local function rank(name, eligible, admin)
+		me.role, me.groupRole = name, name
+		me.shift = "Guest"
+		me.eligible, me.admin, me.staff, me.owner = eligible, admin, admin, name == "Owner"
+		update()
+	end
+	for _, name in { "Guest", "Member", "Customer" } do
+		rank(name, false, false)
+		f2()
+		assert(not a.route and not visible("Admin"))
+		a.go("Shift")
+		assert(not visible("Clock in"))
+		if name == "Guest" then
+			click("Join group")
+			assert(calls[#calls] == "Career" and sent.verb == "Refresh")
+		end
+		a.close()
+	end
+	for i, name in { "Management", "Top Management", "Owner", "Senior Worker", "Worker", "Trainee" } do
+		rank(name, true, i <= 3)
+		assert(visible("Admin") == (i <= 3))
+		a.go("Shift")
+		assert(visible("Clock in"))
+		click("Clock in")
+		run.Heartbeat.fire()
+		assert(me.shift == name and visible("Clock out") and visible("Kitchen tickets"))
+		click("Clock out")
+		run.Heartbeat.fire()
+		assert(me.shift == "Guest" and visible("Clock in"))
+		a.close()
+	end
+	state.training = { id = 888, host = "Trainer", phase = "Open", ends = 1500 }
+	update()
+	for _, post in { "Training", "Welcome", "Order", "Serve" } do
+		net.Event.OnClientEvent.fire("Prompt", { action = "Training", id = post })
+		assert(a.route == "Careers")
+	end
+	click("Join session")
+	assert(calls[#calls] == "Career" and sent.verb == "Join")
+	me.practice = { stage = "Welcome", attempt = 43, errors = 0 }
+	update()
+	click("Ring welcome bell")
+	assert(sent.verb == "Greet" and sent.attempt == 43)
+	me.practice.stage = "Order"
+	me.practice.items = { "salmon", "tea" }
+	update()
+	click("Cedar plank salmon")
+	click("Peach iced tea")
+	click("Enter order")
+	assert(sent.verb == "Ticket" and sent.main == "salmon" and sent.drink == "tea" and sent.attempt == 43)
+	me.practice.stage = "Serve"
+	update()
+	click("Serve guest")
+	assert(sent.verb == "Deliver" and sent.attempt == 43)
+	me.practice = nil
+	me.career.history = { { at = os.time(), result = "Passed", trainer = "Trainer" } }
+	state.training = nil
+	update()
+	a.go("Shift")
+	click("Clock in")
+	run.Heartbeat.fire()
+	click("Host stand")
+	click("Seat party")
+	click(if visible("T1\nOpen") then "T1\nOpen" else "T1\n4 seats")
+	assert(calls[#calls] == "Seat" and sent.userId == 1 and sent.tableId == 1)
+	state.tables[1] = { id = 1, status = "Seated", guest = "Guest", userId = 1, capacity = 4 }
+	state.queue = {}
+	update()
+	net.Event.OnClientEvent.fire("Prompt", { action = "Table", id = 1 })
+	click("Take order")
 	click("+ Add")
 	assert(#a.cart == 1)
+	local dish = a.cart[1]
+	local price = config.ById[dish].price
+	click("Order pad (1)   $" .. price)
+	click("Send ticket   $" .. price)
+	assert(calls[#calls] == "Order" and sent.tableId == 1 and sent.items[1] == dish and #a.cart == 0)
 	local t = {
 		id = 1,
 		tableId = 1,
@@ -269,21 +398,44 @@ return function(w, h)
 	state.tickets = { t }
 	state.tables[1] = { id = 1, ticket = 1, userId = 42, guest = player.Name, capacity = 4, status = "Preparing" }
 	a.tableId = 1
+	update()
 	net.Event.OnClientEvent.fire("Prompt", { action = "Station", id = "Grill" })
 	assert(#a.timers > 0)
 	for _, fn in a.timers do
 		fn(102.5)
 		fn(105)
 	end
+	click("Finish")
+	assert(calls[#calls] == "Cook" and sent.station == "Grill")
+	t.stage = "Ready"
+	update()
+	a.go("KDS")
+	click("Pick up at the counter")
+	assert(calls[#calls] == "Pickup")
+	t.stage = "Delivery"
+	me.tray = t.id
+	update()
+	a.go("Table")
+	click("Serve")
+	assert(calls[#calls] == "Serve" and sent.tableId == 1)
+	me.tray = nil
 	t.stage, t.server, state.tables[1].status = "Served", "Staff", "Served"
+	update()
 	a.go("Table")
 	click("Settle bill")
 	click("$20")
 	assert(a.tip == 20)
 	click("Settle check    $35")
 	assert(calls[#calls] == "Bill")
-	me.admin = false
+	state.tables[1].status = "Needs Cleaning"
+	state.tables[1].ticket = nil
+	state.tickets = {}
+	update()
+	net.Event.OnClientEvent.fire("Prompt", { action = "Station", id = "Wash" })
+	click("Wash")
+	assert(calls[#calls] == "Clean")
+	a.close()
 	f2()
 	assert(not a.route)
-	print(string.format("Client %dx%d: founder setup, management, careers, orders, timer and tips passed", w, h))
+	print(string.format("Client %dx%d: music, rank access, duty, training, management and table service passed", w, h))
 end

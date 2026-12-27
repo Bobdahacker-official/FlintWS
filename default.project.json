@@ -7,7 +7,17 @@
       "$properties": {"Gravity":196.2,"FallenPartsDestroyHeight":-100,"StreamingEnabled":false}
     },
     "Lighting": {"$className":"Lighting"},
-    "SoundService": {"$className":"SoundService"},
+    "SoundService": {
+      "$className": "SoundService",
+      "BackgroundMusic": {
+        "$className": "Sound",
+        "$properties": {
+          "SoundId": "rbxassetid://7023887630",
+          "Looped": true,
+          "Volume": 0.2
+        }
+      }
+    },
     "TextChatService": {
       "$className":"TextChatService",
       "$properties":{"ChatVersion":"TextChatService","CreateDefaultTextChannels":true,"CreateDefaultCommands":true}

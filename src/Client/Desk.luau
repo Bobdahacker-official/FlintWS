@@ -17,105 +17,8 @@ local commands = {
 	{ "ban", "Ban" },
 	{ "unban", "Unban" },
 }
-local images =
-	{ { "Logo", "House logo" }, { "Menu", "Menu header" }, { "Frame", "Gallery frames" }, { "Emblem", "Staff emblem" } }
 
 return function(a)
-	local function settings(b, f)
-		local setup = a.route == "Setup"
-		if not a.draft then
-			a.draft = table.clone(a.state.settings)
-			a.draft.images = table.clone(a.state.settings.images)
-		end
-		local draft = a.draft
-		if setup then
-			b:heading("Welcome to Atlantic, " .. a.player.Name .. ".")
-			b:copy("Set the house rules here. You can change them any time under Admin, or press F2.")
-		end
-		b:heading("Roblox group ID")
-		b:field(draft.groupId, "0 for open shifts", function(v)
-			draft.groupId = v
-		end)
-		b:copy("Use 0 to let everyone clock in. Only founders have admin access without a group.", 15)
-		b:heading("Minimum staff rank")
-		b:field(draft.minRank, "1 to 255", function(v)
-			draft.minRank = v
-		end)
-		b:heading("New parties")
-		b:actions({
-			{
-				"Open",
-				function()
-					draft.open = true
-					a.redraw()
-				end,
-				draft.open and U.sea or U.white,
-			},
-			{
-				"Closed",
-				function()
-					draft.open = false
-					a.redraw()
-				end,
-				draft.open and U.white or U.rose,
-			},
-		})
-		b:heading("Automatic moderation")
-		local levels = {}
-		for i, label in { "Off", "Light", "Standard", "Strict" } do
-			table.insert(levels, {
-				label,
-				function()
-					draft.level = i - 1
-					a.redraw()
-				end,
-				draft.level == i - 1 and U.navy or U.white,
-			})
-		end
-		b:actions(levels, 4)
-		b:heading("House artwork")
-		b:copy("Paste a Roblox image ID or rbxassetid:// address. Leave the box empty to use the house design.")
-		for _, pair in images do
-			local key = pair[1]
-			b:copy(pair[2], 15, U.navy, U.medium)
-			b:field(draft.images[key], "House design", function(v)
-				draft.images[key] = v
-			end)
-		end
-		local function save()
-			local payload = table.clone(draft)
-			payload.groupId = tonumber(draft.groupId)
-			payload.minRank = tonumber(draft.minRank)
-			if not payload.groupId or not payload.minRank then
-				a.toast("Enter a group ID and a rank.", "Error")
-				return
-			end
-			a.send(setup and "Setup" or "Settings", payload, function()
-				a.draft = nil
-				if setup and a.route == "Setup" then
-					a.route = nil
-					a.close()
-				elseif a.route == "Admin" then
-					a.redraw(true)
-				end
-			end)
-		end
-		f:actions({
-			{
-				setup and "Use current settings" or "Discard edits",
-				function()
-					a.draft = nil
-					if setup then
-						a.close()
-					else
-						a.redraw(true)
-					end
-				end,
-				U.white,
-			},
-			{ "Save settings", save, U.gold },
-		})
-	end
 	local function moderate(command, target, value)
 		a.send("Admin", { command = command, target = target or "", value = value or "" })
 	end
@@ -175,7 +78,7 @@ return function(a)
 			local q = a.filter:lower()
 			for _, p in a.state.players do
 				if p.name:lower():find(q, 1, true) or tostring(p.id):find(q, 1, true) then
-					list:card(p.name, p.role .. "    /    " .. p.shift, "Manage", function()
+					list:card(p.name, p.role .. (p.shift ~= "Guest" and "   On duty" or ""), "Manage", function()
 						a.target = tostring(p.id)
 						a.targetName = p.name
 						a.reason = ""
@@ -222,13 +125,9 @@ return function(a)
 		end
 	end
 
-	a.pages.Setup = settings
 	function a.pages.Admin(b, f)
 		local tabs = {}
-		for _, name in { "Players", "Server", "Audit", "Settings" } do
-			if name == "Settings" and not a.state.me.owner then
-				continue
-			end
+		for _, name in { "Players", "Server", "Audit" } do
 			table.insert(tabs, {
 				name,
 				function()
@@ -238,7 +137,7 @@ return function(a)
 				a.adminPage == name and U.gold or U.white,
 			})
 		end
-		b:actions(tabs, 4)
+		b:actions(tabs, 3)
 		if a.adminPage == "Players" then
 			directory(b)
 		elseif a.adminPage == "Server" then
@@ -251,9 +150,6 @@ return function(a)
 				b:copy(line, 16, U.navy)
 				b:row(1, U.hair)
 			end
-		elseif a.state.me.owner then
-			settings(b, f)
-			return
 		end
 		f:primary("Minimize", a.close, U.navy)
 	end

@@ -81,14 +81,14 @@ return function(a)
 		if #a.state.queue == 0 then
 			b:copy("No one is waiting. Guests can also walk up to an open table and take a seat.")
 		end
-		if #a.state.queue > 0 and me.shift ~= "Host" and me.eligible then
-			b:primary("Start a host shift", function()
+		if #a.state.queue > 0 and me.shift == "Guest" and me.eligible then
+			b:primary("Clock in to seat parties", function()
 				a.go("Shift")
 			end, U.white)
 		end
 		local selected
 		for i, entry in a.state.queue do
-			local canAssign = me.shift == "Host" and entry.id ~= a.player.UserId
+			local canAssign = me.shift ~= "Guest" and entry.id ~= a.player.UserId
 			local active = canAssign and entry.id == a.party
 			if active then
 				selected = entry
@@ -301,7 +301,7 @@ return function(a)
 		local desk = current()
 		local permitted = desk
 			and desk.status == "Seated"
-			and (desk.userId == a.player.UserId or a.state.me.shift == "Server")
+			and (desk.userId == a.player.UserId or a.state.me.shift ~= "Guest")
 		b:heading(desk and ("Table " .. desk.id .. "    /    " .. (desk.guest or desk.status)) or "Your selections")
 		if #a.cart == 0 then
 			b:copy("Pick a dish from the menu to start a ticket.")
@@ -318,8 +318,12 @@ return function(a)
 			a.note = v
 		end)
 		if not permitted then
-			b:copy("Take a seat to send your order. To order for another party, start a server shift.")
-			if a.state.me.shift ~= "Server" then
+			b:copy(
+				if a.state.me.eligible
+					then "Take a seat to send your order. Clock in to order for another party."
+					else "Take a seat to send your order."
+			)
+			if a.state.me.shift == "Guest" and a.state.me.eligible then
 				b:primary("Visit staff room", function()
 					a.go("Shift")
 				end, U.white)
@@ -383,7 +387,7 @@ return function(a)
 		end
 		local me = a.state.me
 		local own = d.userId == a.player.UserId
-		local staff = me.shift == "Server"
+		local staff = me.shift ~= "Guest"
 		local t = a.ticket(d.ticket)
 		b:card(
 			d.guest or (d.vip and "VIP balcony" or "Walk-in table"),
@@ -476,7 +480,9 @@ return function(a)
 			end
 		end
 		if
-			not staff and (d.status == "Needs Cleaning" or (not own and (d.status == "Seated" or d.status == "Served")))
+			me.eligible
+			and not staff
+			and (d.status == "Needs Cleaning" or (not own and (d.status == "Seated" or d.status == "Served")))
 		then
 			table.insert(actions, {
 				"Staff room",

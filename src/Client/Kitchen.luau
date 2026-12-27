@@ -62,10 +62,6 @@ return function(a)
 					a.send("Serve", { tableId = t.tableId }, a.close)
 				end)
 			end
-		elseif t.stage == "Ready" and me.shift ~= "Server" then
-			b:primary("Switch to server for pickup", function()
-				a.go("Shift")
-			end, U.white)
 		elseif t.stage == "Ready" then
 			b:primary("Pick up at the counter", function()
 				a.send("Pickup", { ticketId = t.id }, function()
@@ -74,13 +70,6 @@ return function(a)
 					end
 				end)
 			end)
-		elseif labels[t.stage] and me.shift ~= "Chef" then
-			if t.started and t.duration then
-				gauge(a, b, t)
-			end
-			b:primary("Switch to chef to cook", function()
-				a.go("Shift")
-			end, U.white)
 		elseif labels[t.stage] then
 			if t.started and t.duration then
 				gauge(a, b, t)
@@ -102,20 +91,18 @@ return function(a)
 	local function display(b, f)
 		local station = if a.route == "Station" then a.station else nil
 		if a.state.me.shift == "Guest" then
-			b:copy("Clock in to start cooking and serving.")
+			b:copy(
+				if a.state.me.eligible
+					then "Clock in to start cooking and serving."
+					else "The kitchen opens to staff ranked Trainee and above."
+			)
 			f:primary("Go to staff room", function()
 				a.go("Shift")
 			end)
 			return
 		end
 		local count = 0
-		if station == "Wash" and a.state.me.shift ~= "Server" then
-			b:copy("Servers clear tables and wash dishes.")
-			f:primary("Switch to server", function()
-				a.go("Shift")
-			end, U.gold)
-			return "Dish pit"
-		elseif station == "Wash" then
+		if station == "Wash" then
 			for _, d in a.state.tables do
 				if d.status == "Needs Cleaning" then
 					count += 1
@@ -173,13 +160,41 @@ return function(a)
 	a.pages.KDS = display
 	a.pages.Station = display
 
+	local function refresh()
+		a.send("Career", { verb = "Refresh" })
+	end
+	local joining = false
+	local function joinGroup()
+		if joining then
+			return
+		end
+		joining = true
+		local ok, status = pcall(function()
+			return game:GetService("GroupService"):PromptJoinAsync(a.state.settings.groupId)
+		end)
+		joining = false
+		if not ok or not status then
+			a.toast("Roblox couldn’t open the group. Try again shortly.", "Error")
+		elseif status.Name == "JoinRequestPending" then
+			a.toast("The group has your request.")
+		elseif status.Name == "Joined" or status.Name == "AlreadyMember" then
+			refresh()
+		end
+	end
+
 	function a.pages.Shift(b, f)
 		local me = a.state.me
+		local onDuty = me.shift ~= "Guest"
 		local title = b:row(98, U.navy)
 		U.bookplate(title, b.w, 98)
 		local space = b.w - 153
-		U.fit(U.label(title, 15, 12, space, 20, (me.groupRole or me.role):upper(), 14, U.gold, U.bold), 11, 14)
-		U.fit(U.label(title, 15, 32, space, 31, me.badge, 28, U.paper, U.serif), 14, 28)
+		local status = if me.practice
+			then "IN TRAINING"
+			elseif onDuty then "ON DUTY"
+			elseif me.eligible then "OFF DUTY"
+			else "GUEST ACCESS"
+		U.fit(U.label(title, 15, 11, space, 18, status, 14, U.gold, U.bold), 11, 14)
+		U.fit(U.label(title, 15, 30, space, 34, me.groupRole, 29, U.paper, U.serif), 15, 29)
 		U.fit(
 			U.label(
 				title,
@@ -195,63 +210,70 @@ return function(a)
 			11,
 			15
 		)
-		local target = a.config.ServiceGrades[me.career.grade + 1]
-		if target then
-			b:copy(
-				"Next title   " .. target.title .. "     " .. math.max(0, target.points - me.points) .. " points left",
-				15,
-				U.navy,
-				U.medium
-			)
-			b:bar(me.points / target.points)
-		end
-		local jobDescriptions = {
-			Host = "Meet parties at the podium and assign tables.",
-			Server = "Take orders, carry trays and clear the tables.",
-			Chef = "Prep and cook each ticket, then plate it for pickup.",
-		}
-		if not me.eligible then
-			b:copy("Clocking in requires a staff rank in the restaurant group.")
-		end
-		for _, role in { "Host", "Server", "Chef" } do
-			if not me.jobs[role] then
-				b:card(role, jobDescriptions[role], "Training", function()
-					a.go("Careers")
-				end, U.white)
-			elseif me.shift == role then
-				b:card(role, jobDescriptions[role], "On duty", nil, U.sea)
+		if me.practice then
+			b:copy("You're in a training session. Finish or leave practice to return to service.")
+		elseif me.eligible then
+			b:primary(onDuty and "Clock out" or "Clock in", function()
+				a.send("Shift", { onDuty = not onDuty })
+			end, onDuty and U.white or U.gold)
+			if onDuty then
+				b:copy("You can seat parties, take orders, work the kitchen and deliver plates.")
+				b:actions({
+					{
+						"Host stand",
+						function()
+							a.go("Host")
+						end,
+						U.navy,
+					},
+					{
+						"Kitchen tickets",
+						function()
+							a.go("KDS")
+						end,
+						U.navy,
+					},
+				})
 			else
-				b:card(role, jobDescriptions[role], me.shift == "Guest" and "Clock in" or "Switch", function()
-					a.send("Shift", { role = role })
-				end)
+				b:copy("Clock in to work anywhere from the host stand to the kitchen.")
+			end
+		else
+			b:copy("Shifts open at Trainee rank in the Atlantic Roblox group.")
+		end
+		b:heading("Group access")
+		b:card("Rank    " .. me.groupRole, "Roblox group " .. a.state.settings.groupId, "Check role", refresh, U.white)
+		if me.groupRole == "Guest" then
+			b:primary("Join group", joinGroup, U.gold)
+		end
+		if me.admin then
+			b:primary("Management", function()
+				a.go("Admin")
+			end, U.white)
+		end
+		local team = {}
+		for _, p in a.state.players do
+			if p.shift ~= "Guest" then
+				table.insert(team, p.name .. "  (" .. p.role .. ")")
 			end
 		end
-		b:primary("Training and promotions", function()
-			a.go("Careers")
-		end, U.navy)
-		if me.shift ~= "Guest" then
-			b:primary("End shift", function()
-				a.send("Shift", { role = "Guest" })
-			end, U.white)
-			f:actions({
-				{
-					"Host stand",
-					function()
-						a.go("Host")
-					end,
-				},
-				{
-					"Kitchen tickets",
-					function()
-						a.go("KDS")
-					end,
-					U.gold,
-				},
-			})
-		else
-			f:primary("Back to Atlantic", function()
-				a.go("Home")
-			end, U.navy)
-		end
+		b:heading("On duty now")
+		b:copy(#team > 0 and table.concat(team, "\n") or "No one has clocked in yet.")
+		f:actions({
+			{
+				"Guest book",
+				function()
+					a.go("Home")
+				end,
+				U.white,
+			},
+			{
+				"Staff training",
+				function()
+					a.trainingStation = nil
+					a.go("Careers")
+				end,
+				U.navy,
+			},
+		})
 	end
 end

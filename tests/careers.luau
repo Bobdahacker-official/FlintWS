@@ -1,80 +1,89 @@
--- Drive the production dispatcher. Refill only the transport bucket between
--- long exercises. The training and review limits remain in effect.
-return function(ctx, services, send, user, supervisor, staff)
-	local person = user(86, "LineCook")
+-- Exercise the real remote dispatcher with simulated positions at each counter.
+return function(ctx, services, send, user, manager)
 	local players = services.Players
-	players.PlayerAdded.fire(person)
-	local function career(player, verb, fields)
-		ctx.profiles[player].rates.requests = nil
-		local payload = fields or {}
-		payload.verb = verb
-		return send(player, "Career", payload)
+	local trainee, worker, top, customer = user(86, "Morgan"), user(87, "Avery"), user(88, "Riley"), user(89, "Quinn")
+	local roster = { trainee, worker, top, customer }
+	for _, person in roster do
+		players.PlayerAdded.fire(person)
 	end
-	local function answer(course)
-		local p = ctx.profiles[person]
-		for i = 1, 3 do
-			local lesson = p.lesson
-			assert(lesson.course == course and lesson.index == i)
-			local response = career(person, "Answer", { token = lesson.token, choice = p.answer })
-			assert(response.ok, response.message)
-			assert(not response.state.me.answer)
-			assert(not career(person, "Answer", { token = lesson.token, choice = 1 }).ok)
+	local p = ctx.profiles[trainee]
+	assert(p.role == "Trainee" and ctx.profiles[worker].role == "Worker")
+	assert(ctx.profiles[top].role == "Top Management" and ctx.profiles[top].admin)
+	assert(ctx.profiles[customer].role == "Customer" and not ctx.profiles[customer].eligible)
+	ctx.trainingSpots = { Training = 1, Welcome = 2, Order = 3, Serve = 4 }
+	ctx.near = function(person, part, distance)
+		return person.location == part and distance == 9
+	end
+	local trays = {}
+	ctx.extras.carry = function(person, items)
+		trays[person] = items
+	end
+	local function act(actor, verb, fields)
+		-- Reset the network bucket only. Application-specific cooldowns stay active.
+		ctx.profiles[actor].rates.requests = nil
+		local data = table.clone(fields or {})
+		data.verb = verb
+		return send(actor, "Career", data).ok
+	end
+	for _, person in roster do
+		person.location = 1
+	end
+	assert(not act(worker, "Open") and not act(trainee, "Open"))
+	assert(not act(manager, "Open"))
+	manager.location = 1
+	assert(act(manager, "Open") and ctx.leader == manager)
+	assert(not act(top, "Open") and not act(customer, "Join"))
+	trainee.location = 2
+	assert(not act(trainee, "Join"))
+	trainee.location = 1
+	assert(act(trainee, "Join") and p.practice.stage == "Waiting")
+	assert(not send(trainee, "Shift", { onDuty = true }).ok)
+	assert(not send(trainee, "Queue", { size = 1 }).ok)
+	local function exercise()
+		local attempt = p.practice.attempt
+		local row = { id = p.id, attempt = attempt, main = "salmon", drink = "tea" }
+		assert(not act(top, "Call", row) and not act(trainee, "Pass", row))
+		assert(act(manager, "Call", row) and not act(manager, "Pass", row))
+		trainee.location = 1
+		assert(not act(trainee, "Greet", row))
+		trainee.location = 2
+		assert(act(trainee, "Greet", row))
+		assert(not act(manager, "Assign", { id = p.id, attempt = attempt, main = "cake", drink = "tea" }))
+		assert(act(manager, "Assign", row))
+		assert(not act(trainee, "Ticket", row))
+		trainee.location = 3
+		assert(act(trainee, "Ticket", { attempt = attempt, main = "cod", drink = "tea" }))
+		assert(p.practice.errors == 1 and not trays[trainee])
+		assert(act(trainee, "Ticket", row) and trays[trainee][1] == "salmon")
+		assert(not p.tray and not next(ctx.tickets))
+		assert(not act(trainee, "Deliver", row))
+		trainee.location = 4
+		assert(act(trainee, "Deliver", row) and not trays[trainee] and p.practice.stage == "Review")
+		return row
+	end
+	local first = exercise()
+	assert(act(manager, "Retry", first))
+	assert(p.practice.attempt ~= first.attempt and not act(manager, "Call", first))
+	local second = exercise()
+	assert(act(manager, "Pass", second) and not p.practice)
+	assert(not act(manager, "Pass", second) and p.role == "Trainee" and not p.admin)
+	assert(not act(trainee, "End") and act(manager, "End"))
+	players.PlayerRemoving.fire(trainee)
+	players.PlayerAdded.fire(trainee)
+	local history = ctx.profiles[trainee].career.history
+	assert(
+		#history == 2
+			and history[1].result == "Passed"
+			and history[2].result == "Retry"
+			and history[1].trainer == manager.Name
+	)
+	assert(act(top, "Open") and act(worker, "Join"))
+	players.PlayerRemoving.fire(top)
+	assert(not ctx.training and not ctx.profiles[worker].practice)
+	for _, person in roster do
+		if ctx.profiles[person] then
+			players.PlayerRemoving.fire(person)
 		end
 	end
-	local p = ctx.profiles[person]
-	assert(not p.eligible and not p.admin and not p.jobs.Host)
-	assert(not career(person, "Start", { job = "Chef" }).ok)
-	assert(career(person, "Start", { job = "Application" }).ok)
-	assert(career(person, "Answer", { token = p.lesson.token, choice = p.answer % 3 + 1 }).ok and not p.career.applied)
-	assert(career(person, "Start", { job = "Application" }).ok)
-	answer("Application")
-	assert(p.career.applied)
-	assert(not career(person, "Class", { job = "Server" }).ok)
-	assert(career(supervisor, "Class", { job = "Server" }).ok)
-	assert(career(person, "Join").ok and p.attending)
-	answer("Server")
-	assert(p.career.certified.Server)
-	assert(staff.row(ctx, p, true).passed and not staff.row(ctx, p, false).passed)
-	assert(not send(person, "Shift", { role = "Server" }).ok)
-	assert(career(supervisor, "End").ok and not p.attending and not ctx.training)
-	local previous = services.GroupService.GetRolesInGroupAsync
-	services.GroupService.GetRolesInGroupAsync = function(self, id, group)
-		if id == 86 then
-			return { Roles = { { Rank = 1 }, { Rank = 5 } } }
-		end
-		return previous(self, id, group)
-	end
-	assert(career(person, "Refresh").ok and p.eligible and p.jobs.Server)
-	assert(not p.jobs.Chef and not p.admin and p.rank == 5)
-	p.rates.Shift = nil
-	assert(not send(person, "Shift", { role = "Chef" }).ok)
-	p.rates.Shift = nil
-	assert(send(person, "Shift", { role = "Server" }).ok)
-	assert(not career(person, "Request").ok)
-	p.career.counts.Server = 1
-	ctx.award(person, 20)
-	assert(career(person, "Request").ok)
-	local target = { id = 86, grade = 0 }
-	assert(not career(person, "Approve", target).ok)
-	assert(career(supervisor, "Approve", target).ok)
-	assert(not career(supervisor, "Approve", target).ok)
-	assert(p.badge == "Colleague" and not p.admin)
-	players.PlayerRemoving.fire(person)
-	players.PlayerAdded.fire(person)
-	p = ctx.profiles[person]
-	assert(p.career.applied and p.jobs.Server and p.badge == "Colleague" and p.career.counts.Server == 1)
-	assert(career(person, "Start", { job = "Chef" }).ok)
-	answer("Chef")
-	assert(p.jobs.Chef)
-	p.points = 160
-	p.career.counts.Server = 3
-	assert(not career(person, "Collect").ok)
-	p.career.counts.Chef = 3
-	assert(career(person, "Collect").ok and p.badge == "Senior")
-	assert(not p.admin and p.groupRole == "Trainee" and p.rank == 5)
-	assert(career(person, "Start", { job = "Host" }).ok)
-	answer("Host")
-	assert(p.jobs.Host)
-	players.PlayerRemoving.fire(person)
-	print("Applications, class attendance, restricted jobs, certificates, reviews and independent promotions passed")
+	print("Pier training passed: group access, positions, register, tray, retry, review, persistence and trainer exit")
 end

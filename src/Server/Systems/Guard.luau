@@ -56,7 +56,13 @@ function Guard.character(ctx, player, character)
 				stand(character)
 				return
 			end
-			if desk.status == "Available" and not p.tableId and p.shift == "Guest" and not p.jailed then
+			if
+				desk.status == "Available"
+				and not p.tableId
+				and p.shift == "Guest"
+				and not p.jailed
+				and not p.practice
+			then
 				local ok, msg = Service.Seat(ctx, player, p, { userId = p.id, tableId = id })
 				ctx.notice(player, msg)
 				if ok then
@@ -200,6 +206,9 @@ local function bindPrompt(ctx, prompt)
 	if not part then
 		return
 	end
+	if action == "Training" then
+		ctx.trainingSpots[id] = part
+	end
 	if action == "Tip" then
 		ctx.till = part
 	end
@@ -224,11 +233,11 @@ local function bindPrompt(ctx, prompt)
 			return
 		end
 		if action == "Admin" and not p.admin then
-			ctx.notice(player, "The management terminal is for supervisors.")
+			ctx.notice(player, "The terminal is for Management and above.")
 			return
 		end
 		if action == "Security" and not p.security then
-			ctx.notice(player, "Ask a supervisor to check the cameras.")
+			ctx.notice(player, "Ask Management to check the cameras.")
 			return
 		end
 		ctx.event:FireClient(player, "Prompt", { action = action, id = id })
@@ -241,6 +250,7 @@ function Guard.bind(ctx)
 	end
 	Physics:CollisionGroupSetCollidable(group, group, false)
 	ctx.zones, ctx.markers, ctx.stations, ctx.tops, ctx.seats = {}, {}, {}, {}, {}
+	ctx.trainingSpots = {}
 	ctx.maxParty = 1
 	for _, part in workspace.Atlantic:GetDescendants() do
 		if part:IsA("ProximityPrompt") then

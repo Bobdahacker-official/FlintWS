@@ -7,7 +7,6 @@ local Storage = {}
 local job = HttpService:GenerateGUID(false)
 local stores, memory = {}, {}
 local fallback = false
-local founderStore = "AtlanticRestaurant_FounderSetup_v1"
 local leaseSeconds = 180
 local function request(name, key, update)
 	local failure
@@ -24,7 +23,7 @@ local function request(name, key, update)
 			return true, value
 		end
 		local ok, value = pcall(function()
-			local path = name == "FounderSetup" and founderStore or "AtlanticRestaurant_" .. name .. "_v1"
+			local path = "AtlanticRestaurant_" .. name .. "_v1"
 			local store = stores[name] or DataStoreService:GetDataStore(path)
 			stores[name] = store
 			if update then
@@ -48,35 +47,6 @@ local function request(name, key, update)
 	end
 	warn("Atlantic Restaurant storage", name, failure)
 	return false, nil
-end
-
--- Record the first admission atomically, including disconnects during setup.
-function Storage.firstVisit(userId)
-	local token = HttpService:GenerateGUID(false)
-	local ok, value = request("FounderSetup", tostring(userId), function(old)
-		if type(old) == "table" and old.token == token then
-			return old
-		end
-		if old then
-			return nil
-		end
-		return { joined = os.time(), job = job, token = token }
-	end)
-	return ok and value ~= nil
-end
-
-function Storage.loadSettings()
-	return request("Settings", "restaurant")
-end
-
-function Storage.saveSettings(settings, version)
-	local ok, updated = request("Settings", "restaurant", function(old)
-		if (old and old.version or 0) ~= version then
-			return nil
-		end
-		return { settings = settings, version = version + 1 }
-	end)
-	return ok and updated ~= nil
 end
 
 function Storage.open(userId)
@@ -113,12 +83,7 @@ function Storage.save(profile, release)
 		points = profile.points,
 		tips = profile.tips,
 		preferences = table.clone(profile.preferences),
-		career = profile.career and {
-			applied = profile.career.applied,
-			grade = profile.career.grade,
-			certified = table.clone(profile.career.certified),
-			counts = table.clone(profile.career.counts),
-		},
+		career = { history = table.clone(profile.career and profile.career.history or {}) },
 		updated = os.time(),
 	}
 	local ok, result = request("Profiles", tostring(profile.id), function(old)

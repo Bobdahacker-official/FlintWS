@@ -1,3 +1,4 @@
+import { preview } from "./vm.js";
 import "./style.css";
 import {
   createIcons,
@@ -202,7 +203,7 @@ function render() {
   else if (page === "Guide")
     main.innerHTML = section(
       "Build guide",
-      `<article class="max-w-3xl space-y-5"><h3>01　Choose a starting point</h3><p>Quantz customizes the Alpine Linux 3.22.8 virtual x86-64 live image. Glacier runs offline. For desktops or extra packages, connect a wired DHCP adapter on eth0 before boot. These packages install into RAM on each boot from Alpine repositories.</p><h3>02　Build in your browser</h3><p>The builder downloads a 65 MiB base ISO, checks SHA-256, then adds your configuration as an Alpine overlay. Export JSON to keep a portable copy. A share link includes the entire recipe.</p><h3>03　Boot a virtual machine</h3><p>Attach the ISO as a virtual optical drive. Give graphical sessions 4–8 GB RAM and a compatible virtual display. Boot from CD. Log in locally as root without a password. Keep the VM isolated. This live environment uses temporary storage and has no disk installer.</p><code>qemu-system-x86_64 -m 4096 -cdrom glacier.iso -boot d</code><p>Inspect /etc/quantz.json and /var/log/quantz.log for settings and package installation logs.</p><h3>04　Publish a remix</h3><p>Save private versions in Library. Publish replaces your single public showcase slot. Opening another recipe copies it into your local draft.</p><a href="https://github.com/Bobdahacker-official/FlintWS/tree/quantz-linux">Source on GitHub ↗</a></article>`,
+      `<article class="max-w-3xl space-y-5"><h3>01　Choose a starting point</h3><p>Quantz customizes the Alpine Linux 3.22.8 virtual x86-64 live image. Glacier runs offline. For desktops or extra packages, connect a wired DHCP adapter on eth0 before boot. These packages install into RAM on each boot from Alpine repositories.</p><h3>02　Build in your browser</h3><p>The builder downloads a 65 MiB base ISO, checks SHA-256, then adds your configuration as an Alpine overlay. Export JSON to keep a portable copy. A share link includes the entire recipe.</p><h3>03　Boot a virtual machine</h3><p>Attach the ISO as a virtual optical drive. Give graphical sessions 4–8 GB RAM and a compatible virtual display. Boot from CD. Log in locally as root without a password. Keep the VM isolated. Choose Boot in browser for an isolated 32-bit x86 console with a downloadable matching ISO. Use Build ISO for x86-64.</p><code>qemu-system-x86_64 -m 4096 -cdrom glacier.iso -boot d</code><p>Inspect /etc/quantz.json and /var/log/quantz.log for settings and package installation logs.</p><h3>04　Install to disk</h3><p>Attach a blank disk of at least 8 GiB and connect wired DHCP. Boot the ISO and run <code>quantz-install</code> as root. Select the disk by name. Installation erases its entire contents. Set a root password and confirm the final prompt, then shut down and eject the ISO before booting the installed system.</p><h3>05　Publish a remix</h3><p>Save private versions in Library. Publish replaces your single public showcase slot. Opening another recipe copies it into your local draft.</p><a href="https://github.com/Bobdahacker-official/FlintWS/tree/quantz-linux">Source on GitHub ↗</a></article>`,
     );
   else
     main.innerHTML =
@@ -232,7 +233,7 @@ function packages(q = "") {
 function summary() {
   localStorage.draft = JSON.stringify(r);
   $("#summary").innerHTML =
-    `<h3 class="truncate">${esc(r.name)}</h3><p class="my-3">Alpine 3.22.8 · x86_64<br>${r.desktop} · ${r.apps.length} added packages<br>65 MiB · Live ISO</p><p class="mb-5 text-sm">${online() ? "Requires wired DHCP at boot for package installation." : "Offline capable."} Changes reset on reboot.</p>${btn("build", busy ? "Building…" : "Build ISO", "download", "primary w-full")}`;
+    `<h3 class="truncate">${esc(r.name)}</h3><p class="my-3">Alpine 3.22.8 · x86_64<br>${r.desktop} · ${r.apps.length} added packages<br>65 MiB · Live ISO</p><p class="mb-5 text-sm">${online() ? "Requires wired DHCP at boot for package installation." : "Offline capable."} Run quantz-install to install to disk.</p>${btn("build", busy ? "Building…" : "Build ISO", "download", "primary w-full")}${btn("preview", "Boot in browser", "monitor", "btn w-full mt-3")}`;
   icons();
 }
 const online = () =>
@@ -343,6 +344,7 @@ document.onclick = async (e) => {
       notice(
         "Use a name starting with a letter or digit and a lowercase hostname starting with a letter.",
       );
+    else if (a === "preview") await preview(r, dialog, modal, download);
     else if (a === "export")
       download(JSON.stringify(r, null, 2), r.host + ".json");
     else if (a === "share") {
@@ -377,7 +379,7 @@ document.onclick = async (e) => {
           "ISO assembled",
           '<p class="mb-4">Boot ' +
             config.host +
-            ".iso in an x86-64 VM. Log in as root with no password. See Guide for setup.</p>SHA-256<br><code>" +
+            ".iso in an x86-64 VM. Log in as root with no password. Run quantz-install to install to a blank disk.</p>SHA-256<br><code>" +
             sum +
             "</code>",
         );

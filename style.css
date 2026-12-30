@@ -323,3 +323,28 @@ code {
     transition: none !important;
   }
 }
+dialog.machine {
+  width: min(850px, 96vw);
+}
+#display {
+  background: black;
+  min-height: 260px;
+  padding: 6px;
+  overflow: auto;
+  border-radius: 6px;
+  margin-bottom: 12px;
+}
+#display:focus {
+  outline: 1px solid var(--lime);
+}
+#display > div {
+  white-space: pre;
+  font: clamp(7px, 1.65vw, 15px)/1.12 monospace;
+}
+#display canvas {
+  max-width: 100%;
+  height: auto !important;
+}
+#controls[hidden] {
+  display: none;
+}

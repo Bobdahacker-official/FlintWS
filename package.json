@@ -8,7 +8,8 @@
     "build": "vite build && node base.js",
     "dev": "vite",
     "boot": "bash boot-test.sh",
-    "smoke": "node smoke.mjs"
+    "smoke": "node smoke.mjs",
+    "vm": "node vm-test.mjs"
   },
   "keywords": [],
   "author": "",
@@ -23,6 +24,7 @@
     "playwright": "^1.66.1",
     "prettier": "^3.10.3",
     "tailwindcss": "^4.3.5",
+    "v86": "^0.5.553",
     "vite": "^8.4.6"
   }
 }

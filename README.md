@@ -17,3 +17,13 @@ Use Node 24+, npm ci, npm test, npm run build and npx vite preview. Set LOCAL_IS
 Deploy the quantz-linux branch with Vercel's Vite preset and attach a private Blob store for /api/state. The server reads BLOB_READ_WRITE_TOKEN from the deployment environment. Keep the token server-side. Plain Vite preview serves only the client. Accounts use scrypt and seven-day HttpOnly cookies. Library saves retain the latest 30 versions. Each account has one public recipe. The current gallery fetches up to 60 entries.
 
 Alpine source packages and licenses are available via https://gitlab.alpinelinux.org/alpine/aports and https://pkgs.alpinelinux.org/.
+
+## Browser console
+
+Choose Boot in browser to assemble an Alpine x86 companion ISO from the active recipe. The v86 emulator uses 512 MiB RAM and loads the pinned x86 kernel and initramfs directly with that ISO attached. Its console has no external network or writable hard disk. Use the offline Glacier preset for the fastest start. Click the screen to type. Closing the window destroys guest memory. The dialog can also download the matching x86 ISO. The standard download stays x86-64.
+
+For offline builds supply both LOCAL_ISO and LOCAL_X86. To test in Chromium run node vm-test.mjs against a running preview. The emulator is [v86](https://github.com/copy/v86) (BSD-2-Clause, see /v86-license.txt). Firmware images come from the [v86 BIOS directory](https://github.com/copy/v86/tree/master/bios), including [SeaBIOS](https://www.seabios.org/) and VGA firmware.
+
+## Permanent installation
+
+Attach an empty virtual disk of at least 8 GiB, connect wired networking and boot the live image. Log in as root, run quantz-install, review the device list and type the target name. The installer asks for an exact erase phrase and a root password before Alpine setup-disk formats the entire selected disk in sys mode. Cancel at the target prompt to leave disks untouched. Eject the ISO after shutdown. Never select a disk containing data you need.

@@ -4,9 +4,11 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "node test.mjs",
     "build": "vite build && node base.js",
-    "dev": "vite"
+    "dev": "vite",
+    "boot": "bash boot-test.sh",
+    "smoke": "node smoke.mjs"
   },
   "keywords": [],
   "author": "",

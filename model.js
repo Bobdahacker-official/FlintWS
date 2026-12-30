@@ -1,8 +1,8 @@
 export const desktops = ["Console", "Xfce", "MATE", "LXQt"];
 export const apps =
-  "git curl nano vim tmux htop bash python3 nodejs npm gcc make g++ go rust cargo neovim fish ripgrep jq rsync firefox chromium gimp inkscape libreoffice vlc audacity blender fastfetch btop openssh-client tcpdump bind-tools nmap-ncat mc zip unzip"
-    .replace(" nmap-ncat", "")
-    .split(" ");
+  "git curl nano vim tmux htop bash python3 nodejs npm gcc make g++ go rust cargo neovim fish ripgrep jq rsync firefox chromium gimp inkscape libreoffice vlc audacity blender fastfetch btop openssh-client-default tcpdump bind-tools mc zip unzip".split(
+    " ",
+  );
 export const colors = [
   "#bcfa65",
   "#80ceff",

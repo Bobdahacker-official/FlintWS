@@ -1,0 +1,325 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter/index.css";
+@theme {
+  --font-sans: "Inter Variable", sans-serif;
+}
+:root {
+  color-scheme: dark;
+  --lime: #bdfa72;
+  background: #0e100f;
+  color: #f3f5ef;
+  font:
+    15px "Inter Variable",
+    sans-serif;
+}
+body {
+  min-height: 100vh;
+}
+header {
+  border-bottom: 1px solid #ffffff17;
+}
+nav,
+section {
+  width: min(1180px, 90%);
+  margin: auto;
+}
+nav,
+.row,
+button,
+a,
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+nav {
+  height: 78px;
+  gap: 28px;
+}
+.brand {
+  font-size: 22px;
+  letter-spacing: -1.2px;
+  font-weight: 710;
+  color: white;
+  margin-right: 24px;
+}
+.brand svg {
+  width: 34px;
+  height: 34px;
+  color: var(--lime);
+}
+button,
+a {
+  cursor: pointer;
+  color: #b1b6b1;
+  font-size: 14px;
+  font-weight: 510;
+  transition: 0.2s;
+}
+button:hover,
+a:hover,
+.active {
+  color: white;
+}
+button:active {
+  transform: scale(0.97);
+}
+svg {
+  width: 17px;
+  height: 17px;
+}
+.btn,
+.primary {
+  padding: 12px 18px;
+  border: 1px solid #ffffff26;
+  border-radius: 8px;
+  justify-content: center;
+  color: white;
+  white-space: nowrap;
+  background: #ffffff04;
+}
+.btn:hover,
+.card:hover {
+  border-color: #ffffff66;
+  background: #ffffff09;
+}
+.primary {
+  background: var(--lime);
+  color: #102007;
+  font-weight: 640;
+  border-color: transparent;
+}
+.primary:hover {
+  background: #ceff93;
+  color: black;
+  transform: translateY(-2px);
+}
+.hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-bottom: 1px solid #ffffff17;
+  background:
+    radial-gradient(ellipse at 74% 60%, #1d2915, transparent 54%), #101210;
+}
+.hero:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(#bffa7233 0.8px, transparent 1px) 0 0/22px 22px;
+  mask-image: linear-gradient(90deg, transparent 12%, black);
+}
+.hero section {
+  position: relative;
+  padding: 88px 0 94px;
+}
+.hero canvas {
+  position: absolute;
+  right: -8%;
+  top: 0;
+  width: 67%;
+  height: 100%;
+  mask-image:
+    linear-gradient(90deg, transparent, black 27%, black 88%, transparent),
+    linear-gradient(transparent, black 15%, black 76%, transparent);
+  mask-composite: intersect;
+  pointer-events: none;
+}
+h1 {
+  font-size: clamp(56px, 6.6vw, 96px);
+  letter-spacing: -0.078em;
+  line-height: 1.06;
+  font-weight: 610;
+  margin: 21px 0;
+}
+h1 span,
+.accent {
+  color: var(--lime);
+}
+p {
+  color: #a8ada7;
+  line-height: 1.65;
+}
+.hero p {
+  font-size: 18px;
+  max-width: 450px;
+  letter-spacing: -0.32px;
+}
+.hero .row {
+  margin-top: 32px;
+  gap: 14px;
+}
+.hero button {
+  padding: 15px 22px;
+  font-size: 15px;
+}
+small {
+  font:
+    12px ui-monospace,
+    monospace;
+  text-transform: uppercase;
+  letter-spacing: 1.45px;
+  color: var(--lime);
+}
+h2 {
+  font-size: 30px;
+  letter-spacing: -1.3px;
+  font-weight: 570;
+}
+h3 {
+  font-size: 20px;
+  font-weight: 590;
+  letter-spacing: -0.7px;
+}
+.card,
+article,
+dialog {
+  border-radius: 13px;
+  border: 1px solid #ffffff1c;
+  background: #161917;
+  overflow: hidden;
+}
+.card {
+  display: block;
+  text-align: left;
+  transition: 0.27s;
+  color: white;
+  width: 100%;
+}
+.card:hover {
+  transform: translateY(-4px);
+}
+.card canvas {
+  width: 100%;
+  aspect-ratio: 2.9;
+  image-rendering: pixelated;
+}
+.card p {
+  margin-top: 6px;
+  font-size: 14px;
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+article,
+dialog {
+  padding: 25px;
+}
+dialog {
+  margin: auto;
+  width: min(430px, 94%);
+  color: white;
+  max-height: 90vh;
+  overflow: auto;
+}
+dialog::backdrop {
+  background: #050705c9;
+  backdrop-filter: blur(6px);
+}
+main,
+dialog[open] {
+  animation: appear 0.4s ease;
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(9px);
+  }
+}
+label {
+  display: block;
+  font-size: 14px;
+  color: #c6cbc6;
+  margin: 17px 0;
+}
+input,
+select {
+  display: block;
+  background: #0e100f;
+  border: 1px solid #ffffff26;
+  border-radius: 7px;
+  padding: 11px;
+  width: 100%;
+  margin-top: 7px;
+  color: white;
+}
+input:focus,
+select:focus {
+  outline: 1px solid var(--lime);
+}
+input[type="checkbox"] {
+  width: 18px;
+  accent-color: var(--lime);
+  margin: 0;
+}
+.chosen {
+  border-color: var(--lime);
+  color: var(--lime);
+  background: #bdfa720a;
+}
+aside {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 14px 24px;
+  background: var(--lime);
+  color: black;
+  border-radius: 10px;
+  width: max-content;
+  max-width: 94%;
+  z-index: 10;
+}
+code {
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 760px) {
+  nav {
+    gap: 16px;
+    flex-wrap: wrap;
+    height: auto;
+    padding: 15px 0;
+  }
+  .brand {
+    margin: 0;
+  }
+  nav .links {
+    order: 3;
+    width: 100%;
+    justify-content: space-between;
+  }
+  .hero section {
+    padding: 45px 0 185px;
+  }
+  .hero canvas {
+    width: 115%;
+    height: 230px;
+    top: auto;
+    bottom: -24px;
+  }
+  .hero p {
+    font-size: 16px;
+  }
+  .hero button {
+    font-size: 13px;
+    padding: 13px;
+  }
+  .hero .row {
+    gap: 8px;
+  }
+  .hero h1 {
+    font-size: clamp(42px, 12vw, 72px);
+  }
+  h2 {
+    font-size: 24px;
+  }
+  article {
+    padding: 17px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

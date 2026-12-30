@@ -13,7 +13,7 @@ try {
   await p.goto(process.argv[2] || "http://localhost:4173");
   await p.getByText("Glacier", { exact: true }).click();
   await p.getByText("Boot in browser", { exact: true }).click();
-  for (let i = 0; i < 80; i++) {
+  for (let i = 0; i < 175; i++) {
     await p.waitForTimeout(2500);
     const t = (await p.locator("#display").innerText()).replace(/\s+/g, " ");
     console.log(await p.locator("#progress").innerText(), t.slice(-140));
@@ -31,7 +31,7 @@ try {
       process.exitCode = 0;
       break;
     }
-    if (i === 79) throw Error("Guest failed to reach login");
+    if (i === 174) throw Error("Guest failed to reach login");
   }
 } finally {
   await b.close();

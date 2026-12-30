@@ -348,3 +348,43 @@ dialog.machine {
 #controls[hidden] {
   display: none;
 }
+summary {
+  cursor: pointer;
+  font-size: 17px;
+  font-weight: 550;
+}
+summary::marker {
+  color: var(--lime);
+}
+textarea {
+  display: block;
+  border: 1px solid #ffffff24;
+  background: #0e100f;
+  border-radius: 8px;
+  width: 100%;
+  padding: 12px;
+  margin: 12px 0;
+}
+input[type="file"]::file-selector-button {
+  color: var(--lime);
+  cursor: pointer;
+  margin-right: 12px;
+}
+#picked button,
+#packages button {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+  text-align: left;
+}
+#picked {
+  max-height: 190px;
+  overflow: auto;
+}
+#packages {
+  align-content: start;
+}
+#picked svg,
+#packages svg {
+  flex-shrink: 0;
+}

@@ -1,3 +1,5 @@
+import { items } from "./builder.js";
+import { attach } from "./media.js";
 import { build } from "./image.js";
 function engine() {
   if (window.V86) return Promise.resolve();
@@ -39,7 +41,7 @@ export async function preview(recipe, dialog, modal, download) {
       fetch("/x86.iso", { signal: abort.signal }).then((r) => r.arrayBuffer()),
       engine(),
     ]);
-    const iso = await build(buf, config, true);
+    const iso = await attach(await build(buf, config, true), items.slice());
     if (closed) return;
     status.textContent = "Starting BIOS…";
     // Kernel and initramfs extents belong to the checksum-locked Alpine x86 image.
@@ -58,7 +60,7 @@ export async function preview(recipe, dialog, modal, download) {
       },
       initrd: { buffer: iso.slice(8619 * 2048, 8619 * 2048 + 7598451).buffer },
       cmdline:
-        "modules=loop,squashfs,sd-mod,usb-storage console=ttyS0 console=tty0 nomodeset noapic acpi=off nokaslr earlyprintk=serial",
+        "init=/etc/quantz-preview.start modules=loop,squashfs,sd-mod,usb-storage console=ttyS0 console=tty0 nomodeset noapic acpi=off nokaslr earlyprintk=serial",
     });
     let line = "";
     vm.add_listener("serial0-output-byte", (x) => {

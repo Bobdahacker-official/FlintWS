@@ -43,7 +43,7 @@ export default async function handler(req, res) {
       req.headers.origin !== "https://" + req.headers.host
     )
       return fail("Invalid request", 403);
-    if (JSON.stringify(req.body).length > 4096)
+    if (JSON.stringify(req.body).length > 16384)
       return fail("Request too large");
     const { action, name, password, recipe, id } = req.body;
     const cookie = (value, seconds) =>

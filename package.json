@@ -9,7 +9,8 @@
     "dev": "vite",
     "boot": "bash boot-test.sh",
     "smoke": "node smoke.mjs",
-    "vm": "node vm-test.mjs"
+    "vm": "node vm-test.mjs",
+    "test:builder": "node builder-test.mjs"
   },
   "keywords": [],
   "author": "",

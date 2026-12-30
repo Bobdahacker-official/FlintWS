@@ -1,3 +1,5 @@
+import { personalize } from "./boot.js";
+import { environment } from "./environment.js";
 import { installer } from "./installer.js";
 import { gzipSync, strToU8 as bytes } from "fflate";
 import { valid } from "./model.js";
@@ -49,76 +51,38 @@ function tar(files) {
 }
 export function overlay(r) {
   if (!valid(r)) throw Error("Invalid configuration");
-  let gui = r.desktop !== "Console",
-    pkgs = [
-      ...r.apps,
-      ...(r.zone === "UTC" ? [] : ["tzdata"]),
-      ...(gui
-        ? [
-            "xorg-server",
-            "xf86-input-libinput",
-            "mesa-dri-gallium",
-            "font-dejavu",
-            "lightdm",
-            "lightdm-gtk-greeter",
-            "dbus",
-            "elogind",
-            "eudev",
-            ...{
-              Xfce: ["xfce4", "xfce4-terminal"],
-              MATE: ["mate-desktop-environment"],
-              LXQt: ["lxqt-desktop", "openbox"],
-            }[r.desktop],
-          ]
-        : []),
-    ];
+  const env = environment(r);
   let files = {
+    ...env.files,
     "usr/local/bin/quantz-install": "#!/bin/sh\nexec sh /etc/quantz-install\n",
     "etc/quantz-install": installer,
     "etc/profile.d/quantz.sh":
       "alias quantz-install='sh /etc/quantz-install'\n",
+    "etc/quantz-preview.start": `#!/bin/sh
+# Only selected by the emulator's kernel command line.
+hostname -F /etc/hostname
+sh /etc/quantz-media.start
+echo "Quantz ready: $(hostname)" >/dev/ttyS0
+echo "tty1::respawn:/sbin/getty 38400 tty1 linux" >/etc/inittab
+exec /sbin/init
+`,
     "etc/hostname": r.host + "\n",
     "etc/motd":
       "\n  " +
       r.name +
+      " " +
+      (r.version || "") +
+      "\n" +
+      (r.welcome || "") +
+      "\n" +
+      (r.author || "") +
       "  /  Quantz Linux\n  Run quantz-install for permanent installation\n  Setup log in /var/log/quantz.log\n\n",
     "etc/issue": r.name + " · Quantz Linux · live login as root\n",
     "etc/network/interfaces":
       "auto lo\niface lo inet loopback\n" +
       (r.dhcp ? "auto eth0\niface eth0 inet dhcp\n" : ""),
     "etc/quantz.json": JSON.stringify(r),
-    "etc/local.d/quantz.start": `#!/bin/sh
-if [ -f /etc/quantz-installed ]; then
-  echo 'Quantz Linux · installed' > /etc/issue
-  echo 'Quantz Linux' > /etc/motd
-  exit 0
-fi
-exec >/var/log/quantz.log 2>&1
-set -ex
-echo "Quantz ready: $(hostname)" >/dev/console
-${
-  pkgs.length
-    ? `for repo in main community; do echo "https://dl-cdn.alpinelinux.org/alpine/v3.22/$repo" >> /etc/apk/repositories; done
-apk add --no-cache ${pkgs.join(" ")}
-cp /usr/share/zoneinfo/${r.zone} /etc/localtime || true`
-    : ""
-}
-${
-  gui
-    ? `adduser -D live
-addgroup live video
-addgroup live input
-addgroup live audio
-mkdir -p /etc/lightdm/lightdm.conf.d
-printf '[Seat:*]\\nautologin-user=live\\nautologin-session=${{ Xfce: "xfce", MATE: "mate", LXQt: "lxqt" }[r.desktop]}\\n' > /etc/lightdm/lightdm.conf.d/50-quantz.conf
-setup-devd udev
-rc-service dbus start || true
-rc-update add dbus default
-rc-update add lightdm default
-rc-service lightdm start`
-    : ""
-}
-`,
+    "etc/local.d/quantz.start": "#!/bin/sh\n" + env.setup,
   };
   for (let service of [
     "sysinit/devfs",
@@ -168,5 +132,6 @@ export async function build(buf, r, x86 = false) {
   entry.set(bytes("Q.APKOVL.TAR.GZ;1"), 33);
   entry.set(bytes("q.apkovl.tar.gz"), 117);
   s.set(entry, 40960 + 686);
+  personalize(s, r);
   return s;
 }

@@ -1,3 +1,15 @@
+import {
+  items,
+  extras,
+  addFiles,
+  clearFiles,
+  mediaList,
+  size,
+} from "./builder.js";
+import { attach } from "./media.js";
+import { catalog } from "./catalog.js";
+import { packs } from "./model.js";
+import { environment } from "./environment.js";
 import { preview } from "./vm.js";
 import "./style.css";
 import {
@@ -94,7 +106,7 @@ const presets = [
   clock: true,
   color: colors[i],
 }));
-let r = presets[0],
+let r = structuredClone(presets[0]),
   state = {},
   gallery = [],
   page = "",
@@ -207,7 +219,7 @@ function render() {
     );
   else
     main.innerHTML =
-      `<div class="hero"><section><canvas id="terrain"></canvas><div class="relative"><small>●　Live ISO builder　/　x86_64</small><h1>Quantz <span>Linux</span></h1><p>Build your own Linux distribution. Choose a desktop, pick your packages, and download a bootable ISO.</p><div class="row">${btn("Builder", "Start building　" + icon("arrow-right"), "", "primary")}${btn("Showcase", "Showcase", "layers")}</div></div></section></div>` +
+      `<div class="hero"><section><canvas id="terrain"></canvas><div class="relative"><h1>Quantz <span>Linux</span></h1><p>Build your own Linux distribution. Choose a desktop, pick your packages, and download a bootable ISO.</p><div class="row">${btn("Builder", "Start building　" + icon("arrow-right"), "", "primary")}${btn("Showcase", "Showcase", "layers")}</div></div></section></div>` +
       section(
         "Starter builds",
         cards(presets.slice(0, 3), "preset"),
@@ -216,9 +228,23 @@ function render() {
   paint();
 }
 function packages(q = "") {
+  $("#picked").innerHTML = r.apps
+    .map((a) => btn("pkg:" + a, a, "x", "btn chosen !px-2 !py-1 !text-xs"))
+    .join("");
+  const query = q.trim().toLowerCase();
   $("#packages").innerHTML =
-    apps
-      .filter((a) => a.includes(q.toLowerCase()))
+    (query
+      ? catalog
+          .filter((a) => a.includes(query))
+          .sort(
+            (a, b) =>
+              Number(b.startsWith(query)) - Number(a.startsWith(query)) ||
+              a.length - b.length,
+          )
+      : apps
+    )
+      .filter((a) => !r.apps.includes(a))
+      .slice(0, 75)
       .map((a) =>
         btn(
           "pkg:" + a,
@@ -233,11 +259,10 @@ function packages(q = "") {
 function summary() {
   localStorage.draft = JSON.stringify(r);
   $("#summary").innerHTML =
-    `<h3 class="truncate">${esc(r.name)}</h3><p class="my-3">Alpine 3.22.8 · x86_64<br>${r.desktop} · ${r.apps.length} added packages<br>65 MiB · Live ISO</p><p class="mb-5 text-sm">${online() ? "Requires wired DHCP at boot for package installation." : "Offline capable."} Run quantz-install to install to disk.</p>${btn("build", busy ? "Building…" : "Build ISO", "download", "primary w-full")}${btn("preview", "Boot in browser", "monitor", "btn w-full mt-3")}`;
+    `<h3 class="truncate">${esc(r.name)}</h3><p class="my-3">Alpine 3.22.8 · x86_64<br>${r.desktop} · ${r.apps.length} added packages<br>${65 + (items.length ? Math.ceil(size() + 0.07) : 0)} MiB · Live ISO</p><p class="mb-5 text-sm">${online() ? "Requires wired DHCP at boot for package installation." : "Offline capable."} Run quantz-install to install to disk.</p>${btn("build", busy ? "Building…" : "Build ISO", "download", "primary w-full")}${btn("preview", "Boot in browser", "monitor", "btn w-full mt-3")}${btn("x64", "Run x86-64 ISO ↗", "", "mt-4 accent")}`;
   icons();
 }
-const online = () =>
-  r.apps.length || r.desktop !== "Console" || r.zone !== "UTC";
+const online = () => environment(r).pkgs.length > 0;
 function editor() {
   let field = (key, title, max) =>
     "<label>" +
@@ -247,11 +272,11 @@ function editor() {
     '" maxlength="' +
     max +
     '" value="' +
-    esc(r[key]) +
+    esc(r[key] ?? "") +
     '"></label>';
   main.innerHTML = section(
     "Image builder",
-    `<div class="grid lg:grid-cols-[1fr_345px] gap-6 items-start"><div class="space-y-5 min-w-0"><article><h3>Identity</h3><div class="grid sm:grid-cols-2 gap-x-4">${field("name", "Distribution name", 32)}${field("host", "Hostname", 24)}</div>${field("note", "Showcase description", 140)}<div class="row flex-wrap">Cover ${colors.map((c, i) => '<button aria-label="Cover ' + (i + 1) + '" class="rounded-full size-7 justify-center !text-black" style="background:' + c + '" data-act="color:' + i + '">' + (r.color === c ? icon("check") : "") + "</button>").join("")}</div></article><article><h3>Desktop</h3><div class="row flex-wrap mt-4">${desktops.map((d) => btn("desk:" + d, d, d === "Console" ? "terminal" : "monitor", "btn " + (r.desktop === d ? "chosen" : ""))).join("")}</div></article><article><h3>Packages</h3><input placeholder="Filter packages" aria-label="Filter packages" id="query"><div id="packages" class="row flex-wrap mt-4"></div></article><article><h3>System</h3><label>Timezone<select data-key="zone">${zones.map((z) => "<option " + (z === r.zone ? "selected" : "") + ">" + z + "</option>").join("")}</select></label>${["dhcp", "clock"].map((k, i) => '<label class="row"><input type="checkbox" data-key="' + k + '" ' + (r[k] ? "checked" : "") + ">" + (i ? "Synchronize clock via NTP" : "Wired networking via DHCP") + "</label>").join("")}</article></div><article class="lg:sticky top-6 !p-0"><canvas class="w-full" data-art="${colors.indexOf(r.color)}"></canvas><div class="p-5"><div id="summary"></div><div class="grid grid-cols-2 gap-2 mt-3">${btn("save", "Save", "save")}${btn("publish", "Publish", "upload")}${btn("share", "Link", "share-2")}${btn("export", "JSON", "download")}</div><input type="file" hidden id="file" accept=".json">${btn("import", "Import recipe", "upload", "mt-5")}</div></article></div>`,
+    `<div class="grid lg:grid-cols-[1fr_345px] gap-6 items-start"><div class="space-y-5 min-w-0"><article><h3>Identity</h3><div class="grid sm:grid-cols-2 gap-x-4">${field("name", "Distribution name", 32)}${field("host", "Hostname", 24)}</div>${field("note", "Showcase description", 140)}<div class="row flex-wrap">Cover ${colors.map((c, i) => '<button aria-label="Cover ' + (i + 1) + '" class="rounded-full size-7 justify-center !text-black" style="background:' + c + '" data-act="color:' + i + '">' + (r.color === c ? icon("check") : "") + "</button>").join("")}</div></article><article><h3>Desktop</h3><div class="row flex-wrap mt-4">${desktops.map((d) => btn("desk:" + d, d, d === "Console" ? "terminal" : "monitor", "btn " + (r.desktop === d ? "chosen" : ""))).join("")}</div></article>${extras(r, btn, field)}<article><h3>System</h3><label>Timezone<select data-key="zone">${zones.map((z) => "<option " + (z === r.zone ? "selected" : "") + ">" + z + "</option>").join("")}</select></label>${["dhcp", "clock"].map((k, i) => '<label class="row"><input type="checkbox" data-key="' + k + '" ' + (r[k] ? "checked" : "") + ">" + (i ? "Synchronize clock via NTP" : "Wired networking via DHCP") + "</label>").join("")}</article></div><article class="lg:sticky top-6 !p-0"><canvas class="w-full" data-art="${colors.indexOf(r.color)}"></canvas><div class="p-5"><div id="summary"></div><div class="grid grid-cols-2 gap-2 mt-3">${btn("save", "Save", "save")}${btn("publish", "Publish", "upload")}${btn("share", "Link", "share-2")}${btn("export", "JSON", "download")}</div><input type="file" hidden id="file" accept=".json">${btn("import", "Import recipe", "upload", "mt-5")}</div></article></div>`,
     btn("Guide", "Guide", "book-open", ""),
   );
   packages();
@@ -293,17 +318,41 @@ document.oninput = (e) => {
   let t = e.target;
   if (t.dataset.key) {
     r = { ...r, [t.dataset.key]: t.type === "checkbox" ? t.checked : t.value };
+    if (
+      !t.value &&
+      ["username", "version", "author", "fullname", "welcome"].includes(
+        t.dataset.key,
+      )
+    )
+      delete r[t.dataset.key];
+    if (t.dataset.key === "autologin") {
+      render();
+      return;
+    }
     summary();
   }
   if (t.id === "query") packages(t.value);
 };
 document.onchange = async (e) => {
+  if (["wallpaper", "media"].includes(e.target.id)) {
+    try {
+      await addFiles([...e.target.files], e.target.id === "wallpaper");
+      $("#uploads").innerHTML = mediaList(btn);
+      summary();
+    } catch (err) {
+      notice(err.message);
+    } finally {
+      e.target.value = "";
+    }
+    return;
+  }
   if (e.target.id === "file")
     try {
       let file = e.target.files[0];
-      if (file.size > 4096) throw Error();
+      if (file.size > 16384) throw Error();
       let data = JSON.parse(await file.text());
       if (!valid(data)) throw Error();
+      clearFiles();
       r = data;
       render();
     } catch {
@@ -319,6 +368,7 @@ document.onclick = async (e) => {
     else if (a === "close") dialog.close();
     else if (a === "account" || a === "register") account(a === "register");
     else if (["preset", "saved", "shared"].includes(a)) {
+      clearFiles();
       r = structuredClone(
         a === "preset"
           ? presets[v]
@@ -329,7 +379,43 @@ document.onclick = async (e) => {
       if (a === "desk") r.desktop = v;
       else r.color = colors[v];
       render();
+    } else if (a === "x64") {
+      modal(
+        "Boot x86-64",
+        '<p>Build ISO downloads the 64-bit image. Open QEMU-WASM Studio, create a VM and choose that ISO as its CD. Use a browser with shared WebAssembly memory64 support.</p><a class="primary my-4" target="_blank" rel="noopener noreferrer" href="https://geofss.github.io/qemu-WASM/">Open QEMU-WASM Studio ↗</a><p>Or run locally with QEMU</p><code>qemu-system-x86_64 -m 4096 -boot d -cdrom ' +
+          esc(r.host) +
+          ".iso</code>",
+      );
+    } else if (a === "drop") {
+      URL.revokeObjectURL(items.splice(Number(v), 1)[0].url);
+      $("#uploads").innerHTML = mediaList(btn);
+      summary();
+    } else if (a === "reset") {
+      if (confirm("Reset the current draft and remove attached files?")) {
+        clearFiles();
+        r = structuredClone(presets[0]);
+        render();
+      }
+    } else if (["pack", "clear", "bulk"].includes(a)) {
+      const more =
+        a === "clear"
+          ? []
+          : (a === "pack" ? packs[v] : $("#bulk").value)
+              .trim()
+              .split(/[,\s]+/)
+              .filter(Boolean);
+      const missing = more.filter((n) => !catalog.includes(n));
+      if (missing.length)
+        throw Error("Unknown packages — " + missing.slice(0, 5).join(", "));
+      const selected = a === "clear" ? [] : [...new Set([...r.apps, ...more])];
+      if (selected.length > 250) throw Error("Choose up to 250 packages");
+      r.apps = selected;
+      $("#bulk").value = "";
+      packages($("#query").value);
+      summary();
     } else if (a === "pkg") {
+      if (!r.apps.includes(v) && r.apps.length >= 250)
+        return notice("Choose up to 250 packages");
       r.apps = r.apps.includes(v)
         ? r.apps.filter((x) => x !== v)
         : [...r.apps, v];
@@ -342,7 +428,12 @@ document.onclick = async (e) => {
       await route();
     } else if (!valid(r))
       notice(
-        "Use a name starting with a letter or digit and a lowercase hostname starting with a letter.",
+        "Check the distribution name, lowercase hostname, username and advanced fields. Avoid colons in names and welcome text.",
+      );
+    else if (a === "manifest")
+      download(
+        environment(r).pkgs.sort().join("\n") + "\n",
+        r.host + "-packages.txt",
       );
     else if (a === "preview") await preview(r, dialog, modal, download);
     else if (a === "export")
@@ -368,11 +459,15 @@ document.onclick = async (e) => {
       if (online() && !r.dhcp) return notice("Enable DHCP for online packages");
       busy = true;
       summary();
-      const config = structuredClone(r);
+      const config = structuredClone(r),
+        attached = items.slice();
       try {
         let res = await fetch("/base.iso");
         if (!res.ok) throw Error("Base download failed");
-        let iso = await build(await res.arrayBuffer(), config),
+        let iso = await attach(
+            await build(await res.arrayBuffer(), config),
+            attached,
+          ),
           sum = await hash(iso);
         download(iso, config.host + ".iso");
         modal(
@@ -398,6 +493,7 @@ async function route() {
     try {
       let data = JSON.parse(decodeURIComponent(page.slice(7)));
       if (!valid(data)) throw Error();
+      clearFiles();
       r = data;
       page = "Builder";
       history.replaceState(null, "", "#Builder");

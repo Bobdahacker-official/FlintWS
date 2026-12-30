@@ -35,3 +35,36 @@ if (process.argv[2]) {
   fs.writeFileSync(process.argv[3], b);
 }
 console.log("Recipe and overlay checks passed");
+const { environment } = await import("./environment.js");
+const { catalog } = await import("./catalog.js");
+const { packs } = await import("./model.js");
+const { spawnSync } = await import("node:child_process");
+for (const bad of [
+  { username: "root" },
+  { version: "bad version" },
+  { wm: "invalid" },
+  { volume: "a/b" },
+  { author: "x\n" },
+])
+  assert(!valid({ ...recipe, ...bad }));
+for (const pack of Object.values(packs))
+  assert(pack.split(" ").every((x) => catalog.includes(x)));
+for (const desktop of desktops) {
+  const env = environment({
+    ...recipe,
+    desktop,
+    username: "builder",
+    startup: "Loop video",
+    printing: true,
+    sound: true,
+  });
+  assert(env.pkgs.every((x) => catalog.includes(x)));
+  for (const script of [
+    env.setup,
+    env.files["etc/quantz-session.start"],
+    env.files["etc/quantz-media.start"],
+  ]) {
+    const result = spawnSync("sh", ["-n"], { input: script });
+    assert.equal(result.status, 0, result.stderr.toString());
+  }
+}

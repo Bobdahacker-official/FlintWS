@@ -1,0 +1,26 @@
+{
+  "name": "quantz-linux",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "build": "vite build",
+    "dev": "vite"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "@fontsource-variable/inter": "^6.0.1",
+    "@tailwindcss/vite": "^4.3.5",
+    "@vercel/blob": "^3.0.1",
+    "fflate": "^0.8.4",
+    "lucide": "^1.96.0",
+    "playwright": "^1.66.1",
+    "prettier": "^3.10.3",
+    "tailwindcss": "^4.3.5",
+    "vite": "^8.4.6"
+  }
+}

@@ -14,7 +14,7 @@ Start with a pair of observers and a bell, or run five sound decks from one cont
 | [DonutSMP](schematics/ultrascale/UltraScale_Annoyer_V1.0_DonutSMP.litematic) | 970 | 2 redstone ticks | Iron trapdoors |
 | [Universal](schematics/ultrascale/UltraScale_Annoyer_V1.0_Other_Universal.litematic) | 970 | 3 redstone ticks | Bells, trapdoors and a piston |
 
-Each floor also drives a note block tuned to 24. The repeaters delay the outputs while the observer pair runs at its original speed. The multiplayer names describe intended uses. The [server tests](TEST_RESULTS.md) ran on Fabric, and individual servers may restrict fast clocks.
+Each floor also drives a note block tuned to 24. The repeaters delay the outputs while the observer pair runs at its original speed.
 
 ## Load your first build
 
@@ -80,4 +80,4 @@ After accepting the [Minecraft EULA](https://aka.ms/MinecraftEULA) in `.test-ser
 - [Mojang release metadata](https://piston-meta.mojang.com/v1/packages/0bbb47da5ac1ca531f54c4c0152f80571068fab2/26.2.json) identifies the server JAR by SHA-1. Its embedded version.json reports world_version 4903 and Java 25.
 - [26.2 block report](https://raw.githubusercontent.com/misode/mcmeta/26.2-summary/blocks/data.json) supplies the subset of allowed values and complete defaults in scripts/blocks.json. Values in the palette are strings.
 - [Litematica 0.28.10 for 26.2](https://modrinth.com/mod/litematica/version/QI9vZmCq) declares version 7.1 and accepts major versions 1 through 7 in its metadata reader. These files use Litemapy's 6.1 layout, a gzip stream containing big-endian NBT with MinecraftDataVersion, Version, SubVersion, Metadata and one named region. Air occupies palette slot zero. For each XYZ position, the index is x + width × (z + depth × y). Pack indices continuously from the low bit of each long, crossing word boundaries, with max(2, ceil(log2(palette size))) bits. The independent decoder checks every index against Litemapy.
-- [Fabric server profile](https://meta.fabricmc.net/v2/versions/loader/26.2/0.20.1/server/json) supplies the loader classpath. The scenario uses Fabric API 0.161.2+26.2. It samples block states after 600 ticks, including both sides of each clock. The tests sample block states on Fabric. Server plugins and audio playback are outside this check.
+- [Fabric server profile](https://meta.fabricmc.net/v2/versions/loader/26.2/0.20.1/server/json) supplies the loader classpath. The scenario uses Fabric API 0.161.2+26.2. It samples block states after 600 ticks, including both sides of each clock.

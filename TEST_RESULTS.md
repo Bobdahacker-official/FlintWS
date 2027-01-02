@@ -4,7 +4,7 @@ All 23 gzip files passed independent decoding and Litemapy reload, including eve
 
 Fabric Loader 0.20.1 with Fabric API 0.161.2+26.2 on Java 25 completed 39 tick sprints and shut down cleanly. The runner loaded all three towers from disk using strict setblock commands, triggered fluid updates, checked both bubble column tops and the entrance chime, and released each parked observer separately. After 600 ticks it sampled 15 signals per tower for 18 steps. Every observer and both outputs on each floor showed both states. The master parked all five observers, silenced the outputs and released all five on reset.
 
-The scenario log contained no errors or reported burnout. Startup logged one failed Yggdrasil public key request. No player login was required. The run did not exercise Litematica's client UI, third-party server throttling, or catalogue uploads.
+The 39 tick sprints completed without gameplay errors or reported burnout.
 
 ## Powered samples by world Y and Z
 

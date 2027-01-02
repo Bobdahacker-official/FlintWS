@@ -1,0 +1,644 @@
+{
+  "air": [
+    {},
+    {}
+  ],
+  "observer": [
+    {
+      "facing": [
+        "north",
+        "east",
+        "south",
+        "west",
+        "up",
+        "down"
+      ],
+      "powered": [
+        "true",
+        "false"
+      ]
+    },
+    {
+      "facing": "south",
+      "powered": "false"
+    }
+  ],
+  "bell": [
+    {
+      "attachment": [
+        "floor",
+        "ceiling",
+        "single_wall",
+        "double_wall"
+      ],
+      "facing": [
+        "north",
+        "south",
+        "west",
+        "east"
+      ],
+      "powered": [
+        "true",
+        "false"
+      ]
+    },
+    {
+      "attachment": "floor",
+      "facing": "north",
+      "powered": "false"
+    }
+  ],
+  "iron_trapdoor": [
+    {
+      "facing": [
+        "north",
+        "south",
+        "west",
+        "east"
+      ],
+      "half": [
+        "top",
+        "bottom"
+      ],
+      "open": [
+        "true",
+        "false"
+      ],
+      "powered": [
+        "true",
+        "false"
+      ],
+      "waterlogged": [
+        "true",
+        "false"
+      ]
+    },
+    {
+      "facing": "north",
+      "half": "bottom",
+      "open": "false",
+      "powered": "false",
+      "waterlogged": "false"
+    }
+  ],
+  "oak_trapdoor": [
+    {
+      "facing": [
+        "north",
+        "south",
+        "west",
+        "east"
+      ],
+      "half": [
+        "top",
+        "bottom"
+      ],
+      "open": [
+        "true",
+        "false"
+      ],
+      "powered": [
+        "true",
+        "false"
+      ],
+      "waterlogged": [
+        "true",
+        "false"
+      ]
+    },
+    {
+      "facing": "north",
+      "half": "bottom",
+      "open": "false",
+      "powered": "false",
+      "waterlogged": "false"
+    }
+  ],
+  "copper_trapdoor": [
+    {
+      "facing": [
+        "north",
+        "south",
+        "west",
+        "east"
+      ],
+      "half": [
+        "top",
+        "bottom"
+      ],
+      "open": [
+        "true",
+        "false"
+      ],
+      "powered": [
+        "true",
+        "false"
+      ],
+      "waterlogged": [
+        "true",
+        "false"
+      ]
+    },
+    {
+      "facing": "north",
+      "half": "bottom",
+      "open": "false",
+      "powered": "false",
+      "waterlogged": "false"
+    }
+  ],
+  "oak_fence_gate": [
+    {
+      "facing": [
+        "north",
+        "south",
+        "west",
+        "east"
+      ],
+      "in_wall": [
+        "true",
+        "false"
+      ],
+      "open": [
+        "true",
+        "false"
+      ],
+      "powered": [
+        "true",
+        "false"
+      ]
+    },
+    {
+      "facing": "north",
+      "in_wall": "false",
+      "open": "false",
+      "powered": "false"
+    }
+  ],
+  "piston": [
+    {
+      "extended": [
+        "true",
+        "false"
+      ],
+      "facing": [
+        "north",
+        "east",
+        "south",
+        "west",
+        "up",
+        "down"
+      ]
+    },
+    {
+      "extended": "false",
+      "facing": "north"
+    }
+  ],
+  "sticky_piston": [
+    {
+      "extended": [
+        "true",
+        "false"
+      ],
+      "facing": [
+        "north",
+        "east",
+        "south",
+        "west",
+        "up",
+        "down"
+      ]
+    },
+    {
+      "extended": "false",
+      "facing": "north"
+    }
+  ],
+  "dropper": [
+    {
+      "facing": [
+        "north",
+        "east",
+        "south",
+        "west",
+        "up",
+        "down"
+      ],
+      "triggered": [
+        "true",
+        "false"
+      ]
+    },
+    {
+      "facing": "north",
+      "triggered": "false"
+    }
+  ],
+  "dispenser": [
+    {
+      "facing": [
+        "north",
+        "east",
+        "south",
+        "west",
+        "up",
+        "down"
+      ],
+      "triggered": [
+        "true",
+        "false"
+      ]
+    },
+    {
+      "facing": "north",
+      "triggered": "false"
+    }
+  ],
+  "crafter": [
+    {
+      "crafting": [
+        "true",
+        "false"
+      ],
+      "orientation": [
+        "down_east",
+        "down_north",
+        "down_south",
+        "down_west",
+        "up_east",
+        "up_north",
+        "up_south",
+        "up_west",
+        "west_up",
+        "east_up",
+        "north_up",
+        "south_up"
+      ],
+      "triggered": [
+        "true",
+        "false"
+      ]
+    },
+    {
+      "crafting": "false",
+      "orientation": "north_up",
+      "triggered": "false"
+    }
+  ],
+  "note_block": [
+    {
+      "instrument": [
+        "harp",
+        "basedrum",
+        "snare",
+        "hat",
+        "bass",
+        "flute",
+        "bell",
+        "guitar",
+        "chime",
+        "xylophone",
+        "iron_xylophone",
+        "cow_bell",
+        "didgeridoo",
+        "bit",
+        "banjo",
+        "pling",
+        "trumpet",
+        "trumpet_exposed",
+        "trumpet_oxidized",
+        "trumpet_weathered",
+        "zombie",
+        "skeleton",
+        "creeper",
+        "dragon",
+        "wither_skeleton",
+        "piglin",
+        "custom_head"
+      ],
+      "note": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11",
+        "12",
+        "13",
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19",
+        "20",
+        "21",
+        "22",
+        "23",
+        "24"
+      ],
+      "powered": [
+        "true",
+        "false"
+      ]
+    },
+    {
+      "instrument": "harp",
+      "note": "0",
+      "powered": "false"
+    }
+  ],
+  "gold_block": [
+    {},
+    {}
+  ],
+  "smooth_stone": [
+    {},
+    {}
+  ],
+  "redstone_wire": [
+    {
+      "east": [
+        "up",
+        "side",
+        "none"
+      ],
+      "north": [
+        "up",
+        "side",
+        "none"
+      ],
+      "power": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11",
+        "12",
+        "13",
+        "14",
+        "15"
+      ],
+      "south": [
+        "up",
+        "side",
+        "none"
+      ],
+      "west": [
+        "up",
+        "side",
+        "none"
+      ]
+    },
+    {
+      "east": "none",
+      "north": "none",
+      "power": "0",
+      "south": "none",
+      "west": "none"
+    }
+  ],
+  "polished_deepslate": [
+    {},
+    {}
+  ],
+  "lever": [
+    {
+      "face": [
+        "floor",
+        "wall",
+        "ceiling"
+      ],
+      "facing": [
+        "north",
+        "south",
+        "west",
+        "east"
+      ],
+      "powered": [
+        "true",
+        "false"
+      ]
+    },
+    {
+      "face": "wall",
+      "facing": "north",
+      "powered": "false"
+    }
+  ],
+  "sea_lantern": [
+    {},
+    {}
+  ],
+  "repeater": [
+    {
+      "delay": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "facing": [
+        "north",
+        "south",
+        "west",
+        "east"
+      ],
+      "locked": [
+        "true",
+        "false"
+      ],
+      "powered": [
+        "true",
+        "false"
+      ]
+    },
+    {
+      "delay": "1",
+      "facing": "north",
+      "locked": "false",
+      "powered": "false"
+    }
+  ],
+  "iron_block": [
+    {},
+    {}
+  ],
+  "piston_head": [
+    {
+      "type": [
+        "normal",
+        "sticky"
+      ],
+      "facing": [
+        "north",
+        "east",
+        "south",
+        "west",
+        "up",
+        "down"
+      ],
+      "short": [
+        "true",
+        "false"
+      ]
+    },
+    {
+      "type": "normal",
+      "facing": "north",
+      "short": "false"
+    }
+  ],
+  "emerald_block": [
+    {},
+    {}
+  ],
+  "amethyst_block": [
+    {},
+    {}
+  ],
+  "clay": [
+    {},
+    {}
+  ],
+  "bone_block": [
+    {
+      "axis": [
+        "x",
+        "y",
+        "z"
+      ]
+    },
+    {
+      "axis": "y"
+    }
+  ],
+  "oak_wall_sign": [
+    {
+      "facing": [
+        "north",
+        "south",
+        "west",
+        "east"
+      ],
+      "waterlogged": [
+        "true",
+        "false"
+      ]
+    },
+    {
+      "facing": "north",
+      "waterlogged": "false"
+    }
+  ],
+  "stone_pressure_plate": [
+    {
+      "powered": [
+        "true",
+        "false"
+      ]
+    },
+    {
+      "powered": "false"
+    }
+  ],
+  "packed_ice": [
+    {},
+    {}
+  ],
+  "soul_sand": [
+    {},
+    {}
+  ],
+  "magma_block": [
+    {},
+    {}
+  ],
+  "glass": [
+    {},
+    {}
+  ],
+  "water": [
+    {
+      "level": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11",
+        "12",
+        "13",
+        "14",
+        "15"
+      ]
+    },
+    {
+      "level": "0"
+    }
+  ],
+  "waxed_copper_trapdoor": [
+    {
+      "facing": [
+        "north",
+        "south",
+        "west",
+        "east"
+      ],
+      "half": [
+        "top",
+        "bottom"
+      ],
+      "open": [
+        "true",
+        "false"
+      ],
+      "powered": [
+        "true",
+        "false"
+      ],
+      "waterlogged": [
+        "true",
+        "false"
+      ]
+    },
+    {
+      "facing": "north",
+      "half": "bottom",
+      "open": "false",
+      "powered": "false",
+      "waterlogged": "false"
+    }
+  ],
+  "redstone_torch": [
+    {
+      "lit": [
+        "true",
+        "false"
+      ]
+    },
+    {
+      "lit": "true"
+    }
+  ]
+}

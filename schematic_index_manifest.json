@@ -1,0 +1,393 @@
+[
+  {
+    "title": "Annoying Bell Loop (3 Blocks) with Observers",
+    "file": "schematics/modular/Annoying Bell Loop (3 Blocks) with Observers.litematic",
+    "blocks": 3,
+    "dimensions": [
+      1,
+      1,
+      3
+    ],
+    "tags": [
+      "redstone",
+      "observers",
+      "modular",
+      "26.2"
+    ],
+    "description": "Bell on a facing observer pair. Place on a solid floor and keep output faces clear."
+  },
+  {
+    "title": "Annoying Iron Trapdoor Loop (3 Blocks) with Observers",
+    "file": "schematics/modular/Annoying Iron Trapdoor Loop (3 Blocks) with Observers.litematic",
+    "blocks": 3,
+    "dimensions": [
+      1,
+      1,
+      3
+    ],
+    "tags": [
+      "redstone",
+      "observers",
+      "modular",
+      "26.2"
+    ],
+    "description": "Iron Trapdoor on a facing observer pair. Place on a solid floor and keep output faces clear."
+  },
+  {
+    "title": "Annoying Oak Trapdoor Loop (3 Blocks) with Observers",
+    "file": "schematics/modular/Annoying Oak Trapdoor Loop (3 Blocks) with Observers.litematic",
+    "blocks": 3,
+    "dimensions": [
+      1,
+      1,
+      3
+    ],
+    "tags": [
+      "redstone",
+      "observers",
+      "modular",
+      "26.2"
+    ],
+    "description": "Oak Trapdoor on a facing observer pair. Place on a solid floor and keep output faces clear."
+  },
+  {
+    "title": "Annoying Copper Trapdoor Loop (3 Blocks) with Observers",
+    "file": "schematics/modular/Annoying Copper Trapdoor Loop (3 Blocks) with Observers.litematic",
+    "blocks": 3,
+    "dimensions": [
+      1,
+      1,
+      3
+    ],
+    "tags": [
+      "redstone",
+      "observers",
+      "modular",
+      "26.2"
+    ],
+    "description": "Copper Trapdoor on a facing observer pair. Place on a solid floor and keep output faces clear."
+  },
+  {
+    "title": "Annoying Oak Fence Gate Loop (3 Blocks) with Observers",
+    "file": "schematics/modular/Annoying Oak Fence Gate Loop (3 Blocks) with Observers.litematic",
+    "blocks": 3,
+    "dimensions": [
+      1,
+      1,
+      3
+    ],
+    "tags": [
+      "redstone",
+      "observers",
+      "modular",
+      "26.2"
+    ],
+    "description": "Oak Fence Gate on a facing observer pair. Place on a solid floor and keep output faces clear."
+  },
+  {
+    "title": "Annoying Piston Loop (3 Blocks) with Observers",
+    "file": "schematics/modular/Annoying Piston Loop (3 Blocks) with Observers.litematic",
+    "blocks": 3,
+    "dimensions": [
+      1,
+      1,
+      3
+    ],
+    "tags": [
+      "redstone",
+      "observers",
+      "modular",
+      "26.2"
+    ],
+    "description": "Piston on a facing observer pair. Place on a solid floor and keep output faces clear."
+  },
+  {
+    "title": "Annoying Sticky Piston Loop (3 Blocks) with Observers",
+    "file": "schematics/modular/Annoying Sticky Piston Loop (3 Blocks) with Observers.litematic",
+    "blocks": 3,
+    "dimensions": [
+      1,
+      1,
+      3
+    ],
+    "tags": [
+      "redstone",
+      "observers",
+      "modular",
+      "26.2"
+    ],
+    "description": "Sticky Piston on a facing observer pair. Place on a solid floor and keep output faces clear."
+  },
+  {
+    "title": "Annoying Dropper Loop (3 Blocks) with Observers",
+    "file": "schematics/modular/Annoying Dropper Loop (3 Blocks) with Observers.litematic",
+    "blocks": 3,
+    "dimensions": [
+      1,
+      1,
+      3
+    ],
+    "tags": [
+      "redstone",
+      "observers",
+      "modular",
+      "26.2"
+    ],
+    "description": "Dropper on a facing observer pair. Place on a solid floor and keep output faces clear."
+  },
+  {
+    "title": "Annoying Dispenser Loop (3 Blocks) with Observers",
+    "file": "schematics/modular/Annoying Dispenser Loop (3 Blocks) with Observers.litematic",
+    "blocks": 3,
+    "dimensions": [
+      1,
+      1,
+      3
+    ],
+    "tags": [
+      "redstone",
+      "observers",
+      "modular",
+      "26.2"
+    ],
+    "description": "Dispenser on a facing observer pair. Place on a solid floor and keep output faces clear."
+  },
+  {
+    "title": "Annoying Crafter Loop (3 Blocks) with Observers",
+    "file": "schematics/modular/Annoying Crafter Loop (3 Blocks) with Observers.litematic",
+    "blocks": 3,
+    "dimensions": [
+      1,
+      1,
+      3
+    ],
+    "tags": [
+      "redstone",
+      "observers",
+      "modular",
+      "26.2"
+    ],
+    "description": "Crafter on a facing observer pair. Place on a solid floor and keep output faces clear."
+  },
+  {
+    "title": "Annoying Note Block Loop (4 Blocks) with Observers",
+    "file": "schematics/modular/Annoying Note Block Loop (4 Blocks) with Observers.litematic",
+    "blocks": 3,
+    "dimensions": [
+      1,
+      2,
+      3
+    ],
+    "tags": [
+      "redstone",
+      "observers",
+      "modular",
+      "26.2"
+    ],
+    "description": "Note Block on a facing observer pair. Place on a solid floor and keep output faces clear."
+  },
+  {
+    "title": "Annoying Gold Glockenspiel Loop (5 Blocks) with Observers",
+    "file": "schematics/modular/Annoying Gold Glockenspiel Loop (5 Blocks) with Observers.litematic",
+    "blocks": 4,
+    "dimensions": [
+      1,
+      3,
+      3
+    ],
+    "tags": [
+      "redstone",
+      "observers",
+      "modular",
+      "26.2"
+    ],
+    "description": "Gold Glockenspiel on a facing observer pair. Place on a solid floor and keep output faces clear."
+  },
+  {
+    "title": "Annoying Bell + Iron Trapdoor Loop (4 Blocks) with Observers",
+    "file": "schematics/modular/Annoying Bell + Iron Trapdoor Loop (4 Blocks) with Observers.litematic",
+    "blocks": 4,
+    "dimensions": [
+      1,
+      1,
+      4
+    ],
+    "tags": [
+      "redstone",
+      "observers",
+      "modular",
+      "26.2"
+    ],
+    "description": "Bell + Iron Trapdoor on a facing observer pair. Place on a solid floor and keep output faces clear."
+  },
+  {
+    "title": "Annoying Bell + Fence Gate Loop (4 Blocks) with Observers",
+    "file": "schematics/modular/Annoying Bell + Fence Gate Loop (4 Blocks) with Observers.litematic",
+    "blocks": 4,
+    "dimensions": [
+      1,
+      1,
+      4
+    ],
+    "tags": [
+      "redstone",
+      "observers",
+      "modular",
+      "26.2"
+    ],
+    "description": "Bell + Fence Gate on a facing observer pair. Place on a solid floor and keep output faces clear."
+  },
+  {
+    "title": "Annoying Bell + Piston Loop (4 Blocks) with Observers",
+    "file": "schematics/modular/Annoying Bell + Piston Loop (4 Blocks) with Observers.litematic",
+    "blocks": 4,
+    "dimensions": [
+      1,
+      1,
+      4
+    ],
+    "tags": [
+      "redstone",
+      "observers",
+      "modular",
+      "26.2"
+    ],
+    "description": "Bell + Piston on a facing observer pair. Place on a solid floor and keep output faces clear."
+  },
+  {
+    "title": "Annoying Iron Trapdoor + Fence Gate Loop (4 Blocks) with Observers",
+    "file": "schematics/modular/Annoying Iron Trapdoor + Fence Gate Loop (4 Blocks) with Observers.litematic",
+    "blocks": 4,
+    "dimensions": [
+      1,
+      1,
+      4
+    ],
+    "tags": [
+      "redstone",
+      "observers",
+      "modular",
+      "26.2"
+    ],
+    "description": "Iron Trapdoor + Fence Gate on a facing observer pair. Place on a solid floor and keep output faces clear."
+  },
+  {
+    "title": "Annoying Piston + Dropper Loop (4 Blocks) with Observers",
+    "file": "schematics/modular/Annoying Piston + Dropper Loop (4 Blocks) with Observers.litematic",
+    "blocks": 4,
+    "dimensions": [
+      1,
+      1,
+      4
+    ],
+    "tags": [
+      "redstone",
+      "observers",
+      "modular",
+      "26.2"
+    ],
+    "description": "Piston + Dropper on a facing observer pair. Place on a solid floor and keep output faces clear."
+  },
+  {
+    "title": "Annoying Dual Bell Loop (4 Blocks) with Observers",
+    "file": "schematics/modular/Annoying Dual Bell Loop (4 Blocks) with Observers.litematic",
+    "blocks": 4,
+    "dimensions": [
+      1,
+      1,
+      4
+    ],
+    "tags": [
+      "redstone",
+      "observers",
+      "modular",
+      "26.2"
+    ],
+    "description": "Dual Bell on a facing observer pair. Place on a solid floor and keep output faces clear."
+  },
+  {
+    "title": "Annoying Dual Iron Trapdoor Loop (4 Blocks) with Observers",
+    "file": "schematics/modular/Annoying Dual Iron Trapdoor Loop (4 Blocks) with Observers.litematic",
+    "blocks": 4,
+    "dimensions": [
+      1,
+      1,
+      4
+    ],
+    "tags": [
+      "redstone",
+      "observers",
+      "modular",
+      "26.2"
+    ],
+    "description": "Dual Iron Trapdoor on a facing observer pair. Place on a solid floor and keep output faces clear."
+  },
+  {
+    "title": "Annoying Bell + Note Block Loop (5 Blocks) with Observers",
+    "file": "schematics/modular/Annoying Bell + Note Block Loop (5 Blocks) with Observers.litematic",
+    "blocks": 4,
+    "dimensions": [
+      1,
+      2,
+      4
+    ],
+    "tags": [
+      "redstone",
+      "observers",
+      "modular",
+      "26.2"
+    ],
+    "description": "Bell + Note Block on a facing observer pair. Place on a solid floor and keep output faces clear."
+  },
+  {
+    "title": "UltraScale_Annoyer_V1.0_DonutSMP",
+    "file": "schematics/ultrascale/UltraScale_Annoyer_V1.0_DonutSMP.litematic",
+    "blocks": 970,
+    "dimensions": [
+      16,
+      17,
+      16
+    ],
+    "tags": [
+      "redstone",
+      "observers",
+      "ultrascale",
+      "26.2"
+    ],
+    "description": "Five independently parked clocks, master stop and twin lifts. Output repeater delay 2 redstone ticks."
+  },
+  {
+    "title": "UltraScale_Annoyer_V1.0_Singleplayer",
+    "file": "schematics/ultrascale/UltraScale_Annoyer_V1.0_Singleplayer.litematic",
+    "blocks": 956,
+    "dimensions": [
+      16,
+      17,
+      16
+    ],
+    "tags": [
+      "redstone",
+      "observers",
+      "ultrascale",
+      "26.2"
+    ],
+    "description": "Five independently parked clocks, master stop and twin lifts. Output repeater delay 0 redstone ticks."
+  },
+  {
+    "title": "UltraScale_Annoyer_V1.0_Other_Universal",
+    "file": "schematics/ultrascale/UltraScale_Annoyer_V1.0_Other_Universal.litematic",
+    "blocks": 970,
+    "dimensions": [
+      16,
+      17,
+      16
+    ],
+    "tags": [
+      "redstone",
+      "observers",
+      "ultrascale",
+      "26.2"
+    ],
+    "description": "Five independently parked clocks, master stop and twin lifts. Output repeater delay 3 redstone ticks."
+  }
+]

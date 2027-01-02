@@ -6,6 +6,8 @@ Start with a pair of observers and a bell, or run five sound decks from one cont
 
 ![Singleplayer tower from the wiring side, showing five stacked decks and the rising master line](docs/screenshots/tower.png)
 
+*Singleplayer from the wiring side. All nine screenshots were captured in Minecraft Java 26.2 with the HUD hidden.*
+
 ## Choose a tower
 
 | Download | Non-air blocks | Output timing | Second output |
@@ -15,6 +17,8 @@ Start with a pair of observers and a bell, or run five sound decks from one cont
 | [Universal](schematics/ultrascale/UltraScale_Annoyer_V1.0_Other_Universal.litematic) | 970 | 3 redstone ticks | Bells, trapdoors and a piston |
 
 Each floor also drives a note block tuned to 24. The repeaters delay the outputs while the observer pair runs at its original speed.
+
+![Singleplayer tower from the lift side with all five sea lantern walkways visible](docs/screenshots/front.png)
 
 ## Load your first build
 
@@ -26,6 +30,8 @@ Each floor also drives a note block tuned to 24. The repeaters delay the outputs
 ## Read the control panel
 
 ![Six parked switches as seen from the ground floor, with the master at the far left](docs/screenshots/controls.png)
+
+*Ground-floor cutaway, looking north. The upper decks have been removed for visibility.*
 
 The master overrides the five individual switches. Releasing it restarts any decks you left enabled. To park the whole tower before copying it, restore these positions first.
 
@@ -42,11 +48,13 @@ Torch columns invert some signals, so the parked handles point in different dire
 
 | Universal · Parked clock | DonutSMP · Master line |
 |---|---|
-| ![Offset observers, sticky piston, repeaters and note block on gold](docs/screenshots/clock.png) | ![Rear cutaway of five repeater taps branching from the rising redstone line](docs/screenshots/wiring.png) |
+| ![Offset observers, sticky piston, repeaters and note block on bone](docs/screenshots/clock.png) | ![Rear view of the five branches off the rising master line](docs/screenshots/wiring.png) |
 
 ## Ride the lifts
 
-![Cutaway through two landings showing water sources over soul sand and magma](docs/screenshots/lifts.png)
+| Ground floor · Entrance cutaway | Exterior · Glass shafts |
+|---|---|
+| ![The two entrances and the chime pressure plate](docs/screenshots/lifts.png) | ![Twin bubble columns viewed through glass](docs/screenshots/shaft.png) |
 
 Face south from the controls. **Right goes up** over soul sand at X=2. **Left goes down** over magma at X=4. The pressure plate at the up entrance triggers a chime. If the water stays still after a strict paste, replace the two base blocks to trigger fluid updates. See the [lift and kelp instructions](UPLOAD_GUIDE.md#placement-and-operation) for rebuilding a column.
 
@@ -58,7 +66,9 @@ Face south from the controls. **Right goes up** over soul sand at X=2. **Left go
 
 Place bells on solid support and leave pistons room to extend. If a strict paste leaves the loop idle, replace one observer facing its partner. Remove either observer to stop it. Module titles count the required air cell above a note block. The [manifest](schematic_index_manifest.json) lists non-air counts and bounding boxes separately.
 
-The seven screenshots are browser views drawn from the decoded schematic files. They use simplified block models and cutaways to expose the wiring.
+### How the screenshots were taken
+
+The capture world used the official Java 26.2 demo client on a 1600 × 900 virtual display. A local data pack placed the decoded block states with `setblock strict` and moved the spectator camera between views. The two modules stand on display platforms that are separate from the schematic files.
 
 ## Rebuild and test
 

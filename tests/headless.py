@@ -10,10 +10,19 @@ def send(s):
     print(s, file=console)
 
 
+def read_console():
+    line = log.readline()
+    if not line and server.poll() is not None:
+        raise RuntimeError(
+            f"Fabric exited with status {server.returncode}. See {output}"
+        )
+    return line
+
+
 def wait(token):
     end = time.monotonic() + 120
     while time.monotonic() < end:
-        line = log.readline()
+        line = read_console()
         if not line:
             time.sleep(0.02)
             continue
@@ -33,7 +42,7 @@ def inspect(commands):
     rows = []
     end = time.monotonic() + 10
     while time.monotonic() < end:
-        line = log.readline()
+        line = read_console()
         if "ENDTEST" in line:
             return rows
         if "SIGNAL" in line:
@@ -162,6 +171,13 @@ def exercise():
 
 
 if __name__ == "__main__":
+    if not (folder / "server.jar").is_file():
+        raise SystemExit("Run python scripts/setup_server.py first.")
+    eula = folder / "eula.txt"
+    if not eula.exists() or "eula=true" not in eula.read_text().splitlines():
+        raise SystemExit(
+            f"Review https://aka.ms/MinecraftEULA and record acceptance in {eula}"
+        )
     java = folder / "jre/bin/java"
     output = folder / "headless.log"
     with output.open("w") as writer, output.open() as log:

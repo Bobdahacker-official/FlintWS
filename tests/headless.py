@@ -2,6 +2,7 @@
 
 from verify_schematics import decode, root
 import time, subprocess
+from mojang_keys import key_connection
 
 folder = root / ".test-server"
 
@@ -63,7 +64,6 @@ def parked(expected):
 
 
 def exercise():
-    offset = log.tell()
     send("tick freeze")
     send("forceload add 0 0")
     send("forceload add -16 -16 31 31")
@@ -167,7 +167,6 @@ def exercise():
     send("fill 0 64 0 15 80 15 air strict")
     send("forceload remove -16 -16 31 31")
     send("tick unfreeze")
-    return offset
 
 
 if __name__ == "__main__":
@@ -180,10 +179,11 @@ if __name__ == "__main__":
         )
     java = folder / "jre/bin/java"
     output = folder / "headless.log"
-    with output.open("w") as writer, output.open() as log:
+    with key_connection() as network, output.open("w") as writer, output.open() as log:
         server = subprocess.Popen(
             [
                 str(java) if java.exists() else "java",
+                *network,
                 "-Xmx1500M",
                 "-cp",
                 "libs/*",
@@ -201,13 +201,13 @@ if __name__ == "__main__":
         try:
             wait("Done (")
             time.sleep(2)
-            offset = exercise()
+            exercise()
         finally:
             if server.poll() is None:
                 send("stop")
                 server.wait(timeout=60)
         assert server.returncode == 0
-        log.seek(offset)
+        log.seek(0)
         errors = [
             line
             for line in log
@@ -224,11 +224,4 @@ if __name__ == "__main__":
             )
         ]
         assert not errors, errors[:5]
-        print(
-            "Live scenarios passed. Startup diagnostics:",
-            [
-                line.strip()
-                for line in output.read_text().splitlines()
-                if "/ERROR" in line
-            ],
-        )
+        print("Startup and live scenarios passed.")

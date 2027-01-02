@@ -75,6 +75,8 @@ python scripts/setup_server.py
 
 After accepting the [Minecraft EULA](https://aka.ms/MinecraftEULA) in `.test-server/eula.txt` with `eula=true`, run `python tests/headless.py`. The runner starts the loopback server, exercises strict block placement and neighbor updates, then stops it. See `.test-server/headless.log` for the console transcript. Use `python scripts/build_schematics.py --sync` to refresh an existing default local schematics folder.
 
+When HTTPS_PROXY is set, the headless runner uses a temporary loopback relay for Mojang’s public keys. It fetches the keys over HTTPS and passes the response through unchanged. The runner checks the full server log from startup through shutdown. Run `python tests/test_mojang_keys.py` to check both connection modes.
+
 ## Format and sources
 
 - [Mojang release metadata](https://piston-meta.mojang.com/v1/packages/0bbb47da5ac1ca531f54c4c0152f80571068fab2/26.2.json) identifies the server JAR by SHA-1. Its embedded version.json reports world_version 4903 and Java 25.
